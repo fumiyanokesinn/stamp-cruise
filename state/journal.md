@@ -34,3 +34,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-01 | E-001 | QA PASS（qa/E-001-02009d5d b321d0e、受入テスト 3 件追加、8 条件確認、must 0）。approve（A-004, merge）→ ship.sh 実行中。人の確認: design-mood との差（平坦な紺・シアンのガラスが弱い・ゴールド/ホログラムなし）と実機の見た目 | ship 完了後に human-gates、ios 枠に E-005 を出す
 - 2026-12-01 | E-000 | QA PASS（qa/E-000-cb0e4c89 0dbb2494、8 条件、must 0、signup の curl は hook で止まらず実行できた）。出荷は 1 本ずつのため E-001（PR #4）の完了待ち。E-001 のマージで main が進むので、E-000 は ship.sh が 11 になる見込み（strict）→ PM に main 取り込み → QA やり直しの手順になる | E-001 ship 完了待ち
 - 2026-12-01 | E-001 | 出荷完了（PR #4、ff3ea02）。features F-0003/0004/0015〜0020 を shipped、G-003（見た目）を human-gates へ | E-000 は main 取り込み → 再 QA、ios 枠に E-005
+- 2026-12-01 | E-005, 先回り | ios 枠: E-005 iOS PM 起動（ctx_f48ccc170f89, base main ff3ea02）。E-000 PM に main 取り込みを follow-up（ctx_d663e9388047）。先回り PdM で E-010-be/ios・E-031・E-032 を仕様化（ctx_781e4c4acab8）。E-010 を -be/-ios に分割 | 稼働: backend=E-000（再 QA 前）、ios=E-005、asset=E-030
