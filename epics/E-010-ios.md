@@ -10,9 +10,9 @@ Skill: /pm ios を最初に読み込み、その手順に従う
 - やらないこと: パスワード再設定（D-032 (PdM provisional)）、退出・解散、初回起動のハミー紹介（D-046 (PMO)）
 
 ## 受入条件
-各条件の［ ］は検証方法と対応する features の id。要素は accessibilityIdentifier（`auth.<要素>`・`family.<要素>`）で探し、スクリーンショットは `XCTAttachment`（keepAlways、name `<画面>-<状態>`）で残す（D-024 (ios PM)）。サーバーの RPC・エラー・読み取りの経路は E-010-be の契約（decisions の D-2xx (backend PM)。E-010-be 条件 0）に従う。UI テストの合否は E-010-be が main に入り、epic/E-010-ios に main を取り込んだ後で判定する（それまでは契約に沿ったモックで進めてよい）。UI テストは実行のたびに一意のメールアドレスでユーザーを作り、seed の家族を変えない（D-117）。
+各条件の［ ］は検証方法と対応する features の id。要素は accessibilityIdentifier（`auth.<要素>`・`family.<要素>`）で探し、スクリーンショットは `XCTAttachment`（keepAlways、name `<画面>-<状態>`）で残す（D-024 (ios PM)）。サーバーの RPC・エラー・読み取りの経路は E-010-be の契約（decisions の D-2xx (backend PM)。E-010-be 条件 0）に従う。UI テストの合否は E-010-be が main に入り、epic/E-010-ios に main を取り込んだ後で判定する（それまでは契約に沿ったモックで進めてよい）。UI テストは実行のたびに一意のメールアドレスでユーザーを作り、seed の家族を変えない（D-117）。未ログインの状態は DEBUG の launch environment で保存済みセッションを消して作る（D-121）。
 
-反映した決定: D-020（メール＋パスワード・確認メールなし）・D-032（ログイン保持・パスワード再設定なし・プリセット 8 種）・D-040（オンライン必須）・D-043（退出・解散なし）・D-046（初回起動のハミー紹介・練習スタンプは範囲外）・D-049（Release は本番に接続）・D-108 / D-109（テスト用サインインと通信失敗の文言）、provisional D-113〜D-117。後のエピックに回すもの（無いことを不合格にしない）: 下部タブとメニュー（家族画面は D-116 の仮の入口）、ルーティン登録（E-011）、ハミー紹介（D-046）、Realtime での他の端末の即時反映。
+反映した決定: D-020（メール＋パスワード・確認メールなし）・D-032（ログイン保持・パスワード再設定なし・プリセット 8 種）・D-040（オンライン必須）・D-043（退出・解散なし）・D-046（初回起動のハミー紹介・練習スタンプは範囲外）・D-049（Release は本番に接続）・D-108 / D-109（テスト用サインインと通信失敗の文言）、provisional D-113〜D-117・D-121。後のエピックに回すもの（無いことを不合格にしない）: 下部タブとメニュー（家族画面は D-116 の仮の入口）、ルーティン登録（E-011）、ハミー紹介（D-046）、Realtime での他の端末の即時反映。
 
 見た目の基準（visual-qa に渡す）: スライドにはログイン・家族・招待の画面が無い。基準は `state/design-mood.md` と、main の `docs/slides/slide-01.jpg`・`slide-03.jpg` の画面のパネルの作り（深いネイビー〜群青の背景で真っ黒・真っ白でない、角丸の大きいガラスのパネル（Liquid Glass、シアンの tint）に小さなアイコン＋短い見出し、主ボタンはゴールド（「宇宙探索に出発！」と同じ扱い）、丸みのある太めのゴシック）。合格の目安は、上の作りに沿っていること、赤・×・警告の言い方が無いこと、文言が D-116 のとおりで日本語が切れていないこと、招待コードが大きく読みやすいこと。
 
@@ -31,6 +31,7 @@ Skill: /pm ios を最初に読み込み、その手順に従う
 13. 秘密情報と Release: Supabase の URL・キー・テストユーザーのパスワードをアプリのソースに直書きしない（E-002 の ios PM の決定のとおり）。D-108 のテスト用サインインは DEBUG だけに残り、Release ビルドには無い。Release の接続先は本番（D-049）で、本番の値もソースに直書きしない［orca-review + `make verify-static`（gitleaks）PASS／F-0712］
 14. 繰り返し実行と seed: `make verify` の後に `make e2e` を単独でもう一度回しても PASS する。e2e の後もテスト家族・からっぽ家族のメンバーとルーティンは seed のまま（E-002-ios の F-0300〜F-0309 が続けて PASS）［`make verify` の後に `make e2e` を続けて実行した出力／F-0713］
 15. `make verify` の summary で static・db・core・app・e2e PASS、FAIL 行なし、スクリーンショットに `auth-login`・`auth-signup`・`auth-error`・`auth-offline`・`family-choice`・`family-create`・`family-invite`・`family-join`・`family-join-error`・`family-members`・`family-child` がある［`artifacts/verify.log` と `artifacts/screenshots/`／F-0714］
+17. ログアウト（Q-016 の決定で確定。推奨案 A の場合）: 家族画面の「ログアウト」を押し、確認で「ログアウト」を選ぶとログイン画面になり、起動し直してもログイン画面のまま。別のユーザーでログインし直すとそのユーザーの家族のホームを出す［UI テスト + スクリーンショット `family-logout`／F-0716］
 16. 人の確認（未確認として返す）: 本人の iPhone 13 と奥さんの iPhone 14 で、それぞれサインアップして同じ家族に入れる（E-050 で本番に反映し、E-005 の `make install-devices` で入れた後。PMO が human-gates に積む）。見た目の好み［human-gates の記録／F-0715］
 
 ## 参照
