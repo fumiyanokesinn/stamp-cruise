@@ -24,10 +24,11 @@ sha=$(git rev-parse "origin/$br" 2>/dev/null) || die "origin/$br が無い"
 kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
 [[ ",$kinds," == *",merge,"* ]] || die "SHA ${sha:0:8} に merge の PMO 承認が無い（${kinds:-なし}）" 12
 git merge-base --is-ancestor origin/main "$sha" || die "origin/$br が最新の main を含まない。PM に main の取り込みを指示し、QA からやり直す" 11
-pr=$(gh pr list --head "$br" --base main --state open --json number -q '.[0].number') || die "gh pr list に失敗" 4
+pr=$(gh pr list --head "$br" --base main --state open --json number -q '.[0].number' 2>/dev/null) || die "gh pr list に失敗（gh 認証・ネットワーク）" 4
 if [ -z "$pr" ]; then
   body=$(mktemp); printf 'Epic: %s\nApproved SHA: %s\nKinds: %s\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n' "$epic" "$sha" "$kinds" > "$body"
-  pr=$(gh pr create --base main --head "$br" --title "$epic" --body-file "$body" | sed -nE 's#.*/pull/([0-9]+).*#\1#p'); rm -f "$body"
+  out=$(gh pr create --base main --head "$br" --title "$epic" --body-file "$body" 2>&1) || { rm -f "$body"; die "PR を作れない: ${out}" 4; }
+  rm -f "$body"; pr=$(printf '%s' "$out" | sed -nE 's#.*/pull/([0-9]+).*#\1#p')
   [ -n "$pr" ] || die "PR を作れない" 4
 fi
 echo "[ship] PR #$pr"
@@ -39,11 +40,15 @@ for i in $(seq 180); do
 done
 gh pr checks "$pr" --json name -q '.[].name' 2>/dev/null | grep -qx 'ci-success' || die "ci-success が 30 分たっても登録されない（Actions の状態を確認）" 4
 gh pr checks "$pr" --watch --interval 20 >/dev/null 2>&1 || true
-state=$(gh pr checks "$pr" --json name,state -q '.[] | select(.name=="ci-success") | .state')
-[ "$state" = "SUCCESS" ] || { gh pr checks "$pr" || true; die "PR #$pr の CI が失敗（ci-success=${state}）" 10; }
+state=$(gh pr checks "$pr" --json name,state -q '.[] | select(.name=="ci-success") | .state' 2>/dev/null) || die "CI の状態を取得できない（gh 認証・ネットワーク）" 4
+case "$state" in
+  SUCCESS) ;;
+  FAILURE|ERROR|CANCELLED|TIMED_OUT|ACTION_REQUIRED|STARTUP_FAILURE) gh pr checks "$pr" || true; die "PR #$pr の CI が失敗（ci-success=${state}）" 10 ;;
+  *) die "CI が完了していない・状態不明（ci-success=${state:-空}）。時間をおいて再実行" 4 ;;
+esac
 if ! gh pr merge "$pr" --squash --match-head-commit "$sha"; then
   if [ "$(gh pr view "$pr" --json state -q .state 2>/dev/null)" = "MERGED" ]; then echo "[ship] gh は失敗を返したが PR はマージ済み。続行"; else
-  git fetch -q origin
+  git fetch -q origin || die "git fetch に失敗（merge の失敗理由を判定できない）" 4
   git merge-base --is-ancestor origin/main "$sha" || die "main が先に進んだ" 11
   ms=$(gh pr view "$pr" --json mergeStateStatus -q .mergeStateStatus 2>/dev/null || echo "?")
   die "merge に失敗（mergeStateStatus=${ms}）" 13
@@ -51,7 +56,7 @@ if ! gh pr merge "$pr" --squash --match-head-commit "$sha"; then
 fi
 rec "$sha" merged
 git push -q origin --delete "$br" 2>/dev/null || true
-git fetch -q origin
+git fetch -q origin 2>/dev/null || true   # マージ後は止めない（本番反映側が自分で fetch して検査する）
 git merge -q --ff-only origin/main 2>/dev/null || echo "[ship] 注意: ローカル main を進められない（本番反映は承認 SHA の一時 worktree で行うので続行）"
 echo "[ship] merged PR #$pr"
 fi
