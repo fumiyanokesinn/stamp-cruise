@@ -1,0 +1,16 @@
+{
+  "kind": "background",
+  "name": "trial-space",
+  "prompt": "場面：星、惑星、遠くの銀河が見える宇宙\n宇宙・水中・ラウンジの場面に合わせて、夜の水族館のような、静かで温かい雰囲気の 2D イラストにする。\n深いネイビー〜群青を背景の基調にする。\n真っ黒にはしない。\nシアンの光を使う。\n差し色にゴールドを使う。\n補助色に紫〜マゼンタを使う。\n光は柔らかい発光とグローにする。\n強いコントラストやネオンのギラつきは避ける。\n縦長の画面の背景として、画面全体を不透明に塗る。全画素のアルファ値を 255 にし、透明な部分を残さない。\n画像の中に文字・ロゴを入れない。\n",
+  "template_id": "background-v1",
+  "model": "gpt-image-2.5-sunburst",
+  "size": "1184x2560",
+  "quality": "high",
+  "background": "opaque",
+  "references": [
+    "docs/slides/slide-06.jpg"
+  ],
+  "created_at": "2026-12-01T23:37:08.234Z",
+  "cost_usd": 0.052595,
+  "cost_source": "reported"
+}

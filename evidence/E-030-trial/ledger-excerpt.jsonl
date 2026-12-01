@@ -1,0 +1,4 @@
+{"at": "2026-12-02T08:35:19+09:00", "call": "b717d755e675", "service": "openai-image", "usd": 1.0, "state": "reserved", "spend_approval": null, "cwd": "<worktree e-030-trial>"}
+{"at": "2026-12-02T08:36:09+09:00", "call": "b717d755e675", "service": "openai-image", "usd": 0.053755, "state": "settled", "rc": 0, "spend_approval": null}
+{"at": "2026-12-02T08:36:20+09:00", "call": "99c89ec272d2", "service": "openai-image", "usd": 1.0, "state": "reserved", "spend_approval": null, "cwd": "<worktree e-030-trial>"}
+{"at": "2026-12-02T08:37:07+09:00", "call": "99c89ec272d2", "service": "openai-image", "usd": 0.052595, "state": "settled", "rc": 0, "spend_approval": null}
