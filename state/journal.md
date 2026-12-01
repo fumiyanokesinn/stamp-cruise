@@ -52,3 +52,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-016 | approve.sh（--user-approved D-056）の画面確認が時間切れで REFUSED（exit 3）。強制層 PR（#6・#2・#10）は画面で「適用」が押されないと承認できない。出荷順が来たときに再実行する | 製品の出荷を先に
 - 2026-12-02 | E-030 | 出荷完了（PR #12、aac3d88）。asset 枠は E-030-trial/E-031/E-032 が H-016 待ち。E-005 PM に main 取り込み → 再 QA | E-005
 - 2026-12-02 | H-044/H-010 | PR #8 が main より遅れていたので PMO が gh pr update-branch（main の機械的な取り込み、コード変更なし）→ fbab0ed で approve（A-007）・ship 中。#7・#9・#11 も同様に 1 本ずつ（harness-selftest.sh が共通で、先に入った分と衝突したらハーネス PMO に戻す） | ship 完了待ち
+- 2026-12-02 | E-005 | PM が main（aac3d88）取り込み済み 15bdc14 を push。PMO 確認: 差分は assets/ のみ（main と同一）、verify-static PASS、ios/tools test 111 PASS。再 QA 起動（ctx_036ea5c2605c）、前回 QA 解放 | 再 QA 判定待ち（PR #8 出荷中）
