@@ -61,6 +61,8 @@ private struct HomeDayView<Content: View>: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(spacing: 8) {
                     Image(systemName: "calendar")
+                        .fontWeight(.regular)
+                        .foregroundStyle(Theme.cyan)
                         .accessibilityHidden(true)
                     Text(today.heading)
                         .accessibilityIdentifier("home.dateHeading")
