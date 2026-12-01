@@ -14,7 +14,11 @@ export function signingPath(env: Record<string, string | undefined>): string {
   return `${stateRoot(env)}/devices/signing.json`;
 }
 
-export type DeviceRecord = { model: string; expiresAt: string; installedAt: string };
+export type DeviceRecord = {
+  model: string;
+  expiresAt: string;
+  installedAt: string;
+};
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -26,7 +30,9 @@ function isRecord(v: unknown): v is DeviceRecord {
     typeof v.installedAt === "string" && parseIso(v.installedAt) !== null;
 }
 
-export async function readState(path: string): Promise<Record<string, DeviceRecord>> {
+export async function readState(
+  path: string,
+): Promise<Record<string, DeviceRecord>> {
   let text: string;
   try {
     text = await Deno.readTextFile(path);
@@ -41,7 +47,9 @@ export async function readState(path: string): Promise<Record<string, DeviceReco
   } catch {
     throw broken(); // JSON.parse の文は中身を引用するので捨てる
   }
-  if (!isObject(data) || data.version !== 1 || !isObject(data.devices)) throw broken();
+  if (!isObject(data) || data.version !== 1 || !isObject(data.devices)) {
+    throw broken();
+  }
   if (!Object.values(data.devices).every(isRecord)) throw broken();
   return data.devices as Record<string, DeviceRecord>;
 }
@@ -60,7 +68,10 @@ export async function recordInstall(
   await Deno.mkdir(dirname(path), { recursive: true });
   const tmp = `${path}.${crypto.randomUUID()}.tmp`;
   try {
-    await Deno.writeTextFile(tmp, JSON.stringify({ version: 1, devices }, null, 2) + "\n");
+    await Deno.writeTextFile(
+      tmp,
+      JSON.stringify({ version: 1, devices }, null, 2) + "\n",
+    );
     await Deno.rename(tmp, path);
   } catch (e) {
     await Deno.remove(tmp).catch(() => {});

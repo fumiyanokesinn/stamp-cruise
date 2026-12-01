@@ -22,17 +22,35 @@ export async function readProfile(
   }
 
   // プロファイルは日付とバイナリを含み、全体は JSON に変換できないので、キーごとに取り出す
-  const extract = async (key: string, format: "raw" | "json", type: "date" | "array") => {
+  const extract = async (
+    key: string,
+    format: "raw" | "json",
+    type: "date" | "array",
+  ) => {
     const { code, stdout } = await runner.run(
-      ["/usr/bin/plutil", "-extract", key, format, "-expect", type, "-o", "-", "-"],
+      [
+        "/usr/bin/plutil",
+        "-extract",
+        key,
+        format,
+        "-expect",
+        type,
+        "-o",
+        "-",
+        "-",
+      ],
       { stdin: decoded.stdout },
     );
     if (code !== 0) throw new Error(`プロファイルから ${key} を読めません`);
     return stdout;
   };
 
-  const expiresAt = parseIso((await extract("ExpirationDate", "raw", "date")).trim());
-  if (!expiresAt) throw new Error("プロファイルから ExpirationDate を読めません");
+  const expiresAt = parseIso(
+    (await extract("ExpirationDate", "raw", "date")).trim(),
+  );
+  if (!expiresAt) {
+    throw new Error("プロファイルから ExpirationDate を読めません");
+  }
 
   const json = await extract("ProvisionedDevices", "json", "array");
   let devices: unknown;

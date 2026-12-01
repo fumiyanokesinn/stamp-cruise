@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { realRunner, tool } from "./exec.ts";
 
 Deno.test("realRunner: 終了コードと stdout・stderr を返す", async () => {
-  const result = await realRunner().run(["/bin/sh", "-c", "echo out; echo err >&2; exit 7"]);
+  const result = await realRunner().run([
+    "/bin/sh",
+    "-c",
+    "echo out; echo err >&2; exit 7",
+  ]);
   assert.deepEqual(result, { code: 7, stdout: "out\n", stderr: "err\n" });
 });
 
@@ -32,7 +36,9 @@ Deno.test("realRunner: cwd で実行する", async () => {
 
 Deno.test("realRunner: 出力を画面に出さない", async () => {
   const script = `
-    import { realRunner } from ${JSON.stringify(new URL("./exec.ts", import.meta.url).href)};
+    import { realRunner } from ${
+    JSON.stringify(new URL("./exec.ts", import.meta.url).href)
+  };
     await realRunner().run(["/bin/sh", "-c", "echo secret-out; echo secret-err >&2"]);
   `;
   const result = await realRunner().run(

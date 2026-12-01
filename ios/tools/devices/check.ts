@@ -22,8 +22,9 @@ export async function runCheck(
   const notDue: string[] = [];
   for (const rec of Object.values(await readState(signingPath(env)))) {
     const expiresAt = new Date(rec.expiresAt);
-    if (isReinstallDue(expiresAt, now)) due.push({ model: rec.model, expiresAt });
-    else notDue.push(`${rec.model} ${formatJst(expiresAt)}`);
+    if (isReinstallDue(expiresAt, now)) {
+      due.push({ model: rec.model, expiresAt });
+    } else notDue.push(`${rec.model} ${formatJst(expiresAt)}`);
   }
 
   const added: string[] = [];
@@ -43,25 +44,40 @@ export async function runCheck(
   if (added.length === 0) return { added, existing, notDue };
 
   await Deno.writeTextFile(gatesPath, md);
-  await commit(repoRoot, loopDir, `reinstall reminder ${[...addedModels].join(",")}`, env);
+  await commit(
+    repoRoot,
+    loopDir,
+    `reinstall reminder ${[...addedModels].join(",")}`,
+    env,
+  );
   return { added, existing, notDue };
 }
 
-async function commit(repoRoot: string, loopDir: string, message: string, env: Env): Promise<void> {
-  const out = await new Deno.Command(resolve(repoRoot, "scripts/loop/commit.sh"), {
-    args: [message, GATES],
-    cwd: loopDir,
-    env: { HOME: env.HOME! },
-    stdin: "null",
-    stdout: "piped",
-    stderr: "piped",
-  }).output();
+async function commit(
+  repoRoot: string,
+  loopDir: string,
+  message: string,
+  env: Env,
+): Promise<void> {
+  const out = await new Deno.Command(
+    resolve(repoRoot, "scripts/loop/commit.sh"),
+    {
+      args: [message, GATES],
+      cwd: loopDir,
+      env: { HOME: env.HOME! },
+      stdin: "null",
+      stdout: "piped",
+      stderr: "piped",
+    },
+  ).output();
   if (out.success) return;
   const logDir = `${stateRoot(env)}/devices/logs`;
   const log = `${logDir}/check-reinstall.log`;
   await Deno.mkdir(logDir, { recursive: true });
   await Deno.writeFile(log, new Uint8Array([...out.stdout, ...out.stderr]));
-  throw new Error(`commit.sh が失敗しました（終了コード ${out.code}）。ログ: ${log}`);
+  throw new Error(
+    `commit.sh が失敗しました（終了コード ${out.code}）。ログ: ${log}`,
+  );
 }
 
 if (import.meta.main) {
@@ -72,11 +88,15 @@ if (import.meta.main) {
       env,
       repoRoot: resolve(import.meta.dirname!, "../../.."),
     });
-    for (const text of result.added) console.log(`入れ直しを積みました: ${text}`);
+    for (const text of result.added) {
+      console.log(`入れ直しを積みました: ${text}`);
+    }
     for (const text of result.existing) console.log(`積み済み: ${text}`);
     for (const text of result.notDue) console.log(`期限まで: ${text}`);
   } catch (e) {
-    console.error(`入れ直しの確認に失敗しました: ${e instanceof Error ? e.message : e}`);
+    console.error(
+      `入れ直しの確認に失敗しました: ${e instanceof Error ? e.message : e}`,
+    );
     Deno.exit(1);
   }
 }

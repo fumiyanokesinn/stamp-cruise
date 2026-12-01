@@ -40,7 +40,9 @@ function secrets(): string[] {
 
 function assertNoSecrets(output: string[]): void {
   const text = output.join("\n");
-  for (const secret of secrets()) assert.ok(!text.includes(secret), `出力に ${secret} がある`);
+  for (const secret of secrets()) {
+    assert.ok(!text.includes(secret), `出力に ${secret} がある`);
+  }
 }
 
 type Lock = "unlocked" | "locked" | "exit" | "no-file" | "broken" | "throw";
@@ -63,7 +65,9 @@ function stub(list: string, lock: (id: string) => Lock = () => "unlocked") {
       if (kind === "throw") return Promise.reject(new Error("起動できない"));
       if (kind === "broken") writeFileSync(path, "{");
       else if (kind !== "no-file") {
-        const file = kind === "locked" ? "lock-locked.json" : "lock-unlocked.json";
+        const file = kind === "locked"
+          ? "lock-locked.json"
+          : "lock-unlocked.json";
         writeFileSync(path, readFileSync(new URL(file, DATA)));
       }
       return Promise.resolve(kind === "exit" ? { ...ok, code: 1 } : ok);
@@ -72,7 +76,11 @@ function stub(list: string, lock: (id: string) => Lock = () => "unlocked") {
   return { runner, calls, outputs };
 }
 
-function phone(n: number, model = "iPhone 13", over: Record<string, unknown> = {}) {
+function phone(
+  n: number,
+  model = "iPhone 13",
+  over: Record<string, unknown> = {},
+) {
   return {
     identifier: `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`,
     hardwareProperties: {
@@ -87,7 +95,10 @@ function phone(n: number, model = "iPhone 13", over: Record<string, unknown> = {
       tunnelState: "disconnected",
       ...over,
     },
-    deviceProperties: { name: `Test Phone ${n}`, developerModeStatus: "enabled" },
+    deviceProperties: {
+      name: `Test Phone ${n}`,
+      developerModeStatus: "enabled",
+    },
   };
 }
 
@@ -148,7 +159,10 @@ Deno.test("screen: 知らない値・欠けた値は生の値を理由に入れ�
     listOf(
       phone(1, "iPhone 13", { transportType: "carrierPigeon" }),
       phone(2, "iPhone 13", { tunnelState: "connecting" }),
-      { ...noMode, deviceProperties: { name: "Test Phone 3", developerModeStatus: null } },
+      {
+        ...noMode,
+        deviceProperties: { name: "Test Phone 3", developerModeStatus: null },
+      },
       {
         ...noModel,
         hardwareProperties: { reality: "physical", udid: "TEST-UDID-INLINE-4" },
@@ -185,7 +199,11 @@ Deno.test("screen: 成功でない・形が違う一覧は例外", () => {
 });
 
 Deno.test("screen: DEVICES=iPhone 13 で絞る（機種名は大文字小文字を無視した完全一致）", () => {
-  const list = listOf(phone(1, "iPhone 13"), phone(2, "iPhone 14"), phone(3, "iPhone 13 mini"));
+  const list = listOf(
+    phone(1, "iPhone 13"),
+    phone(2, "iPhone 14"),
+    phone(3, "iPhone 13 mini"),
+  );
   for (const value of ["iPhone 13", "iphone 13"]) {
     const result = screen(list, parseFilter(value));
     assert.deepEqual(labels(result.candidates), ["iPhone 13"]);
@@ -199,7 +217,11 @@ Deno.test("screen: DEVICES=iPhone 13 で絞る（機種名は大文字小文字�
 Deno.test("screen: DEVICES は端末名・identifier・udid でも指定でき、出力には出ない", () => {
   const list = listOf(phone(1), phone(2, "iPhone 14"));
   for (
-    const value of ["Test Phone 2", "00000000-0000-0000-0000-000000000002", "TEST-UDID-INLINE-2"]
+    const value of [
+      "Test Phone 2",
+      "00000000-0000-0000-0000-000000000002",
+      "TEST-UDID-INLINE-2",
+    ]
   ) {
     const result = screen(list, [value]);
     assert.deepEqual(labels(result.candidates), ["iPhone 14"], value);
@@ -213,7 +235,10 @@ Deno.test("parseFilter: カンマ区切り。空なら null", () => {
   assert.equal(parseFilter(undefined), null);
   assert.equal(parseFilter(""), null);
   assert.equal(parseFilter(" , "), null);
-  assert.deepEqual(parseFilter("iPhone 13, iPhone 14,"), ["iPhone 13", "iPhone 14"]);
+  assert.deepEqual(parseFilter("iPhone 13, iPhone 14,"), [
+    "iPhone 13",
+    "iPhone 14",
+  ]);
 });
 
 Deno.test("applyLock: false だけ使える。true はロック中、ほかは応答なし", () => {
@@ -233,7 +258,11 @@ Deno.test("applyLock: false だけ使える。true はロック中、ほかは�
       [{ result: { passcodeRequired: { x: 1 } } }, "形式違い"],
     ] as const
   ) {
-    assert.deepEqual(applyLock(c, json), { label: "iPhone 13", reason: "応答なし", raw });
+    assert.deepEqual(applyLock(c, json), {
+      label: "iPhone 13",
+      reason: "応答なし",
+      raw,
+    });
   }
 });
 
@@ -242,7 +271,11 @@ Deno.test("labels: 同じ機種が複数あれば通し番号", () => {
     listOf(phone(1), phone(2, "iPhone 14"), phone(3)),
     null,
   );
-  assert.deepEqual(labels(candidates), ["iPhone 13 (1)", "iPhone 14", "iPhone 13 (2)"]);
+  assert.deepEqual(labels(candidates), [
+    "iPhone 13 (1)",
+    "iPhone 14",
+    "iPhone 13 (2)",
+  ]);
   assert.deepEqual(labels([] as Candidate[]), []);
 });
 
@@ -250,7 +283,14 @@ Deno.test("discover: 引数どおりに呼び、lockState は許可リストを�
   const { runner, calls, outputs } = stub("list-non-iphone.json");
   await discover(runner, { STAMPCRUISE_DEVICECTL: "/stub/devicectl" }, null);
   assert.deepEqual(calls, [
-    ["/stub/devicectl", "list", "devices", "--json-output", outputs[0], "--quiet"],
+    [
+      "/stub/devicectl",
+      "list",
+      "devices",
+      "--json-output",
+      outputs[0],
+      "--quiet",
+    ],
     [
       "/stub/devicectl",
       "device",
@@ -271,21 +311,38 @@ Deno.test("discover: 既定は xcrun devicectl。DEVICES の対象外には lock
   const { runner, calls } = stub("list-wired-1.json");
   const result = await discover(runner, {}, ["iPhone 14"]);
   assert.equal(calls.length, 1);
-  assert.deepEqual(calls[0].slice(0, 4), ["xcrun", "devicectl", "list", "devices"]);
+  assert.deepEqual(calls[0].slice(0, 4), [
+    "xcrun",
+    "devicectl",
+    "list",
+    "devices",
+  ]);
   assert.deepEqual(result.selected, []);
 });
 
 Deno.test("discover: ロック中は理由の行になる", async () => {
-  const result = await discover(stub("list-wired-1.json", () => "locked").runner, {}, null);
+  const result = await discover(
+    stub("list-wired-1.json", () => "locked").runner,
+    {},
+    null,
+  );
   assert.deepEqual(result.selected, []);
-  assert.deepEqual(excludedLines(result), ["除外: iPhone 13 — ロック中（true）"]);
+  assert.deepEqual(excludedLines(result), [
+    "除外: iPhone 13 — ロック中（true）",
+  ]);
 });
 
 for (const kind of ["exit", "no-file", "broken", "throw"] as const) {
   Deno.test(`discover: lockState の失敗（${kind}）は応答なし`, async () => {
-    const result = await discover(stub("list-wired-1.json", () => kind).runner, {}, null);
+    const result = await discover(
+      stub("list-wired-1.json", () => kind).runner,
+      {},
+      null,
+    );
     assert.deepEqual(result.selected, []);
-    assert.deepEqual(excludedLines(result), ["除外: iPhone 13 — 応答なし（取得失敗）"]);
+    assert.deepEqual(excludedLines(result), [
+      "除外: iPhone 13 — 応答なし（取得失敗）",
+    ]);
   });
 }
 
@@ -299,14 +356,19 @@ Deno.test("discover: 前の端末の lockState の結果を使い回さず、一
     async run(cmd) {
       const result = await runner.run(cmd);
       if (cmd.includes("list")) {
-        writeFileSync(cmd[cmd.indexOf("--json-output") + 1], JSON.stringify(list));
+        writeFileSync(
+          cmd[cmd.indexOf("--json-output") + 1],
+          JSON.stringify(list),
+        );
       }
       return result;
     },
   };
   const result = await discover(inline, {}, null);
   assert.deepEqual(labels(result.selected), ["iPhone 13"]);
-  assert.deepEqual(excludedLines(result), ["除外: iPhone 14 — 応答なし（取得失敗）"]);
+  assert.deepEqual(excludedLines(result), [
+    "除外: iPhone 14 — 応答なし（取得失敗）",
+  ]);
   assert.equal(new Set(outputs).size, 3);
   for (const path of outputs) assert.equal(existsSync(path), false);
   assert.equal(existsSync(new URL(".", `file://${outputs[0]}`)), false);
@@ -342,7 +404,11 @@ Deno.test("excludedLines・labels の出力に端末名・udid・identifier が�
   for (const file of LISTS) {
     for (const filter of filters) {
       for (const lock of ["unlocked", "locked", "exit"] as const) {
-        const result = await discover(stub(file, () => lock).runner, {}, filter);
+        const result = await discover(
+          stub(file, () => lock).runner,
+          {},
+          filter,
+        );
         assertNoSecrets([...labels(result.selected), ...excludedLines(result)]);
       }
     }

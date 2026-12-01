@@ -39,7 +39,9 @@ type Fixture = {
   /** スタブの設定ファイルを書く */
   set: (file: string, text: string) => Promise<void>;
   list: (file: string) => Promise<void>;
-  run: (opts?: { args?: string[]; now?: Date }) => Promise<{ code: number; lines: string[] }>;
+  run: (
+    opts?: { args?: string[]; now?: Date },
+  ) => Promise<{ code: number; lines: string[] }>;
   /** スタブの呼び出し。[名前, cwd, ...引数] */
   calls: (name?: string) => Promise<string[][]>;
   installed: () => Promise<string[]>;
@@ -63,7 +65,8 @@ async function withFixture(fn: (f: Fixture) => Promise<void>) {
       await Deno.symlink(`${DATA}/stubs/tool.sh`, `${bin}/${name}`);
       env[`STAMPCRUISE_${name.toUpperCase()}`] = `${bin}/${name}`;
     }
-    const copy = (from: string, to: string) => Deno.copyFile(`${DATA}/${from}`, `${bin}/${to}`);
+    const copy = (from: string, to: string) =>
+      Deno.copyFile(`${DATA}/${from}`, `${bin}/${to}`);
     await copy("stubs/list-two.json", "list.json");
     await copy("devicectl/lock-unlocked.json", "lock.json");
     await copy("stubs/install-result.json", "install-result.json");
@@ -112,7 +115,9 @@ async function withFixture(fn: (f: Fixture) => Promise<void>) {
 // TEAM_ID_HELP は環境変数名と手順だけで値を含まないので、そのまま調べてよい
 function assertNoSecrets(lines: string[]) {
   const text = lines.join("\n");
-  for (const secret of SECRETS) assert.ok(!text.includes(secret), `出力に ${secret} がある: ${text}`);
+  for (const secret of SECRETS) {
+    assert.ok(!text.includes(secret), `出力に ${secret} がある: ${text}`);
+  }
 }
 
 Deno.test("引数: --help は 0、それ以外は 64。どちらも外部コマンドを呼ばない", () =>
@@ -131,17 +136,24 @@ Deno.test("受入 2: Team ID が無ければ 2。手順を出し、何も呼ば�
     delete f.env.STAMPCRUISE_TEAM_ID;
     const { code, lines } = await f.run();
     assert.equal(code, 2);
-    for (const step of ["\n1. ", "\n2. ", "\n3. ", "\n4. "]) assert.ok(lines.join("\n").includes(step));
+    for (const step of ["\n1. ", "\n2. ", "\n3. ", "\n4. "]) {
+      assert.ok(lines.join("\n").includes(step));
+    }
     assert.deepEqual(await f.calls(), []);
   }));
 
 Deno.test("Team ID は ios/signing.local からも読み、xcodebuild に渡すが画面に出さない", () =>
   withFixture(async (f) => {
     delete f.env.STAMPCRUISE_TEAM_ID;
-    await Deno.writeTextFile(`${f.root}/ios/signing.local`, "STAMPCRUISE_TEAM_ID=TESTTEAM01\n");
+    await Deno.writeTextFile(
+      `${f.root}/ios/signing.local`,
+      "STAMPCRUISE_TEAM_ID=TESTTEAM01\n",
+    );
     const { code, lines } = await f.run();
     assert.equal(code, 0);
-    assert.ok((await f.calls("xcodebuild"))[0].includes("DEVELOPMENT_TEAM=TESTTEAM01"));
+    assert.ok(
+      (await f.calls("xcodebuild"))[0].includes("DEVELOPMENT_TEAM=TESTTEAM01"),
+    );
     assertNoSecrets(lines);
   }));
 
@@ -171,10 +183,19 @@ const NON_IPHONE = [
   "除外: iPhone 12 — 未ペアリング（unpaired）",
   "除外: iPhone 15 — デベロッパモード OFF（disabled）",
 ];
-const CASES: { list: string; devices?: string; lines: string[]; ids: string[] }[] = [
+const CASES: {
+  list: string;
+  devices?: string;
+  lines: string[];
+  ids: string[];
+}[] = [
   { list: "list-empty.json", lines: [SIMULATORS, NO_DEVICE], ids: [] },
   { list: "list-wired-1.json", lines: ["対象: iPhone 13"], ids: [ID13] },
-  { list: "list-wifi-1-unusable-1.json", lines: [UNUSABLE, "対象: iPhone 14"], ids: [ID14] },
+  {
+    list: "list-wifi-1-unusable-1.json",
+    lines: [UNUSABLE, "対象: iPhone 14"],
+    ids: [ID14],
+  },
   {
     list: "list-non-iphone.json",
     lines: [...NON_IPHONE, "対象: iPhone 14"],
@@ -209,7 +230,10 @@ for (const c of CASES) {
       assert.equal(code, c.ids.length > 0 ? 0 : 3);
       assert.deepEqual(lines.slice(0, c.lines.length), c.lines);
       assert.deepEqual(await f.installed(), c.ids);
-      assert.equal((await f.calls("xcodebuild")).length, c.ids.length > 0 ? 1 : 0);
+      assert.equal(
+        (await f.calls("xcodebuild")).length,
+        c.ids.length > 0 ? 1 : 0,
+      );
       assertNoSecrets(lines);
     }));
 }
@@ -272,8 +296,14 @@ Deno.test("受入 5: 2 台成功は 0。コマンドの引数・順番・cwd と
       "CODE_SIGNING_ALLOWED=YES",
       "build",
     ]);
-    const app = `${ios}/build/devices/Build/Products/Release-iphoneos/StampCruise.app`;
-    assert.deepEqual(calls[5].slice(2), ["cms", "-D", "-i", `${app}/embedded.mobileprovision`]);
+    const app =
+      `${ios}/build/devices/Build/Products/Release-iphoneos/StampCruise.app`;
+    assert.deepEqual(calls[5].slice(2), [
+      "cms",
+      "-D",
+      "-i",
+      `${app}/embedded.mobileprovision`,
+    ]);
     const install = calls[6].slice(2);
     assert.deepEqual(install.slice(0, -1), [
       "device",
@@ -286,13 +316,22 @@ Deno.test("受入 5: 2 台成功は 0。コマンドの引数・順番・cwd と
       "--json-output",
     ]);
     // identifier が入る一時ファイルは残さない
-    await assert.rejects(Deno.stat(dirname(install.at(-1)!)), Deno.errors.NotFound);
+    await assert.rejects(
+      Deno.stat(dirname(install.at(-1)!)),
+      Deno.errors.NotFound,
+    );
 
     // 生の出力はログにだけある
     const logs = `${f.state}/devices/logs`;
-    assert.match(await Deno.readTextFile(`${logs}/20261201T030000-build.log`), /noise-xcodegen[\s\S]*noise-xcodebuild/);
+    assert.match(
+      await Deno.readTextFile(`${logs}/20261201T030000-build.log`),
+      /noise-xcodegen[\s\S]*noise-xcodebuild/,
+    );
     for (const n of [1, 2]) {
-      assert.match(await Deno.readTextFile(`${logs}/20261201T030000-install-${n}.log`), /noise-devicectl/);
+      assert.match(
+        await Deno.readTextFile(`${logs}/20261201T030000-install-${n}.log`),
+        /noise-devicectl/,
+      );
     }
   }));
 
@@ -352,7 +391,10 @@ Deno.test("全台のインストール失敗は 5。入れ直しの確認も記�
 Deno.test("受入 5: プロファイルに無い端末は未登録の行で、install を呼ばない", () =>
   withFixture(async (f) => {
     const plist = await Deno.readTextFile(`${DATA}/profile/decoded.plist`);
-    await f.set("profile.plist", plist.replace("<string>TEST-UDID-0011</string>", ""));
+    await f.set(
+      "profile.plist",
+      plist.replace("<string>TEST-UDID-0011</string>", ""),
+    );
     const { code, lines } = await f.run();
     assert.equal(code, 5);
     assert.equal(lines[1], `iPhone 13: ${UNREGISTERED}`);
@@ -374,8 +416,13 @@ for (const failing of ["xcodegen", "xcodebuild", "security"]) {
       ]);
       assert.deepEqual(await f.installed(), []);
       assert.deepEqual(await readState(signingPath(f.env)), {});
-      assert.match(await Deno.readTextFile(log), new RegExp(`noise-${failing}|security が終了コード 65`));
-      if (failing === "xcodegen") assert.deepEqual(await f.calls("xcodebuild"), []);
+      assert.match(
+        await Deno.readTextFile(log),
+        new RegExp(`noise-${failing}|security が終了コード 65`),
+      );
+      if (failing === "xcodegen") {
+        assert.deepEqual(await f.calls("xcodebuild"), []);
+      }
       assertNoSecrets(lines);
     }));
 }
@@ -397,7 +444,9 @@ Deno.test("記録が壊れていれば端末ごとに失敗の行で 5。中身�
     assert.equal(code, 5);
     assert.equal(
       lines[2],
-      `iPhone 14: 失敗 — インストール後に署名の期限を記録できません（記録: ${signingPath(f.env)}）`,
+      `iPhone 14: 失敗 — インストール後に署名の期限を記録できません（記録: ${
+        signingPath(f.env)
+      }）`,
     );
     assert.deepEqual(await f.installed(), [ID13, ID14]);
     assertNoSecrets(lines);
@@ -405,8 +454,12 @@ Deno.test("記録が壊れていれば端末ごとに失敗の行で 5。中身�
 
 async function sha256OrNull(path: string): Promise<string | null> {
   try {
-    const hash = await crypto.subtle.digest("SHA-256", await Deno.readFile(path));
-    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      await Deno.readFile(path),
+    );
+    return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
   } catch (e) {
     if (e instanceof Deno.errors.NotFound) return null;
     throw e;
@@ -414,7 +467,9 @@ async function sha256OrNull(path: string): Promise<string | null> {
 }
 
 Deno.test("loop の写しが無ければ確認の失敗の行だけで 0。本物の human-gates は変わらない", async () => {
-  const real = `${Deno.env.get("HOME")}/Workspace/stamp-cruise-loop/state/human-gates.md`;
+  const real = `${
+    Deno.env.get("HOME")
+  }/Workspace/stamp-cruise-loop/state/human-gates.md`;
   const before = await sha256OrNull(real);
   await withFixture(async (f) => {
     const { code, lines } = await f.run({ now: DUE });
@@ -422,17 +477,25 @@ Deno.test("loop の写しが無ければ確認の失敗の行だけで 0。本�
     assert.deepEqual(lines.slice(-2), ["入れ直しの確認に失敗しました", TRUST]);
     assertNoSecrets(lines);
   });
-  assert.equal(await sha256OrNull(real), before, "本物の human-gates が変わった");
+  assert.equal(
+    await sha256OrNull(real),
+    before,
+    "本物の human-gates が変わった",
+  );
 });
 
 // 一時 HOME の loop の写しと、一時 repo の commit.sh の差し替え（本物は check_test.ts で動かす）
 async function fakeLoop(f: Fixture, commitExit: number) {
-  const gates = `${f.env.HOME}/Workspace/stamp-cruise-loop/state/human-gates.md`;
+  const gates =
+    `${f.env.HOME}/Workspace/stamp-cruise-loop/state/human-gates.md`;
   await Deno.mkdir(dirname(gates), { recursive: true });
   await Deno.writeTextFile(gates, "## 待ち一覧\n\n（なし）\n");
   await Deno.mkdir(`${f.root}/scripts/loop`, { recursive: true });
   const commit = `${f.root}/scripts/loop/commit.sh`;
-  await Deno.writeTextFile(commit, `#!/bin/sh\necho 'TESTTEAM01 test@example.com'\nexit ${commitExit}\n`);
+  await Deno.writeTextFile(
+    commit,
+    `#!/bin/sh\necho 'TESTTEAM01 test@example.com'\nexit ${commitExit}\n`,
+  );
   await Deno.chmod(commit, 0o755);
 }
 
@@ -440,7 +503,8 @@ Deno.test("期限が近ければ、入れ直しの確認の行（積んだ・積
   withFixture(async (f) => {
     await fakeLoop(f, 0);
     const first = await f.run({ now: DUE });
-    const text = (model: string) => `実機への入れ直し（${model}、期限 2026-12-08 12:00）`;
+    const text = (model: string) =>
+      `実機への入れ直し（${model}、期限 2026-12-08 12:00）`;
     assert.equal(first.code, 0);
     assert.deepEqual(first.lines.slice(-3, -1), [
       `入れ直しを積みました: ${text("iPhone 13")}`,
@@ -465,7 +529,12 @@ Deno.test("commit.sh が失敗しても終了コードはインストールの�
   }));
 
 // 入口の bash は本物の repo を自分の場所から決める。環境は空から作り、4 つの道具は必ず差し替える
-async function entry(f: Fixture, script: string, args: string[], env: Record<string, string>) {
+async function entry(
+  f: Fixture,
+  script: string,
+  args: string[],
+  env: Record<string, string>,
+) {
   const out = await new Deno.Command(`${REPO}/ios/tools/${script}`, {
     args,
     clearEnv: true,
@@ -484,7 +553,11 @@ const PATH = `${dirname(Deno.execPath())}:/usr/bin:/bin`;
 Deno.test("install-devices（入口）: 終了コード 0・3・4・5・64 と、画面の出力", () =>
   withFixture(async (f) => {
     const run = (args: string[] = []) =>
-      entry(f, "install-devices", args, { ...f.env, PATH, STAMPCRUISE_NOW: NOW.toISOString() });
+      entry(f, "install-devices", args, {
+        ...f.env,
+        PATH,
+        STAMPCRUISE_NOW: NOW.toISOString(),
+      });
 
     const bad = await run(["--bad"]);
     assert.equal(bad.code, 64, bad.stderr);
@@ -510,14 +583,18 @@ Deno.test("install-devices（入口）: 終了コード 0・3・4・5・64 と�
 
 Deno.test("install-devices（入口）: STAMPCRUISE_NOW が読めなければ 1 で、何も呼ばない", () =>
   withFixture(async (f) => {
-    const r = await entry(f, "install-devices", [], { ...f.env, PATH, STAMPCRUISE_NOW: "x" });
+    const r = await entry(f, "install-devices", [], {
+      ...f.env,
+      PATH,
+      STAMPCRUISE_NOW: "x",
+    });
     assert.equal(r.code, 1);
     assert.match(r.stderr, /STAMPCRUISE_NOW の日時が読めません/);
     assert.deepEqual(await f.calls(), []);
   }));
 
 // 本物の deno test を呼ぶと再帰するので、deno を差し替える
-Deno.test("test.sh（入口）: check と test を順に呼び、失敗の終了コードを返す", () =>
+Deno.test("test.sh（入口）: check・fmt・test を順に呼び、失敗の終了コードを返す", () =>
   withFixture(async (f) => {
     const log = `${f.tmp}/deno.log`;
     const deno = `${f.tmp}/deno`;
@@ -528,18 +605,33 @@ Deno.test("test.sh（入口）: check と test を順に呼び、失敗の終了
         `#!/bin/sh\necho "$*" >>'${log}'\n[ "$1" != '${failing}' ] || exit 1\n`,
       );
       await Deno.chmod(deno, 0o755);
-      const { code } = await entry(f, "test.sh", [], { PATH: `${f.tmp}:/usr/bin:/bin` });
+      const { code } = await entry(f, "test.sh", [], {
+        PATH: `${f.tmp}:/usr/bin:/bin`,
+      });
       return { code, calls: (await Deno.readTextFile(log)).trim().split("\n") };
     };
 
     const ok = await run("none");
     assert.equal(ok.code, 0);
-    assert.equal(ok.calls.length, 2);
-    assert.match(ok.calls[0], /^check --no-config --no-lock .*ios\/tools\/devices\/install\.ts/);
-    assert.equal(ok.calls[1], "test --no-config --no-lock --allow-all ios/tools/");
+    assert.equal(ok.calls.length, 3);
+    assert.match(
+      ok.calls[0],
+      /^check --no-config --no-lock .*ios\/tools\/devices\/install\.ts/,
+    );
+    assert.equal(
+      ok.calls[1],
+      "fmt --no-config --check --ignore=ios/tools/devices/testdata ios/tools/devices",
+    );
+    assert.equal(
+      ok.calls[2],
+      "test --no-config --no-lock --allow-all ios/tools/",
+    );
 
     const check = await run("check");
     assert.notEqual(check.code, 0);
     assert.equal(check.calls.length, 1);
+    const fmt = await run("fmt");
+    assert.notEqual(fmt.code, 0);
+    assert.equal(fmt.calls.length, 2);
     assert.notEqual((await run("test")).code, 0);
   }));

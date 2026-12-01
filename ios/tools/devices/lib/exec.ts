@@ -3,7 +3,10 @@
 export type RunResult = { code: number; stdout: string; stderr: string };
 
 export interface Runner {
-  run(cmd: string[], opts?: { cwd?: string; stdin?: string }): Promise<RunResult>;
+  run(
+    cmd: string[],
+    opts?: { cwd?: string; stdin?: string },
+  ): Promise<RunResult>;
 }
 
 export function realRunner(): Runner {
@@ -18,7 +21,9 @@ export function realRunner(): Runner {
       }).spawn();
       const [output] = await Promise.all([
         child.output(),
-        opts.stdin === undefined ? undefined : writeStdin(child.stdin, opts.stdin),
+        opts.stdin === undefined
+          ? undefined
+          : writeStdin(child.stdin, opts.stdin),
       ]);
       const decoder = new TextDecoder();
       return {
@@ -30,7 +35,10 @@ export function realRunner(): Runner {
   };
 }
 
-async function writeStdin(stdin: WritableStream<Uint8Array>, text: string): Promise<void> {
+async function writeStdin(
+  stdin: WritableStream<Uint8Array>,
+  text: string,
+): Promise<void> {
   const writer = stdin.getWriter();
   try {
     await writer.write(new TextEncoder().encode(text));
@@ -42,7 +50,10 @@ async function writeStdin(stdin: WritableStream<Uint8Array>, text: string): Prom
 }
 
 const TOOLS = {
-  devicectl: { variable: "STAMPCRUISE_DEVICECTL", command: ["xcrun", "devicectl"] },
+  devicectl: {
+    variable: "STAMPCRUISE_DEVICECTL",
+    command: ["xcrun", "devicectl"],
+  },
   xcodebuild: { variable: "STAMPCRUISE_XCODEBUILD", command: ["xcodebuild"] },
   security: { variable: "STAMPCRUISE_SECURITY", command: ["security"] },
   xcodegen: { variable: "STAMPCRUISE_XCODEGEN", command: ["xcodegen"] },

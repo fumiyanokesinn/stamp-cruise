@@ -9,8 +9,19 @@ import { loadTeamId, TEAM_ID_HELP } from "./lib/config.ts";
 import { realRunner, type Runner, tool } from "./lib/exec.ts";
 import { formatJst, resolveNow } from "./lib/expiry.ts";
 import { readProfile } from "./lib/profile.ts";
-import { type Candidate, discover, excludedLines, labels, parseFilter } from "./lib/select.ts";
-import { readState, recordInstall, signingPath, stateRoot } from "./lib/state.ts";
+import {
+  type Candidate,
+  discover,
+  excludedLines,
+  labels,
+  parseFilter,
+} from "./lib/select.ts";
+import {
+  readState,
+  recordInstall,
+  signingPath,
+  stateRoot,
+} from "./lib/state.ts";
 
 const USAGE = `使い方: ios/tools/install-devices [--help]
 ケーブルか同じ Wi-Fi の iPhone に Release ビルドを入れます。DEVICES=<機種名など,...> で絞れます。
@@ -101,7 +112,9 @@ export async function runInstall(opts: Options): Promise<number> {
       });
       firstInstall ||= isNew;
     } catch {
-      out(`${label}: 失敗 — インストール後に署名の期限を記録できません（記録: ${path}）`);
+      out(
+        `${label}: 失敗 — インストール後に署名の期限を記録できません（記録: ${path}）`,
+      );
       continue;
     }
     succeeded += 1;
@@ -153,7 +166,9 @@ async function build(
   repoRoot: string,
   teamId: string,
   log: string,
-): Promise<{ appPath: string; expiresAt: Date; provisionedDevices: string[] } | null> {
+): Promise<
+  { appPath: string; expiresAt: Date; provisionedDevices: string[] } | null
+> {
   const ios = join(repoRoot, "ios");
   const built = await runLogged(
     runner,
@@ -183,11 +198,16 @@ async function build(
     ios,
   );
   if (!built) return null;
-  const appPath = join(ios, "build/devices/Build/Products/Release-iphoneos/StampCruise.app");
+  const appPath = join(
+    ios,
+    "build/devices/Build/Products/Release-iphoneos/StampCruise.app",
+  );
   try {
     return { appPath, ...await readProfile(runner, env, appPath) };
   } catch (e) {
-    await writeFile(log, `\n${e instanceof Error ? e.message : e}\n`, { flag: "a" });
+    await writeFile(log, `\n${e instanceof Error ? e.message : e}\n`, {
+      flag: "a",
+    });
     return null;
   }
 }
