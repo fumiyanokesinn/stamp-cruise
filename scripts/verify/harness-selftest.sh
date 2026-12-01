@@ -60,6 +60,77 @@ image_rc=$?
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
+# H-054: CI の再実行はスタブだけで検査する。限定 PATH で本物の gh には到達させない。
+mkdir -p "$T/bin" "$T/ci-wait"
+cat > "$T/bin/gh" <<'SH'
+#!/bin/bash
+set -eu
+dir="$CI_WAIT_TEST_DIR"
+scenario=$(cat "$dir/scenario")
+printf '%s\n' "$*" >> "$dir/calls"
+reruns=$(cat "$dir/reruns"); polls=$(cat "$dir/polls")
+case "$*" in
+  'pr checks 123 --json name -q .[].name') echo ci-success ;;
+  'pr checks 123 --watch --interval 1') exit 1 ;;
+  'pr checks 123 --json name,state -q '* )
+    if [ "$scenario" = e ] || { [ "$scenario" = a ] && [ "$polls" -ge 3 ]; }; then
+      echo SUCCESS
+    elif [ "$scenario" = unknown ]; then echo PENDING
+    else echo FAILURE; fi ;;
+  'pr checks 123') : ;;
+  'run list --commit test-sha --workflow CI --json databaseId,event -q '* )
+    [ "$scenario" != list-error ] || exit 1
+    # CI の push run を選ばず、最新の PR run を選ぶクエリかも確かめる。
+    [ "${*: -1}" = '[.[] | select(.event=="pull_request")][0].databaseId // empty' ] || exit 99
+    echo 456 ;;
+  'run view 456 --json jobs')
+    case "$scenario" in
+      b) extra=',{"name":"db","conclusion":"failure","steps":[{}]}' ;;
+      timed-out) extra=',{"name":"db","conclusion":"timed_out","steps":[{}]}' ;;
+      *) extra=',{"name":"db","conclusion":"success","steps":[{}]}' ;;
+    esac
+    steps='[]'; [ "$scenario" != d ] || steps='[{}]'
+    printf '{"jobs":[{"name":"core","conclusion":"cancelled","steps":%s},{"name":"ci-success","conclusion":"failure","steps":[{}]}%s]}\n' "$steps" "$extra" ;;
+  'run view 456 --json attempt -q .attempt')
+    if [ "$reruns" = 0 ]; then echo 1
+    else
+      polls=$((polls + 1)); echo "$polls" > "$dir/polls"
+      if [ "$polls" = 1 ] || [ "$scenario" = attempt-stuck ]; then echo 1; else echo 2; fi
+    fi ;;
+  'run view 456 --json jobs -q '* )
+    if [ "$polls" -ge 3 ]; then echo completed; else echo in_progress; fi ;;
+  'run rerun 456 --failed') echo $((reruns + 1)) > "$dir/reruns" ;;
+  *) echo "unexpected gh: $*" >&2; exit 99 ;;
+esac
+SH
+chmod +x "$T/bin/gh"
+ci_wait_case() {  # シナリオ、終了コード、再実行回数
+  echo "$1" > "$T/ci-wait/scenario"
+  echo 0 > "$T/ci-wait/reruns"; echo 0 > "$T/ci-wait/polls"; : > "$T/ci-wait/calls"
+  PATH="$T/bin:/usr/bin:/bin" CI_WAIT_INTERVAL=0 CI_WAIT_TEST_DIR="$T/ci-wait" \
+    "$ROOT/scripts/release/ci-wait.sh" 123 test-sha > "$T/ci-wait/output" 2>&1
+  ci_rc=$?; ci_reruns=$(cat "$T/ci-wait/reruns")
+  if [ "$ci_rc" != "$2" ] || [ "$ci_reruns" != "$3" ]; then
+    echo "  NG ci-wait: $1 (exit=${ci_rc}, rerun=${ci_reruns}; expected $2/$3)"; fail=1
+    cat "$T/ci-wait/output"
+  else echo "  PASS ci-wait: $1 (exit=${ci_rc}, rerun=${ci_reruns})"; fi
+  if [ "$1" = a ]; then
+    # 古い attempt の FAILURE と、新 attempt の未完了を飛ばしてから再判定したこと。
+    ci_polls=$(cat "$T/ci-wait/polls")
+    if [ "$ci_polls" != 3 ] || ! grep -q 'ランナー未割当.*core' "$T/ci-wait/output"; then
+      echo "  NG ci-wait: a (新 attempt の完了待ち・ジョブ名の表示)"; fail=1
+    fi
+  fi
+}
+ci_wait_case a 0 1
+ci_wait_case b 10 0
+ci_wait_case c 10 1
+ci_wait_case d 10 0
+ci_wait_case e 0 0
+ci_wait_case timed-out 10 0
+ci_wait_case list-error 4 0
+ci_wait_case unknown 4 0
+ci_wait_case attempt-stuck 4 1
 # 共有資源のロック（VERIFY_LOCK_DIR は一時ディレクトリ。本物のロックに触れない）
 LOCK="$ROOT/scripts/verify/with-lock.py"; LD="$T/locks"
 wait_file() { for _ in $(seq 50); do [ -s "$1" ] && return 0; sleep 0.1; done; return 1; }
