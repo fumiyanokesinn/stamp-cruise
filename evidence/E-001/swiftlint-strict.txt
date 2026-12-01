@@ -1,0 +1,12 @@
+$ swiftlint lint --strict ios
+Linting Swift files at paths ios
+Linting 'SampleLaunchTests.swift' (1/8)
+Linting 'E001AcceptanceTests.swift' (2/8)
+Linting 'AcceptanceTests.swift' (3/8)
+Linting 'AppIdentityTests.swift' (4/8)
+Linting 'Package.swift' (5/8)
+Linting 'AppIdentity.swift' (6/8)
+Linting 'AppConfigurationTests.swift' (7/8)
+Linting 'StampCruiseApp.swift' (8/8)
+Done linting! Found 0 violations, 0 serious in 8 files.
+exit=0

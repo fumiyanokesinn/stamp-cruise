@@ -1,0 +1,25 @@
+$ make gen
+RESULT gen PASS 
+$ make e2e
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-001-qa/artifacts/e2e.xcresult
+
+2026-12-01 22:49:00.075 xcodebuild[34918:59275917] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-01 22:49:00.075 xcodebuild[34918:59275917] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-01 22:49:14.361 xcodebuild[34918:59275917] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-01 22:49:14.361 xcodebuild[34918:59275917] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-01 22:49:19.645 xcodebuild[34918:59275917] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-01 22:49:19.645 xcodebuild[34918:59275917] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-01 22:49:37.386 xcodebuild[34918:59275917] [MT] IDETestOperationsObserverDebug: 74.977 elapsed -- Testing started completed.
+2026-12-01 22:49:37.386 xcodebuild[34918:59275917] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-01 22:49:37.386 xcodebuild[34918:59275917] [MT] IDETestOperationsObserverDebug: 74.977 sec, +74.977 sec -- end
+Failing tests:
+	E001TemporaryFailTests.testTemporaryFailureMustFailE2E()
+
+** TEST FAILED **
+
+Testing started
+screenshots: 2 files in artifacts/screenshots/
+RESULT e2e FAIL UI テスト失敗
+make: *** [e2e] Error 1
+make e2e exit=2

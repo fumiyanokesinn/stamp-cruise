@@ -1,0 +1,7 @@
+$ make gen
+RESULT gen PASS 
+rc=0
+$ git ls-files ios/StampCruise.xcodeproj | wc -l
+       0
+ios/StampCruise.xcodeproj
+.gitignore:3:ios/*.xcodeproj/	ios/StampCruise.xcodeproj

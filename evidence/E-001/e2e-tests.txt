@@ -1,0 +1,8 @@
+# 最終 make verify の e2e.xcresult テストツリー
+  UI test bundle: StampCruiseUITests -> Passed
+    Test Suite: SampleLaunchTests -> Passed
+      Test Case: testSampleLaunch() -> Passed
+  UI test bundle: StampCruiseAcceptanceTests -> Passed
+    Test Suite: E001AcceptanceTests -> Passed
+      Test Case: testAppLaunchesByBundleIdentifierWithDisplayName() -> Passed
+      Test Case: testSampleScreenShowsCoreValueOnScreen() -> Passed

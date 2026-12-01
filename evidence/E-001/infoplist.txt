@@ -1,0 +1,7 @@
+DerivedData WorkspacePath:
+/Users/user/orca/workspaces/stamp-cruise/e-001-qa/ios/StampCruise.xcodeproj
+app: /Users/user/Library/Developer/Xcode/DerivedData/StampCruise-akavvdiqjqyzlcfhdwmwxbrzikch/Build/Products/Debug-iphonesimulator/StampCruise.app
+Dec  1 22:46:11 2026
+  "CFBundleDisplayName" => "スタンプクルーズ"
+  "CFBundleIdentifier" => "io.github.fumiyanokesinn.stampcruise"
+  "MinimumOSVersion" => "26.0"

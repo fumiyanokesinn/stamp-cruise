@@ -1,0 +1,12 @@
+$ project.yml StampCruise dependencies
+    dependencies:
+      - package: StampCore
+  StampCruiseTests:
+$ grep StampCore usage in ios/StampCruise
+ios/StampCruise/StampCruiseApp.swift:1:import StampCore
+ios/StampCruise/StampCruiseApp.swift:12:                Text(AppIdentity.displayName)
+$ generated scheme test targets
+   4 BlueprintName = "StampCruise"
+   1 BlueprintName = "StampCruiseAcceptanceTests"
+   1 BlueprintName = "StampCruiseTests"
+   1 BlueprintName = "StampCruiseUITests"

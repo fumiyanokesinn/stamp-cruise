@@ -1,0 +1,4 @@
+  Unit test bundle: StampCruiseTests -> Passed
+      Test Case: testBundleIdentifier() -> Passed
+      Test Case: testCoreIdentityMatchesApp() -> Passed
+      Test Case: testDisplayName() -> Passed

@@ -1,0 +1,7 @@
+RESULT static PASS 
+RESULT db SKIP supabase/config.toml なし
+RESULT functions SKIP supabase/functions なし
+RESULT core PASS 
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT e2e PASS 2 screenshots
+RESULT assets SKIP assets/export/*.usdz なし
