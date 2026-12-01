@@ -23,3 +23,11 @@ E-030（2D 素材）の生成部 `scripts/ai/image-openai` が無く、E-030-tri
 ## 確かめ方
 - harness-selftest の unittest で: 引数の不正 → 2 と COST_USD=0.000000 / パス制限（assets/work 外・既存の --out・ref の許可外・中身が画像でない）→ 2 / 鍵なし → 10 / 401 → 11 / 400 moderation_blocked → 12（COST 行なし）/ 429・500・タイムアウト → 13（COST 行なし）/ 画像なし → 14（usage があれば実費）/ 成功 → PNG が --out にでき一時ファイルなし、最終行 COST_USD の値が式どおり / 鍵の文字列が stdout・stderr に出ない / ref 0 枚で generations、1 枚以上で edits（data URL、指定順）
 - source=pmo なので effect は n/a
+
+## 結果（2026-12-01 run-4）
+- PR #6（harness/H-016-pmo、513746ce）。メンバーは Codex 枠 100% のため Claude（sonnet-5-5・medium、D-051）
+- make verify（1da8730）: static・core・app・e2e PASS、db・functions・assets SKIP。修正と main 取り込み後 make verify-static PASS（unittest 46 件）
+- orca-review 20261201-233524: must 2（run を通さない直接起動で予算検査が素通り）を修正 — run が call id を STAMPCRUISE_AI_CALL で渡し、image-openai が鍵を読む前に台帳の未精算予約を確かめる。imo 3 修正、1 見送り（run の子プロセス木での複数回呼び出し）、1 却下（同じユーザーの鍵の直接取得は org.md の残るリスク）。GATE: OK
+- Task spec の COST の例 0.031100 は誤記（正 0.032100）。メンバーが ask で指摘
+- 強制層: あり → open-questions Q-017
+- 範囲外で見つけたもの: scripts/ai/__pycache__/*.pyc が git 管理に入っている（.gitignore に __pycache__ なし）
