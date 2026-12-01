@@ -472,3 +472,38 @@ Deno.test("empty or absent export succeeds with 対象なし", () =>
       equal(await snapshot(dir), before);
     }
   }));
+
+Deno.test("a missing or non-directory --assets fails and changes nothing", () =>
+  temporary(async (dir) => {
+    const catalog = join(dir, "Test.xcassets");
+    await makeCatalog(catalog);
+    await Deno.writeTextFile(join(dir, "file"), "not a directory");
+    await backdate(dir);
+    const before = await snapshot(dir);
+    for (const name of ["missing", "file"]) {
+      const result = await command([
+        "--catalog",
+        catalog,
+        "--assets",
+        join(dir, name),
+      ]);
+      equal(result.code, 1, result.text);
+      ok(!result.text.includes("対象なし"), result.text);
+      equal(await snapshot(dir), before, result.text);
+    }
+  }));
+
+Deno.test("keeps each NG line on one line for names with newlines", () =>
+  temporary(async (dir) => {
+    await makeCatalog(join(dir, "Test.xcassets"));
+    const parent = join(dir, "assets/export/creature");
+    await Deno.mkdir(parent, { recursive: true });
+    await Deno.writeTextFile(join(parent, "a\nb\rc.txt"), "x");
+    const text = await rejected(dir, 1);
+    // bad-name と extra-file の 2 件。
+    const lines = text.split(/[\r\n]/).filter(Boolean);
+    equal(lines.length, 2, text);
+    for (const line of lines) {
+      ok(line.startsWith("NG creature/a b c.txt "), text);
+    }
+  }));

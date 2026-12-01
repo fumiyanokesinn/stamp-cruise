@@ -451,3 +451,31 @@ Deno.test("usage errors exit 2 and internal errors exit 1", () =>
     await Deno.writeTextFile(file, "not a directory");
     equal((await command(file)).code, 1);
   }));
+
+Deno.test("a missing or non-directory --assets fails and creates nothing", () =>
+  temporary(async (dir) => {
+    await Deno.writeTextFile(join(dir, "file"), "not a directory");
+    const before = await tree(dir);
+    for (const name of ["missing", "file"]) {
+      const result = await command(join(dir, name));
+      equal(result.code, 1, result.text);
+      ok(!result.text.includes("対象なし"), result.text);
+      equal(await tree(dir), before);
+    }
+  }));
+
+Deno.test("keeps each NG line on one line for names with newlines", () =>
+  temporary(async (dir) => {
+    await Deno.mkdir(join(dir, "export/creature"), { recursive: true });
+    await Deno.writeTextFile(join(dir, "export/creature/c\nd\re.txt"), "x");
+    await Deno.mkdir(join(dir, "source/creature"), { recursive: true });
+    await Deno.writeTextFile(join(dir, "source/creature/f\ng\rh.png"), "x");
+    const result = await command(dir);
+    equal(result.code, 1, result.text);
+    const lines = result.text.split(/[\r\n]/).filter(Boolean);
+    // source の bad-name 1 件と export の 2 件。
+    equal(lines.length, 3, result.text);
+    for (const line of lines) ok(line.startsWith("NG "), result.text);
+    ok(result.text.includes("source/creature/f g h.png"), result.text);
+    ok(result.text.includes("creature/c d e.txt"), result.text);
+  }));

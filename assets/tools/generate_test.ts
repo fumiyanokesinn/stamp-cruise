@@ -622,3 +622,51 @@ Deno.test("dry-run prints the command with read permission and creates nothing",
     );
     equal(bad.code, 1);
   }));
+
+Deno.test("--root without --generator or --dry-run is a usage error", () =>
+  sandbox(async (box) => {
+    // 直す前の実装でも本物の生成部に届かないよう、生成部の無い repo の写しで動かす。
+    const repo = join(box.base, "repo");
+    const tools = fileURLToPath(new URL("./", import.meta.url));
+    await Deno.mkdir(join(repo, "assets/tools/lib"), { recursive: true });
+    await Deno.mkdir(join(repo, "scripts/ai"), { recursive: true });
+    for (const dir of ["", "lib/"]) {
+      for await (const entry of Deno.readDir(join(tools, dir))) {
+        if (!entry.isFile) continue;
+        await Deno.copyFile(
+          join(tools, dir, entry.name),
+          join(repo, "assets/tools", dir, entry.name),
+        );
+      }
+    }
+    const runner = join(repo, "scripts/ai/run");
+    await Deno.copyFile(join(tools, "../../scripts/ai/run"), runner);
+    await Deno.chmod(runner, 0o755);
+    const output = await new Deno.Command(Deno.execPath(), {
+      args: [
+        "run",
+        "--no-config",
+        "--no-lock",
+        "--no-prompt",
+        "--allow-read",
+        "--allow-write",
+        "--allow-run",
+        join(repo, "assets/tools/generate.ts"),
+        "--kind",
+        "creature",
+        "--subject",
+        "fish",
+        "--root",
+        box.root,
+      ],
+      env: { HOME: box.home, DENO_DIR: box.cache },
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    const stderr = decoder.decode(output.stderr);
+    equal(await ledger(box), [], stderr);
+    equal(await entries(join(box.root, "assets")), ["prompts", "source"]);
+    equal(await entries(join(repo, "assets")), ["tools"]);
+    equal(output.code, 2, stderr);
+    ok(stderr.includes("Usage:"), stderr);
+  }));

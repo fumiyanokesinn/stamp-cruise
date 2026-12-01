@@ -10,9 +10,9 @@ import {
   NAME_RE,
 } from "./lib/kinds.ts";
 import { decodePng } from "./lib/png.ts";
+import { ngLine, Violation } from "./lib/report.ts";
 
 type Issue = { rule: string; message: string };
-type Violation = Issue & { path: string };
 
 function headerDimensions(
   data: Uint8Array,
@@ -69,7 +69,10 @@ export async function checkImage(
     for (let i = 3; i < rgba.length; i += 4) if (rgba[i] >= 128) covered++;
     const coverage = covered / (width * height);
     if (coverage < MIN_COVERAGE || coverage > MAX_COVERAGE) {
-      add("coverage", `coverage ${coverage}, expected 0.05–0.95`);
+      add(
+        "coverage",
+        `coverage ${coverage}, expected ${MIN_COVERAGE}–${MAX_COVERAGE}`,
+      );
     }
   } else {
     for (let i = 3; i < rgba.length; i += 4) {
@@ -85,6 +88,17 @@ export async function checkImage(
 export async function checkAssets(
   assetsDir: string,
 ): Promise<{ violations: Violation[]; count: number }> {
+  // 指定の誤りを「対象なし」にしない。
+  let assets: Deno.FileInfo;
+  try {
+    assets = await Deno.stat(assetsDir);
+  } catch (error) {
+    if (!(error instanceof Deno.errors.NotFound)) throw error;
+    throw new Error(`assets のディレクトリがありません: ${assetsDir}`);
+  }
+  if (!assets.isDirectory) {
+    throw new Error(`assets がディレクトリではありません: ${assetsDir}`);
+  }
   const violations: Violation[] = [];
   let count = 0;
   const root = join(assetsDir, "export");
@@ -191,13 +205,7 @@ if (import.meta.main) {
     const result = await checkAssets(
       args[1] ?? fileURLToPath(new URL("../", import.meta.url)),
     );
-    for (const issue of result.violations) {
-      console.log(
-        `NG ${issue.path} ${issue.rule} ${
-          issue.message.replace(/[\r\n]/g, " ")
-        }`,
-      );
-    }
+    for (const issue of result.violations) console.log(ngLine(issue));
     if (!result.count) console.log("対象なし");
     else if (!result.violations.length) console.log(`PASS ${result.count}`);
     Deno.exit(result.violations.length ? 1 : 0);

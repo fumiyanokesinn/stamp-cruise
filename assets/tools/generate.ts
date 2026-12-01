@@ -63,6 +63,8 @@ function parseArgs(args: string[]): Options | undefined {
   const generator = values.get("--generator"), root = values.get("--root");
   if (kind === undefined || subject === undefined) return;
   if (generator === "" || root === "") return;
+  // --root はテスト用。本物の生成部を呼ぶ実行とは組み合わせない。
+  if (root !== undefined && generator === undefined && !dryRun) return;
   return {
     kind,
     subject,

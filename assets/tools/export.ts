@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { checkAssets, checkImage } from "./check.ts";
 import { Kind, KINDS, NAME_RE } from "./lib/kinds.ts";
 import { decodePng } from "./lib/png.ts";
+import { ngLine, Violation } from "./lib/report.ts";
 
-type Violation = { path: string; rule: string; message: string };
 // parts は source/ からの相対パス。
 type Source = { parts: string[]; isFile: boolean };
 
@@ -192,14 +192,6 @@ async function exportAssets(
   return { violations, count: sources.length };
 }
 
-function report({ path, rule, message }: Violation) {
-  console.log(
-    `NG ${path.replace(/[\r\n]/g, " ")} ${rule} ${
-      message.replace(/[\r\n]/g, " ")
-    }`,
-  );
-}
-
 if (import.meta.main) {
   const args = Deno.args;
   if (
@@ -214,10 +206,10 @@ if (import.meta.main) {
     const assetsDir = args[1] ??
       fileURLToPath(new URL("../", import.meta.url));
     const exported = await exportAssets(assetsDir);
-    exported.violations.forEach(report);
+    for (const issue of exported.violations) console.log(ngLine(issue));
     // 書き出しに失敗があっても export 全体を検査する。
     const checked = await checkAssets(assetsDir);
-    checked.violations.forEach(report);
+    for (const issue of checked.violations) console.log(ngLine(issue));
     const failed = exported.violations.length + checked.violations.length > 0;
     if (!failed) {
       console.log(exported.count ? `PASS ${exported.count}` : "対象なし");
