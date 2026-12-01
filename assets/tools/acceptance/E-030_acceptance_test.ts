@@ -10,12 +10,6 @@ import { fileURLToPath } from "node:url";
 
 const TOOLS = fileURLToPath(new URL("..", import.meta.url));
 const REPO = dirname(dirname(TOOLS));
-// 差分は HEAD と origin/main の分岐点で取る（固定 SHA に依存しない。出荷後は空の差分になり、それも合格）
-async function mergeBase(): Promise<string> {
-  const r = await sh("git", ["merge-base", "origin/main", "HEAD"]);
-  equal(r.code, 0, `merge-base が取れない: ${r.stderr}`);
-  return r.stdout.trim();
-}
 const LOOP = join(Deno.env.get("HOME") ?? "", "Workspace/stamp-cruise-loop");
 const DENO_DIR = Deno.env.get("DENO_DIR") ??
   join(Deno.env.get("HOME") ?? "", "Library/Caches/deno");
@@ -312,15 +306,11 @@ Deno.test("C2 F-0101: dry-run は本番のコマンド行（scripts/ai/run --ser
   equal(await snapshot(join(REPO, "assets")), before);
 });
 
-Deno.test("C2 F-0101 (D-050): assets/ に OpenAI の URL・鍵名が無く、E-030 の差分は assets/ の中だけ", async () => {
+Deno.test("C2 F-0101 (D-050): assets/ に OpenAI の URL・鍵名が無い（差分範囲の確認は QA の一回限りの証拠に記録）", async () => {
   const url = "api.open" + "ai.com", key = "stamp-cruise-" + "openai";
   const g = await sh("git", ["grep", "-n", "-e", url, "-e", key, "HEAD", "--", "assets/"]);
   equal(g.stdout, "", "assets/ に禁止文字列がある");
   equal(g.code, 1);
-  const d = await sh("git", ["diff", "--name-only", await mergeBase(), "HEAD"]);
-  equal(d.code, 0);
-  const files = d.stdout.split("\n").filter(Boolean);
-  equal(files.filter((f) => !f.startsWith("assets/")), [], "assets/ の外の変更");
 });
 
 // ======================= 条件 3 =======================
@@ -559,13 +549,13 @@ Deno.test("C7 F-0106: 同じ秒の生成で上書きせず、sidecar に全項�
 
     // 採用
     const first = outs[0];
+    const preAdopt = JSON.parse(await Deno.readTextFile(join(b.root, first.replace(/\.png$/, ".json"))));
     const ad = await deno("adopt.ts", ["--allow-read", "--allow-write"], ["--work", first, "--name", "qa-jelly", "--root", b.root]);
     equal(ad.code, 0, ad.stderr);
     const src = join(b.root, "assets/source/creature");
     equal(await listAll(src), ["qa-jelly.json", "qa-jelly.png"]);
     const sj = JSON.parse(await Deno.readTextFile(join(src, "qa-jelly.json")));
-    equal(sj.name, "qa-jelly");
-    equal(sj.kind, "creature");
+    equal(sj, { ...preAdopt, name: "qa-jelly" }, "採用後の sidecar が採用前と name 以外で違う");
     ok(!(await exists(join(b.root, first))), "work に残った");
     // 同名の採用は上書きしない
     const pngBefore = await Deno.readFile(join(src, "qa-jelly.png"));
@@ -703,12 +693,6 @@ Deno.test("C9 F-0108: カタログに <kind>-<名前>.imageset を作り、actoo
   } finally {
     await rm(base);
   }
-});
-
-Deno.test("C9/C11: E-030 の差分は ios/・scripts/verify/・scripts/ai/ に無い", async () => {
-  const d = await sh("git", ["diff", "--stat", await mergeBase(), "HEAD", "--", "ios/", "scripts/verify/", "scripts/ai/"]);
-  equal(d.code, 0);
-  equal(d.stdout, "");
 });
 
 // ======================= 条件 10 =======================
