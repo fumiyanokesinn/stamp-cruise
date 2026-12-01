@@ -14,3 +14,6 @@ D-034 以後: PdM が推奨案つきで起票した Q は、PMO が推奨案（�
 - Q-018 H-027 (pmo)（85e3732e、PR #2）を適用してよいか（D-402・D-055 は旧 SHA dc743e20 への決定。PMO の差し戻しを直して SHA が変わったため、approve.sh の照合に新 SHA の user 決定が要る。強制層: .claude/skills/harness-eval/、.github/workflows/ci.yml、harness/eval-thresholds.json、scripts/ai/__pycache__ の .pyc 削除）
   - A: 適用する（推奨）— D-402/D-055 で認めた内容に、差し戻し対応（.pyc 3 件削除と .gitignore、main 取り込み、本文の根拠・確かめ方・強制層の列挙は PR コメント）と orca-review 指摘の修正（decide.sh の改行・直接編集の拒否、push 失敗時の ID 出力、並行採番の selftest、org.md の追従）を足しただけ。make verify PASS、orca-review GATE: OK（must 0、見送りは H-043）
   - B: 適用しない — 並列化の手順・decide.sh・CI の CLI 版固定が入らず、D 番号の重複（H-011）と CI の初回失敗（H-034）が続く
+- Q-019 H-025 (eval)（361feeb7、PR #10）を適用してよいか（強制層 .claude/skills/harness-pmo/ に触れる。ハーネス PMO が自分の選定手順を書き換える）
+  - A: 適用する（推奨）— 手順 1 に「製品エピックを止めている指摘を最優先」と「承認待ち PR が 2 件以上なら製品ブロッカー以外は新規着手せず、承認待ち一覧を PMO に送って終える」を足すだけ（スクリプトなし）。PMO 停止中に承認待ちが 5 件積み上がり 1 サイクル約 8M が効果 0 で待つ状態（H-048）を止める。verify-static PASS、orca-review GATE: OK（imo 1 件 修正）
+  - B: 適用しない — PMO が止まっている間もハーネス PR が毎時増え、製品のブロッカーが他の指摘の後ろに並ぶ
