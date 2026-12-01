@@ -74,3 +74,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-030-trial | 実 API 2 枚（台帳 settled 0.054・0.053 USD、sidecar と一致）。creature は四隅 alpha 1 で export NG、background は雛形に引かれて場面違い → PMO 判断 (a): 追加生成なしで終了、D-065 で規則・雛形を直し E-031 の最初のタスクへ | E-030-trial の worker_done
 - 2026-12-02 | E-030-trial | 完了（evidence/E-030-trial/report.md、G-005 見た目の確認）。asset 枠に E-031 を起動（最初のタスクは D-065） | -
 - 2026-12-02 | H-025/H-048 | PR #10 マージ（0e96443）。残りの承認待ちハーネス PR は #2（衝突解消待ち） | -
+- 2026-12-02 | 範囲 | user の依頼「プロトタイプだがアプリとしての体験部分は作りきる。どこまで作るか artifact で提案し、user が承認する形に」→ 範囲案を artifact（https://claude.ai/artifact/UHuyhMPAW2FJ22yNkPsNUn）で提示。推奨: 3 惑星・18 種（D-039 を変更）、新規 E-014 ホーム完成形・E-015 初回起動・E-016 メニュー・E-033 音、D-046 の除外を一部撤回、報酬は見送り | user の承認待ち（その間も今のエピックは続行）
