@@ -39,8 +39,12 @@ PY
 if [ -n "$sup" ]; then
   [[ " $pending " == *" $sup "* ]] || die "--supersedes の ${sup} は未完了の出荷ではない（未完了: ${pending:-なし}）"
   osha=$(grep -F "\"branch\":\"$sup\"" "$STATE_DIR/releases.jsonl" | grep -F '"event":"merged"' | tail -1 | sed -E 's/.*"sha":"([0-9a-f]{40})".*/\1/')
-  br_save="$br"; br="$sup"; rec "$osha" superseded; br="$br_save"
-  echo "[ship] ${sup}（${osha:0:8}）の未完了の反映を、この出荷で置き換える"
+  okinds=$(approved_kinds "$osha") || die "古い出荷の承認の取得に失敗（gh 認証・ネットワーク）" 4
+  old_left=""   # 古い出荷で承認されていて、まだ反映していない kinds（修正版の承認に全部含まれていなければならない）
+  for k in db-push functions testflight; do
+    [[ ",$okinds," == *",$k,"* ]] && ! done_ev "$osha" "deployed:$k" && old_left="$old_left $k"
+  done
+  echo "[ship] ${sup}（${osha:0:8}）の未完了の反映（${old_left:- なし}）を、この出荷で置き換える（superseded の記録は、この出荷のマージ後）"
   pending=$(echo " $pending " | sed "s# $sup # #; s/^ *//; s/ *$//")
 fi
 [ -z "$pending" ] || die "本番反映が未完了の出荷がある（${pending}）。それを先に同じ引数で再実行して完了させる。原因がコードで修正版を出すなら --supersedes <そのブランチ>（20 が解決しなければ user に報告）" 14
@@ -51,6 +55,9 @@ else
 sha=$(git rev-parse "origin/$br" 2>/dev/null) || die "origin/$br が無い"
 kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
 [[ ",$kinds," == *",merge,"* ]] || die "SHA ${sha:0:8} に merge の PMO 承認が無い（${kinds:-なし}）" 12
+for k in ${old_left:-}; do
+  [[ ",$kinds," == *",$k,"* ]] || die "修正版 ${sha:0:8} の承認に、置き換える出荷の未反映分 ${k} が無い。approve.sh で ${k} を含めて承認し直す" 12
+done
 git merge-base --is-ancestor origin/main "$sha" || die "origin/$br が最新の main を含まない。PM に main の取り込みを指示し、QA からやり直す" 11
 # fork からの同名ブランチの PR を拾わない（同じリポジトリのブランチだけ）
 pr=$(gh pr list --head "$br" --base main --state open --json number,isCrossRepository -q '[.[] | select(.isCrossRepository == false)][0].number // empty' 2>/dev/null) || die "gh pr list に失敗（gh 認証・ネットワーク）" 4
@@ -85,6 +92,7 @@ if ! gh pr merge "$pr" --squash --match-head-commit "$sha"; then
   fi
 fi
 rec "$sha" merged
+if [ -n "$sup" ]; then br_save="$br"; br="$sup"; rec "$osha" superseded; br="$br_save"; fi   # 修正版がマージされてから古い出荷を閉じる
 git push -q origin --delete "$br" 2>/dev/null || true
 git fetch -q origin 2>/dev/null || true   # マージ後は止めない（本番反映側が自分で fetch して検査する）
 git merge -q --ff-only origin/main 2>/dev/null || echo "[ship] 注意: ローカル main を進められない（本番反映は承認 SHA の一時 worktree で行うので続行）"
