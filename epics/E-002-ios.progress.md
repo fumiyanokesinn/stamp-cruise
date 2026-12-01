@@ -26,3 +26,4 @@
 - follow-up: E-002-ios-1（SC001 で読み直す）、E-002-ios-3（review の ios 指摘 + visual-qa imo: パネルのシアン tint・empty のコントラスト + supabase-swift の emitLocalSessionAsInitialSession）
 - E-002-ios-1 follow-up: worker_done 936adfb（修正前 32 件中 5 failures → 修正後 0）→ check-ownership ok → merge。PM 実行 make verify-core PASS。logic-1.1 fixed
 - E-002-ios-3 follow-up: worker_done 6264134 → check-ownership ok → merge 69f2ef6。PM 実行 make verify-app PASS（27）、make e2e PASS（7 tests、screenshots 5、共有 DB の seed は未押印 2 で開始）。sc-ios-1.1〜1.4・consistency-1.2 fixed
+- orca-review r2: 5 観点 approve、must 0、新規 imo 2（logic-2.1 日付が変わった後の保留 client_id、logic-2.2 読み直し後に前日の押印成功が新しい日に入る）→ E-002-ios-1 に follow-up 2
