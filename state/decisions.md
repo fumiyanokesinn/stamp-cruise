@@ -91,3 +91,4 @@
   - 採用 `assets/tools/adopt.ts --work <assets/work/…png> --name <名前> [--root <dir>]`: 画像と sidecar を `assets/source/<kind>/<名前>.{png,json}` へ移し name を入れる。kind は sidecar から。同名があれば失敗（上書きしない）
   - 書き出し `assets/tools/export.ts [--assets <dir>]`: `source/<kind>/*.png` を全部 `export/<kind>/` に作る。規定と同じ寸法はバイト列のまま、大きくて縦横比が同じ（整数で一致）なら sips で縮小、それ以外は失敗。checkImage を通らないものは書かない。中身が同じなら書き直さない。最後に checkAssets を実行し、1 件でも失敗か違反があれば終了コード 1
   - 取り込み `assets/tools/import.ts --catalog <….xcassets> [--assets <dir>]`: 先に checkAssets（違反があれば何も書かず終了コード 1）。export の各 PNG を `<catalog>/<kind>-<名前>.imageset/{<kind>-<名前>.png, Contents.json}`（universal・単一スケール）にする。カタログは既存のディレクトリだけ。ほかの要素に触れない。再実行で差分が出ない
+- D-402 (user, 2026-12-01): H-027 dc743e20 を適用する（PR #2。評価役に並列化の軸、PMO・PM の並列発注、decide.sh による決定の採番、役割判定の修正、CI の Supabase CLI 版固定）。user の依頼（2026-12-01『並列化の観点で評価し、PMO が指示するように』）による
