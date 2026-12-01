@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""有料 AI 呼び出しの唯一の入口。予算を検査し、台帳 assets/ledger.jsonl に記録してからコマンドを実行する。
+usage: scripts/ai/run --service <name> --estimate-usd <x> [--approval A-xxx] -- <command...>
+- 1回上限 (per_call_usd) を超える見積もりは、origin/main の loop/approvals.md に kind=spend の PMO 承認（amount_usd >= 見積もり）が必要
+- 月上限 (monthly_usd) を超える場合は承認があっても拒否（user の判断）
+- 実費が分かるサービスは、コマンドの最終行に "COST_USD=<x>" を出すと台帳の値が実費で上書きされる
+"""
+import argparse, datetime, json, pathlib, re, subprocess, sys
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+LEDGER = ROOT / "assets" / "ledger.jsonl"
+
+def die(msg, code=3):
+    print(f"[ai/run] REFUSED: {msg}", file=sys.stderr); sys.exit(code)
+
+def month_spent():
+    if not LEDGER.exists(): return 0.0
+    ym = datetime.date.today().strftime("%Y-%m")
+    return sum(json.loads(l)["usd"] for l in LEDGER.read_text().splitlines() if l.strip() and json.loads(l)["at"].startswith(ym))
+
+def approved_amount(aid):
+    try:
+        subprocess.run(["git", "-C", str(ROOT), "fetch", "-q", "origin", "main"], check=False, timeout=30)
+        txt = subprocess.run(["git", "-C", str(ROOT), "show", "origin/main:loop/approvals.md"], capture_output=True, text=True).stdout
+    except Exception: return 0.0
+    m = re.search(rf"^{re.escape(aid)} \| kind=spend \|.*\| amount_usd=([0-9.]+) \| by=PMO \|", txt, re.M)
+    return float(m.group(1)) if m else 0.0
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--service", required=True); ap.add_argument("--estimate-usd", type=float, required=True)
+    ap.add_argument("--approval"); ap.add_argument("cmd", nargs=argparse.REMAINDER)
+    a = ap.parse_args()
+    cmd = a.cmd[1:] if a.cmd[:1] == ["--"] else a.cmd
+    if not cmd: die("実行するコマンドが無い")
+    b = json.loads((ROOT / "config" / "ai-budget.json").read_text())
+    if b["monthly_usd"] <= 0: die("予算が未設定（config/ai-budget.json、Q-006）")
+    spent = month_spent()
+    if spent + a.estimate_usd > b["monthly_usd"]:
+        die(f"月上限超過: 使用済み ${spent:.2f} + 見積もり ${a.estimate_usd:.2f} > ${b['monthly_usd']}（user の判断が必要）", 4)
+    if a.estimate_usd > b["per_call_usd"]:
+        if not a.approval or approved_amount(a.approval) < a.estimate_usd:
+            die(f"1回上限 ${b['per_call_usd']} 超過。PMO の spend 承認が必要")
+    p = subprocess.run(cmd, capture_output=True, text=True)
+    sys.stdout.write(p.stdout); sys.stderr.write(p.stderr)
+    usd = a.estimate_usd
+    m = re.search(r"^COST_USD=([0-9.]+)\s*$", p.stdout, re.M)
+    if m: usd = float(m.group(1))
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with LEDGER.open("a") as f:
+        f.write(json.dumps({"at": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+                            "service": a.service, "usd": usd, "approval": a.approval, "rc": p.returncode}) + "\n")
+    sys.exit(p.returncode)
+
+main()

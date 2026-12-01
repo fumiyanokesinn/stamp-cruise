@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make:*)", "Bash(git:*)", "Bash(orca:*)",
+      "Bash(gh pr create:*)", "Bash(gh pr view:*)", "Bash(gh pr checks:*)", "Bash(gh pr list:*)", "Bash(gh run view:*)", "Bash(gh run list:*)",
+      "Bash(supabase start:*)", "Bash(supabase status:*)", "Bash(supabase stop:*)", "Bash(supabase test db:*)", "Bash(supabase db reset --local:*)", "Bash(supabase migration new:*)", "Bash(supabase gen types:*)",
+      "Bash(xcodebuild:*)", "Bash(xcrun simctl:*)", "Bash(xcrun xcresulttool:*)", "Bash(xcodegen:*)", "Bash(swift:*)", "Bash(swiftlint:*)", "Bash(deno:*)", "Bash(gitleaks:*)",
+      "Bash(scripts/verify/*)", "Bash(scripts/release/*)", "Bash(scripts/ai/run:*)",
+      "Bash(~/.claude/skills/orca-review/bin/orca-review:*)"
+    ],
+    "deny": [
+      "Read(./**/.env)", "Read(./**/.env.*)", "Read(./**/*.p8)",
+      "Bash(security find-generic-password:*)", "Bash(security dump-keychain:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{ "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/guard/bash-guard.py\"" }]
+      }
+    ]
+  }
+}

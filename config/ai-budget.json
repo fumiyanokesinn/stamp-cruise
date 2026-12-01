@@ -1,0 +1,5 @@
+{
+  "_comment": "user が決める（Q-006）。0 の間は有料 AI 呼び出しはすべて拒否される",
+  "monthly_usd": 0,
+  "per_call_usd": 0
+}

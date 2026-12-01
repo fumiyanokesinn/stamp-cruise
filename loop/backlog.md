@@ -1,0 +1,29 @@
+# バックログ
+
+PMO だけが編集する。上から順に優先。`status`: todo / in_progress / review / release / done / blocked(理由)。`deps` が全部 done で、`needs` の未決事項が全部決まっているものだけ着手できる。詳細は `loop/epics/E-xxx.md`（着手時に PMO が作る）。
+
+## Phase 0: ハーネス受け入れ
+
+- E-P01 | owner: pdm | status: todo | deps: - | needs: - | 仕様の穴の洗い出し（Phase 1 MVP 全体）。docs/open-questions.md を推奨案つきの書式に整え、provisional を記録
+
+- E-000 | owner: backend | status: todo | deps: - | needs: - | Supabase 土台（init、config、pgTAP 実行環境、`make verify-db` / `verify-functions` が空でも PASS）
+- E-001 | owner: ios | status: todo | deps: - | needs: - | iOS 土台（XcodeGen、App / StampCore / UITests、iOS 26、`make verify-core` / `verify-app` / `e2e` がサンプル画面で PASS し、スクリーンショットが出る）
+- E-002 | owner: backend→ios | status: todo | deps: E-000, E-001 | needs: - | 縦切り: 最小スキーマ（families / members / routines / stamps / energy_ledger / family_state）+ `stamp` RPC（冪等・家族チェック・ロック）+ pgTAP + ホームに今日のタスクと押印ボタン（ローカル Supabase 接続）+ e2e スクリーンショット
+- E-003 | owner: qa | status: todo | deps: E-002 | needs: - | 検出力の確認: 仕込みバグ（家族チェック除去、再送で二重加算、ロック除去）をそれぞれ別ブランチで入れ、`make verify` と QA レビューが全部検出することを確認。検出できなかったものはテスト追加をエピック化
+- E-004 | owner: release | status: todo | deps: E-002 | needs: - | CI（GitHub Actions: gitleaks / verify-db / verify-functions / verify-core。macOS で verify-app）、ブランチ保護、PR テンプレート
+
+## Phase 1: MVP
+
+- E-010 | owner: backend+ios | status: todo | deps: E-002 | needs: Q-007 | 認証と家族（Sign in with Apple、家族作成、招待コード、子どもメンバー）
+- E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
+- E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: Q-001, Q-002, Q-005 | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
+- E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
+- E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: Q-004 | 航行と宇宙マップ（目的地変更、進捗保持、到着）
+- E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: Q-003, Q-004 | 探索・抽選・救済・図鑑
+- E-030 | owner: asset | status: todo | deps: - | needs: Q-006 | 素材パイプライン（生成ラッパー、予算台帳、Blender ヘッドレス後処理、USDZ 書き出し、自動チェック）
+- E-031 | owner: asset | status: todo | deps: E-030 | needs: - | ハミー試作（三面図 → 3D → 骨組み → 動き5種 → RealityKit 表示）。見た目は human gate
+- E-022 | owner: ios | status: todo | deps: E-021, E-031 | needs: - | 簡易観察水槽（RealityKit、種類別の動きをコードで、展示切替、UI 非表示）
+- E-040 | owner: backend+ios | status: todo | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
+- E-041 | owner: ios | status: todo | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
+- E-050 | owner: release | status: todo | deps: E-004 | needs: Q-007 | 本番環境（Supabase 本番プロジェクト、Apple 証明書・App Store Connect API キー、TestFlight 外部テスト）
+- E-051 | owner: release | status: todo | deps: E-050 | needs: - | バックアップ（日次 db dump、週次写真コピー）

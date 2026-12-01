@@ -1,0 +1,14 @@
+.DS_Store
+artifacts/
+ios/*.xcodeproj/
+ios/build/
+.build/
+DerivedData/
+*.xcresult
+supabase/.branches/
+supabase/.temp/
+.env
+.env.*
+*.p8
+*.mobileprovision
+assets/source/**/*.tmp
