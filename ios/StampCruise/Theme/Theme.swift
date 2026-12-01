@@ -10,7 +10,6 @@ enum Theme {
     ]
     static let cyan = Color(red: 0.36, green: 0.89, blue: 1.0)
     static let gold = Color(red: 0.97, green: 0.71, blue: 0.12)
-    static let secondaryText = Color.white.opacity(0.85)
 
     /// パネル全体に敷くシアン。白文字が読める濃さにする
     static let panelTint = Color(red: 0.0, green: 0.55, blue: 0.72).opacity(0.45)
