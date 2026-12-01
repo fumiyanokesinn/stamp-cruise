@@ -46,6 +46,17 @@ HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 0.01 -- true >/dev
 echo '{"monthly_usd": 1, "per_call_usd": 1}' > "$T/h/Workspace/stamp-cruise-harness/config/ai-budget.json"
 HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/null 2>&1
 [ $? = 4 ] || { echo "  NG ai/run: 月上限超過を拒否しない"; fail=1; }
+# 画像生成の入口の単体テスト（鍵の取得と送信は差し替え）
+(cd "$ROOT" && python3 -B -m unittest scripts/ai/test_image_openai.py) || { echo "  NG ai/image-openai"; fail=1; }
+# 画像生成の入口: 引数の形は正しいがパスは存在しない（台帳検査が抜けてもパス検査で止まり、鍵の読み取りに進まない）
+image_args=(--kind hammy --prompt-file "$T/none.txt" --size 1024x1024 --background transparent --quality high --model gpt-image-2.5-sunburst --out "$T/none.png")
+image_err=$(env -u STAMPCRUISE_AI_CALL HOME="$T/h" "$ROOT/scripts/ai/image-openai" "${image_args[@]}" 2>&1 >/dev/null)
+image_rc=$?
+{ [ "$image_rc" = 2 ] && [[ "$image_err" == *"scripts/ai/run"* ]]; } || { echo "  NG ai/image-openai: 直接起動を拒否しない (rc=${image_rc})"; fail=1; }
+# run 経由なら台帳検査を通り、パス検査で止まる（run の call id の受け渡しと、既定の台帳の場所を確かめる）
+image_err=$(HOME="$T/h" "$ROOT/scripts/ai/run" --service openai-image --estimate-usd 0.01 -- "$ROOT/scripts/ai/image-openai" "${image_args[@]}" 2>&1 >/dev/null)
+image_rc=$?
+{ [ "$image_rc" = 2 ] && [[ "$image_err" == *"assets/work/"* && "$image_err" != *"直接起動"* ]]; } || { echo "  NG ai/run: image-openai が run 経由で台帳検査を通らない (rc=${image_rc})"; fail=1; }
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
