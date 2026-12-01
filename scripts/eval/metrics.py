@@ -98,9 +98,9 @@ def main():
         a0 = prev = acts[0]
         for a in acts[1:]:
             if a - prev > GAP:
-                spans.append((a0, prev + dt.timedelta(seconds=30), s["role"])); a0 = a
+                spans.append((a0, min(prev + dt.timedelta(seconds=30), now), s["role"])); a0 = a
             prev = a
-        spans.append((a0, prev + dt.timedelta(seconds=30), s["role"]))
+        spans.append((a0, min(prev + dt.timedelta(seconds=30), now), s["role"]))   # 評価期間の終わりで切る
     spans.sort()
     ev = sorted([(a, 1) for a, b, _ in spans] + [(b, -1) for a, b, _ in spans])
     cur = 0; last = None; busy = {}  # busy[n] = 同時に n 本動いていた秒数
