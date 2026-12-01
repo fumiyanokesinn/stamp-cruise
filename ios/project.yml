@@ -10,6 +10,9 @@ settings:
 packages:
   StampCore:
     path: Packages/StampCore
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    exactVersion: 2.55.8
 targets:
   StampCruise:
     type: application
@@ -25,6 +28,8 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
     dependencies:
       - package: StampCore
+      - package: Supabase
+        product: Supabase
   StampCruiseTests:
     type: bundle.unit-test
     platform: iOS
@@ -48,6 +53,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise.uitests
     dependencies:
       - target: StampCruise
+      - package: StampCore
   StampCruiseAcceptanceTests:
     type: bundle.ui-testing
     platform: iOS
