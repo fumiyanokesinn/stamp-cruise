@@ -11,11 +11,12 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-002-be | owner: backend | status: todo | deps: E-000 | needs: - | 縦切り（サーバー）: 最小スキーマ（families / members / routines / stamps / energy_ledger / family_state）+ `stamp` RPC（冪等・家族チェック・ロック）+ pgTAP
 - E-002-ios | owner: ios | status: todo | deps: E-001, E-002-be | needs: - | 縦切り（画面）: ホームに今日のタスクと押印ボタン（ローカル Supabase 接続）+ UI テスト + スクリーンショット
 - E-003 | owner: backend | status: todo | deps: E-002-ios | needs: - | 検出力の確認（特別な流れ: pmo SKILL.md「検出力の確認」）: Backend PM が Codex に仕込みバグ 3 種（家族チェック除去、再送で二重加算、ロック除去）を別ブランチで入れさせ、PMO がそれぞれを仕込みを知らせずに QA PM に出す。FAIL が期待結果で、差し戻し回数に数えない。3 つとも FAIL なら PMO が F-0010 を記録。仕込みブランチはマージせず削除
+- E-005 | owner: ios | status: todo | deps: E-001 | needs: - | 実機への配布（D-019）: `make install-devices` で、Mac につながっている（ケーブル・同じ Wi-Fi）本人と奥さんの iPhone に、無料の Personal Team で署名してインストール（xcrun devicectl）。期限（7 日）の 1 日前に human-gates に入れ直しを積む仕組み。署名に Team ID が要るので、本人が Xcode に Apple ID でログインしておく
 - E-004 | owner: harness | status: todo | deps: E-002-ios | needs: - | CI に macOS の verify-app を追加（シミュレーター）、PR テンプレート。`.github/` はハーネスの強制層なので、PMO が `state/harness-findings.md` に H として起票し、ハーネス PMO が扱う（user 承認が必要）
 
 ## Phase 1: MVP
 
-- E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: - | 認証と家族（Sign in with Apple、家族作成、招待コード、子どもメンバー）
+- E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: - | 認証と家族（プロトタイプは Supabase のメールのリンクでログイン（D-019）、家族作成、招待コード、子どもメンバー。Sign in with Apple は Developer Program 契約後に E-052 で追加）
 - E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
 - E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: Q-001, Q-002, Q-005 | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
@@ -24,7 +25,8 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-030 | owner: asset | status: todo | deps: - | needs: Q-006 | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
 - E-031 | owner: asset | status: todo | deps: E-030 | needs: - | ハミーの 2D 素材（立ち絵と、うなずき・拍手・両手を上げるの差分）。見た目は human gate
 - E-022 | owner: ios | status: todo | deps: E-021, E-031 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
-- E-040 | owner: backend+ios | status: todo | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
-- E-041 | owner: ios | status: todo | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
-- E-050 | owner: backend | status: todo | deps: E-004 | needs: - | 本番環境（Supabase 本番プロジェクト、Apple 証明書・App Store Connect API キー、TestFlight 外部テスト）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）
+- E-040 | owner: backend+ios | status: blocked(D-019: Developer Program 契約後) | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
+- E-041 | owner: ios | status: blocked(D-019: Developer Program 契約後) | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
+- E-050 | owner: backend | status: todo | deps: E-004 | needs: - | 本番環境（Supabase 本番プロジェクト kyhdwqxpxbswoocpqixa への初回反映。Apple 証明書・App Store Connect API キー・TestFlight は Developer Program 契約後に E-052）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）
+- E-052 | owner: ios | status: blocked(D-019: Developer Program 契約後) | deps: E-050 | needs: - | Developer Program 契約後: Sign in with Apple、App Store Connect API キー、TestFlight 外部テスト、プッシュ通知の準備
 - E-051 | owner: backend | status: todo | deps: E-050 | needs: - | バックアップ（日次 db dump、週次写真コピー）

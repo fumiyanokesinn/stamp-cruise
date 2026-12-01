@@ -9,7 +9,8 @@
 - 素材の好み（ハミー・生物・背景の見た目）
 - Sign in with Apple の実ログイン
 - 本物のプッシュ通知（APNs production）の受信
-- TestFlight で家族端末にインストールできること
+- TestFlight で家族端末にインストールできること（契約後）
+- 実機への入れ直し（D-019。無料の Apple ID の署名は 7 日で切れる。Mac につないで `make install-devices`）
 - 文言・トーン
 
 ## 待ち一覧
