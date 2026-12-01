@@ -1,10 +1,10 @@
--- E-002-be: stamp の同時実行（受入条件 12・13・14。D-200 / D-201）
+-- E-002-be: stamp の同時実行（受入条件 12・13・14 と同じ client_id の同時再送。D-200 / D-201）
 -- D-201 (3) の例外: dblink の別接続が自動コミットで行を作り、ファイルの最後で消す。本体は rollback
 -- 本体のトランザクションは作った家族の行を書かない・ロックしない（A・B が待つと検出されないデッドロックになる）
 begin;
 create extension if not exists pgtap with schema extensions;
 create extension if not exists dblink with schema extensions;
-select plan(14);
+select plan(20);
 
 -- 接続 -----------------------------------------------------------------------
 -- 127.0.0.1 は trust で dblink が拒否するので、コンテナの IP に scram でつなぐ
@@ -22,7 +22,9 @@ select
   set_config('t.m2', gen_random_uuid()::text, true),
   set_config('t.r1', gen_random_uuid()::text, true),
   set_config('t.r2', gen_random_uuid()::text, true),
-  set_config('t.r3', gen_random_uuid()::text, true);
+  set_config('t.r3', gen_random_uuid()::text, true),
+  set_config('t.r4', gen_random_uuid()::text, true),
+  set_config('t.client', gen_random_uuid()::text, true);
 
 -- 1 回の dblink_exec の複数文は 1 トランザクション
 -- day_start_hour は今の時刻 +12 時間にして、実行中に日付が切り替わらないようにする
@@ -39,15 +41,17 @@ select dblink_exec('admin', format($sql$
   insert into public.routines (id, family_id, title, icon, sort_order) values
     (%6$L, %1$L, 'routine 1', 'drop', 1),
     (%7$L, %1$L, 'routine 2', 'book', 2),
-    (%8$L, %1$L, 'routine 3', 'drop', 3);
+    (%8$L, %1$L, 'routine 3', 'drop', 3),
+    (%9$L, %1$L, 'routine 4', 'book', 4);
   insert into public.routine_assignees (family_id, routine_id, member_id) values
     (%1$L, %6$L, %4$L),
     (%1$L, %7$L, %5$L),
-    (%1$L, %8$L, %4$L);
+    (%1$L, %8$L, %4$L),
+    (%1$L, %9$L, %5$L);
 $sql$,
   current_setting('t.family'), current_setting('t.u1'), current_setting('t.u2'),
   current_setting('t.m1'), current_setting('t.m2'),
-  current_setting('t.r1'), current_setting('t.r2'), current_setting('t.r3')));
+  current_setting('t.r1'), current_setting('t.r2'), current_setting('t.r3'), current_setting('t.r4')));
 
 select set_config('t.today', d::text, true)
 from dblink('admin', format('select private.family_date(%L, now())', current_setting('t.family'))) as t(d date);
@@ -115,9 +119,11 @@ begin
 end;
 $$;
 
-create function pg_temp.stamp_sql(p_routine text, p_member text) returns text language sql as $$
+-- p_client を省くと呼ぶたびに別の client_id になる
+create function pg_temp.stamp_sql(p_routine text, p_member text, p_client uuid default gen_random_uuid())
+returns text language sql as $$
   select format('select public.stamp(%L, %L, %L, %L)',
-    p_routine, p_member, current_setting('t.today'), gen_random_uuid());
+    p_routine, p_member, current_setting('t.today'), p_client);
 $$;
 
 -- AC12: 別ルーティンへの同時押印 ----------------------------------------------
@@ -205,6 +211,47 @@ select is(
 select is(
   (select count(*)::int from public.energy_ledger where family_id = current_setting('t.family')::uuid),
   3, 'AC13 (F-0205): one ledger row is added'
+);
+
+-- idempotency-1.2: 同じ client_id・同じ引数の同時再送 -------------------------
+select ok(
+  pg_temp.race(
+    pg_temp.stamp_sql(current_setting('t.r4'), current_setting('t.m2'), current_setting('t.client')::uuid),
+    pg_temp.stamp_sql(current_setting('t.r4'), current_setting('t.m2'), current_setting('t.client')::uuid)
+  ),
+  'idempotency-1.2: both calls were in flight at the same time (both waited on a lock)'
+);
+select set_config('t.a', pg_temp.receive('a')::text, true);
+select set_config('t.b', pg_temp.receive('b')::text, true);
+
+select results_eq(
+  $$ select r ->> 'outcome', (r ->> 'energy_added')::int, r ->> 'error'
+     from unnest(array[current_setting('t.a')::jsonb, current_setting('t.b')::jsonb]) as r
+     order by 1 $$,
+  $$ values ('created'::text, 1, null::text), ('replayed'::text, 0, null::text) $$,
+  'idempotency-1.2: same client_id, one call is created and the other replayed'
+);
+select results_eq(
+  $$ select (r #>> '{stamp,id}')::uuid
+     from unnest(array[current_setting('t.a')::jsonb, current_setting('t.b')::jsonb]) as r $$,
+  $$ select s.id from public.stamps s, generate_series(1, 2)
+     where s.client_id = current_setting('t.client')::uuid $$,
+  'idempotency-1.2: both calls return the same stored stamp'
+);
+select is(
+  (select count(*)::int from public.stamps
+   where routine_id = current_setting('t.r4')::uuid
+     and member_id = current_setting('t.m2')::uuid
+     and date = current_setting('t.today')::date),
+  1, 'idempotency-1.2: one stamp row for the pair'
+);
+select is(
+  (select energy_balance from public.family_state where family_id = current_setting('t.family')::uuid),
+  4, 'idempotency-1.2: energy_balance increases by 1 only'
+);
+select is(
+  (select count(*)::int from public.energy_ledger where family_id = current_setting('t.family')::uuid),
+  4, 'idempotency-1.2: one ledger row is added'
 );
 
 -- AC14: 台帳と残高（削除の前に確かめる） ------------------------------------
