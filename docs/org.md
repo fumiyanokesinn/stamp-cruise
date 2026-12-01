@@ -4,13 +4,15 @@ Orca の入れ子オーケストレーションで動く。上位は下位を wo
 
 ```
 user（仕様・体験・予算・契約・人の確認）
- ├ Auditor  Claude / Orca automation（毎日 23:00 JST・独立）     skill: /audit
+ ├ Auditor  Claude / Orca automation（30 分ごと・動きがあるとき・独立）     skill: /audit
  └ PMO      Claude Opus / Orca coordinator（~/Workspace/stamp-cruise, main）  skill: /pmo
      ├ PdM        Claude worker（仕様の穴・受入条件）          skill: /pdm
      ├ Backend PM Claude worker（epic worktree）              skill: /pm backend
      ├ iOS PM     Claude worker                               skill: /pm ios
      ├ Asset PM   Claude worker                               skill: /pm asset
      └ QA PM      Claude worker（独立検証）                    skill: /pm qa
+ ├ Harness Evaluator  Claude / Orca automation（30 分ごと・動きがあるとき）  skill: /harness-eval
+ └ Harness PMO        Claude / Orca automation（1 時間ごと・指摘があるとき）  skill: /harness-pmo
           └ メンバー: Codex worker（実装。枠切れ時は Claude worker）/ orca-review の観点レビュー worker / subagent（rls-attacker, visual-qa）
 出荷: scripts/release/ship.sh（PMO が実行するスクリプト。人格を持つ役は置かない）
 ```
@@ -28,6 +30,8 @@ user（仕様・体験・予算・契約・人の確認）
 - **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきで user に質問する。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
 - **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`
 - **QA PM**: 実装に関わらない評価役。epic の SHA から `qa/E-xxx` ブランチを作り、受入条件から自分で受入テスト（`supabase/tests/acceptance/`、`ios/StampCruiseAcceptanceTests/`）を書いて、シミュレーターでアプリを操作して確かめる。製品コードは直さない。PASS なら `qa/E-xxx` を push し、その HEAD が出荷候補になる。features.json の `passes` と証拠（`evidence/E-xxx/`）を書けるのは QA PM だけ
+- **Harness Evaluator（評価役）**: 決まりが良い結果を出しているかを、文脈量・トークン使用量・作業量に対する速度・品質の 4 軸で、数値と傾向から評価する。指摘だけを出す（`state/harness-findings.md`）
+- **Harness PMO（ハーネス改善役）**: 監査役・評価役の指摘を受け、Anthropic などの一次情報を調べて改善案を作り、メンバーに実装させ、レビューを通して PR にする。承認・出荷は PMO。強制層（`harness/enforcement-paths.txt`）に触れる変更は user の決定が必要（自分を審査する仕組みを自分で書き換えて通せないようにする）
 - **Auditor**: ハーネスどおりに動いたかを、セッション履歴・git・承認・ガード記録から定期的に評価する。PMO の指揮下に置かない（PMO も監査対象）。書くのは loop の `audits/` だけ。照合項目は `harness/audit-checklist.md`
 
 ## 承認と出荷（強制の仕組み）
@@ -37,6 +41,15 @@ user（仕様・体験・予算・契約・人の確認）
 - Codex は Claude の hook を通らないが、sandbox にネットワークが無いので push も GitHub API も使えない（ネットワークの許可を求められても PM は承認しない）
 - `ship.sh`: 承認確認 → 最新 main を含むか確認 → PR → CI green → squash merge → 承認された本番反映。終了コードで次の手を分ける（10 CI 失敗 → 担当 PM に差し戻し、11 main が先に進んだ → PM に main を取り込ませて QA から、20 マージ後の本番反映失敗 → 止まって user に報告）
 - 有料 AI: `scripts/ai/run` が共通台帳に実行前に予約を書く。1回上限を超えるものは PMO の spend 承認（1回限り）、月上限を超えるものは user の判断
+
+## ハーネスの更新を全セッションに効かせる
+
+- 正本は `~/Workspace/stamp-cruise-harness`（origin/main を detach で追従する読み取り専用の worktree。`scripts/harness/sync.sh` で最新化）
+- ガード（hook）は各 worktree の写しではなく正本のスクリプトを実行する
+- 全役割は起動時と起こされるたびに `scripts/harness/check-rev.sh <役割>` で版を確かめ、変わっていれば正本の手順を読み直す
+- ハーネス PR がマージされたら PMO が自分の worker 全員に「ハーネス更新」を送り、PM は自分のメンバーに転送する。各ブランチは次の区切りで origin/main を取り込む
+- 定期実行（監査・評価・ハーネス PMO）は毎回 main から新しい worktree で起動するので常に最新
+- 古い版で動いたセッションは監査役が検出する（C-30）
 
 ## 職務の分離
 

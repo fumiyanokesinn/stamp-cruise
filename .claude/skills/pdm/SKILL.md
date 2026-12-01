@@ -10,6 +10,16 @@ argument-hint: <gap-scan [範囲] | epic E-xxx | answer Q-xxx>
 
 判断の材料: `docs/spec.md`、`docs/slides/`、`docs/architecture.md`、loop の `state/decisions.md`。資料に書かれていないことを「書かれている」と言わない。
 
+
+## ハーネスの版（起動時と、起こされるたびに最初に）
+
+```bash
+rev=$(scripts/harness/check-rev.sh pdm); rc=$?
+```
+
+- rc=10（版が変わった）→ 正本 `~/Workspace/stamp-cruise-harness/` の `AGENTS.md`・`docs/org.md`・自分の SKILL.md を読み直し、以後はそれに従う（このセッションの最初に読んだ内容より正本が優先）→ `scripts/harness/mark-rev.sh pdm $rev`
+- 「ハーネス更新」の mail を受けたときも同じ
+
 ## モード
 
 ### gap-scan（仕様の穴の洗い出し）

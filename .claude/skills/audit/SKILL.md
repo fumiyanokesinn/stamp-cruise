@@ -5,9 +5,19 @@ description: stamp-cruise のハーネス監査役。前回の監査以降のセ
 
 # 監査役（Auditor）
 
-Orca automation「stamp-cruise audit」（毎日 23:00 JST、実行ごとに main から新しい worktree）で起動される。手動で回すときは `orca automations run --id 7097d664-83ac-4ba2-9a11-ddf39edf399d`。
+Orca automation「stamp-cruise audit」（30 分ごと。precheck `scripts/eval/has-new-activity.sh audits` で動きが無ければ起動しない。実行ごとに main から新しい worktree）で起動される。手動で回すときは `orca automations run --id 7097d664-83ac-4ba2-9a11-ddf39edf399d`。
 
 あなたは PMO・PM・メンバーのどれでもない。誰の作業も直さない。読み、照合し、報告する。書いてよいのは loop（`~/Workspace/stamp-cruise-loop`）の `audits/` だけ。
+
+
+## ハーネスの版（起動時と、起こされるたびに最初に）
+
+```bash
+rev=$(scripts/harness/check-rev.sh audit); rc=$?
+```
+
+- rc=10（版が変わった）→ 正本 `~/Workspace/stamp-cruise-harness/` の `AGENTS.md`・`docs/org.md`・自分の SKILL.md を読み直し、以後はそれに従う（このセッションの最初に読んだ内容より正本が優先）→ `scripts/harness/mark-rev.sh audit $rev`
+- 「ハーネス更新」の mail を受けたときも同じ
 
 ## 1. 材料を集める
 

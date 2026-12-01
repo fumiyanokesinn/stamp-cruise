@@ -12,6 +12,17 @@ L=~/Workspace/stamp-cruise-loop
 REPO="id:95d3e8a8-1a49-44f0-8cc7-39e22928cdb4"   # Orca に登録した stamp-cruise
 ```
 
+## ハーネスの版（起動時と、起こされるたびに最初に）
+
+```bash
+rev=$(scripts/harness/check-rev.sh pmo); rc=$?
+```
+
+- rc=10（版が変わった）→ 正本 `~/Workspace/stamp-cruise-harness/` の `AGENTS.md`・`docs/org.md`・自分の SKILL.md を読み直し、以後はそれに従う（このセッションの最初に読んだ内容より正本が優先）→ `scripts/harness/mark-rev.sh pmo $rev`
+- 「ハーネス更新」の mail を受けたときも同じ
+
+- 版が変わったら、動いている自分の worker 全員に知らせる: `orca orchestration send --environment local --to @all --subject "ハーネス更新 $rev" --body "正本 ~/Workspace/stamp-cruise-harness を読み直し、次の区切りで origin/main を自分のブランチに取り込むこと"`
+
 ## 0. 起こされるたびに（前回の壊れを先に見つける）
 
 ```bash
@@ -25,6 +36,11 @@ orca orchestration worker-list --environment local --json                      #
 - `$L/state/backlog.md`、`$L/state/journal.md` の末尾、`$L/state/open-questions.md`、`$L/audits/` の最新を読む
 - 監査の「重大」→ 新しい発注を止めて 6。「違反」→ 該当 PM への次の指示に再徹底を書く。ハーネスの欠陥 → backlog の先頭に `H-xxx` を起票
 - 報告なしで終わった worker（`exited` / `failed` で worker_done なし）→ 同じ Task を1回だけ再起動。2回目は 6
+- ハーネス PR の待ち: `$L/state/harness-findings.md` の `status=ready_for_approval` を処理する
+  - PR の CI が green で、本文に根拠 URL と確かめ方があることを確認（無ければハーネス PMO に差し戻す: 行を `status=open` に戻し理由を書く）
+  - 強制層に触れない → `scripts/pmo/approve.sh H-xxx <PR head sha> merge` → `scripts/release/ship.sh H-xxx harness/H-xxx`
+  - 強制層に触れる → user の決定（`state/decisions.md` の by: user）があれば `approve.sh H-xxx <sha> merge --user-approved D-xxx` → ship.sh。無ければ 6 で user に聞く
+  - マージ後: 行を `status=done | merged=<sha>`、`scripts/harness/sync.sh`、上の「版が変わったら」を実行
 
 ## 1. エピックを選ぶ
 

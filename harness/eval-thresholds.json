@@ -1,0 +1,13 @@
+{
+  "_comment": "評価役が使う閾値。根拠が変わったら Harness PMO が PR で更新する（変更理由を decisions に残す）",
+  "context_window_tokens": 200000,
+  "context_warn_ratio": 0.6,
+  "compactions_warn_per_session": 1,
+  "tokens_per_merged_pr_warn": 3000000,
+  "agent_hours_per_merged_pr_warn": 6,
+  "pr_open_to_merge_h_warn": 24,
+  "qa_fail_rate_warn": 0.5,
+  "ci_fail_rate_warn": 0.3,
+  "post_merge_fix_warn": 2,
+  "trend_worse_ratio": 1.5
+}

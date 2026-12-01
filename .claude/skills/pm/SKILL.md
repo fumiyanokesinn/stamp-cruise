@@ -8,6 +8,16 @@ argument-hint: <backend|ios|asset|qa>
 
 正本: `docs/org.md`。あなたは PMO に起動された Orca worker で、同時に自分のメンバーの coordinator でもある。報告・質問は prompt 冒頭の preamble に従う（`worker_done` / `ask`）。`L=~/Workspace/stamp-cruise-loop`。
 
+
+## ハーネスの版（起動時と、起こされるたびに最初に）
+
+```bash
+rev=$(scripts/harness/check-rev.sh pm-<自分のエピック ID>); rc=$?
+```
+
+- rc=10（版が変わった）→ 正本 `~/Workspace/stamp-cruise-harness/` の `AGENTS.md`・`docs/org.md`・自分の SKILL.md を読み直し、以後はそれに従う（このセッションの最初に読んだ内容より正本が優先）→ `scripts/harness/mark-rev.sh pm-<自分のエピック ID> $rev`
+- 「ハーネス更新」の mail を受けたときも同じ
+
 ## 起動直後（毎回この順。前回の壊れを先に見つける）
 
 1. `pwd`、`git status`、`git log --oneline -10`
@@ -29,6 +39,7 @@ orca orchestration worker-start --environment local --spec-file <spec> --task-ti
 ```
 
 - 起動したらターンを終える。Orca が起こす。報告なしで終わったメンバーは1回だけ再起動し、2回目は `ask`
+- 「ハーネス更新」の mail を受けたら、上の版の手順に加えて、動いている自分のメンバーに同じ mail を `--to @all` で転送し、次の区切りで `git merge origin/main` する
 - **Codex の承認ダイアログ**: `orca terminal read` で中身を読み、`git add` / `git commit` だけなら `orca terminal send --text "1"`。ネットワーク・sandbox 外への書き込み・それ以外のコマンドは承認しない（`2` で拒否し、spec を直して出し直す）。判断できなければ `ask`
 - メンバーの成果は自分の worktree に取り込む: `git merge --no-ff task/E-xxx-n`。取り込んだら自分で `make verify` を再実行する（自己申告で完了にしない）
 - 進捗は `$L/epics/E-xxx.progress.md` に書く（タスクごとの状態・SHA・未解決）→ `scripts/loop/commit.sh`

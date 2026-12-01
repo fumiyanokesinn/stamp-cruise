@@ -36,7 +36,8 @@ def claude_sessions(since):
     for f in glob.glob(str(HOME / ".claude/projects/*stamp-cruise*/*.jsonl")):
         if dt.datetime.fromtimestamp(os.path.getmtime(f), dt.timezone.utc) < since: continue
         s = {"agent": "claude", "file": f, "cwd": None, "first_user": None, "bash": [], "edits": [], "blocked": [],
-             "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": None, "end": None, "subagents": 0}
+             "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": None, "end": None, "subagents": 0,
+             "ctx_peak": 0, "compactions": 0, "turns": 0}
         for line in open(f, errors="ignore"):
             try: e = json.loads(line)
             except Exception: continue
@@ -52,8 +53,12 @@ def claude_sessions(since):
                         if c.get("type") == "text" and s["first_user"] is None: s["first_user"] = c.get("text", "")
                         if c.get("type") == "tool_result" and "bash-guard" in json.dumps(c.get("content", ""), ensure_ascii=False):
                             s["blocked"].append(redact(json.dumps(c.get("content"), ensure_ascii=False), 200))
+            if e.get("isCompactSummary") or (e.get("type") == "system" and e.get("subtype") == "compact_boundary"):
+                s["compactions"] += 1
             if e.get("type") == "assistant":
                 u = msg.get("usage") or {}
+                s["ctx_peak"] = max(s["ctx_peak"], u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0))
+                s["turns"] += 1
                 s["tokens_in"] += u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
                 s["tokens_out"] += u.get("output_tokens", 0)
                 for c in content or []:
@@ -78,7 +83,8 @@ def codex_sessions(since):
             if e.get("type") == "session_meta":
                 if "stamp-cruise" not in (p.get("cwd") or ""): break
                 s = {"agent": "codex", "file": f, "cwd": p.get("cwd"), "first_user": None, "bash": [], "edits": [], "blocked": [],
-                     "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": parse_ts(e.get("timestamp", "")), "end": None, "subagents": 0}
+                     "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": parse_ts(e.get("timestamp", "")), "end": None, "subagents": 0,
+                     "ctx_peak": 0, "compactions": 0, "turns": 0}
                 continue
             if s is None: continue
             s["end"] = parse_ts(e.get("timestamp", "")) or s["end"]
@@ -94,6 +100,9 @@ def codex_sessions(since):
                 info = p.get("info") or {}
                 tot = (info.get("total_token_usage") or {})
                 s["tokens_in"] = tot.get("input_tokens", s["tokens_in"]); s["tokens_out"] = tot.get("output_tokens", s["tokens_out"])
+                last = (info.get("last_token_usage") or {}); s["ctx_peak"] = max(s["ctx_peak"], last.get("input_tokens", 0)); s["turns"] += 1
+            elif e.get("type") in ("compacted",) or p.get("type") == "context_compacted":
+                s["compactions"] += 1
         if s: out.append(s)
     return out
 
@@ -163,4 +172,5 @@ def main():
     (outdir / "checks.json").write_text(json.dumps(c, ensure_ascii=False, indent=1, default=str))
     print(outdir)
 
-main()
+if __name__ == "__main__":
+    main()

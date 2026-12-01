@@ -1,6 +1,6 @@
 Role: member (implementer)
 Epic: E-xxx / Task: E-xxx-n <題名>
-Repo rules: AGENTS.md と ~/Workspace/stamp-cruise-loop/state/decisions.md（必読。横断的な判断はここに従う）
+Repo rules: ~/Workspace/stamp-cruise-harness/AGENTS.md（最新の正本。worktree の AGENTS.md より優先）と ~/Workspace/stamp-cruise-loop/state/decisions.md（必読。横断的な判断はここに従う）
 
 ## Target
 <何を作る・直す>

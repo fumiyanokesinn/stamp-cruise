@@ -1,0 +1,19 @@
+# ハーネスの「強制層」。ここに触れる変更は user の承認が必要（approve.sh が --user-approved を要求する）。
+# 自分を審査・制限する仕組みを、エージェントが自分で書き換えて自分で通せないようにするため。
+scripts/guard/
+scripts/release/
+scripts/pmo/
+scripts/lib/
+scripts/ai/
+scripts/loop/features-guard.py
+scripts/harness/
+.claude/settings.json
+.github/workflows/
+harness/enforcement-paths.txt
+harness/audit-checklist.md
+harness/eval-thresholds.json
+harness/lenses/
+.claude/skills/audit/
+.claude/skills/harness-eval/
+.claude/skills/harness-pmo/
+.claude/agents/
