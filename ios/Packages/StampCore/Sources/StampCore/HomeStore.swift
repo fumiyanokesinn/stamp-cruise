@@ -76,6 +76,11 @@ public final class HomeStore {
             if case HomeGatewayError.server = error {
                 pendingClientIds[key] = nil
             }
+            // 家族の日付が変わった（not_today）。読み直して新しい今日にする
+            if case HomeGatewayError.server(code: "SC001") = error {
+                await load()
+            }
+            // load が notice を消すので、読み直しの後に入れる
             notice = HomeText.offline
         }
     }

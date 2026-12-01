@@ -9,6 +9,7 @@ actor MockHomeGateway: HomeGateway {
     }
 
     private(set) var stampCalls: [StampCall] = []
+    private(set) var loadCount = 0
     private var loadResult: Result<HomeData, any Error>
     /// 先頭から 1 回の stamp につき 1 つ使う。尽きたら成功
     private var stampErrors: [(any Error)?] = []
@@ -44,7 +45,8 @@ actor MockHomeGateway: HomeGateway {
     }
 
     func loadHome() async throws -> HomeData {
-        try loadResult.get()
+        loadCount += 1
+        return try loadResult.get()
     }
 
     func stamp(_ key: SlotKey, date: FamilyDay, clientId: UUID) async throws {
