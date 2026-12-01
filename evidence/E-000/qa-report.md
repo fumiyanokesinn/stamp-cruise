@@ -35,8 +35,15 @@ exit=0
 - sc-negative-1.1: CI の db ジョブが supabase/setup-cli@v1 の version: latest で CLI を固定していない。config.toml は CLI 3.4.0 の既定（pgdelta・deno_version 2・major_version 17）から作られており、CLI の新版で CI 側の挙動が変わりうる
 - sc-negative-1.2: 確認メールオフはローカル config.toml でのみ担保。本番プロジェクトへの反映経路は E-050 の範囲（前回 QA の imo と同旨）
 
+## 取り込んだ受入テストの妥当性（E-000_foundation.sql、前回 QA 0dbb2494 の成果物）
+- 全文を読んだ。9 件: has_extension('extensions','pgtap')・pass()・auth スキーマ・auth.users・auth.uid()・ロール anon/authenticated/service_role・supabase_migrations スキーマ
+- has_extension は同じトランザクションで create extension した直後、pass() は無条件なので常に通る。残り 7 件は Supabase イメージが用意するものの存在確認で、後続 migrations で崩れたら落ちる土台の不変条件として妥当
+- コメントと判定のずれ（logic-1.1）は上記 imo のとおり
+- 条件 3〜5 の判定はテストの中身ではなく make verify-db の出力（ok 行・一時 ok(false) で exit 2）で行った。このファイルの ok 行が acceptance/ から実行されている証拠としては十分
+
 ## 手順どおりにならなかった箇所
 - make verify を 3 回実行（1 回目 FAIL、1 回だけ再実行して FAIL、診断で make e2e 1 回、ask → PMO 判断 (a) で 3 回目）。verify-db の他 worktree との衝突は無し
+- orca-review のレビュー役は --agent claude だけで起動（D-051 の --model claude-sonnet-5-5 --effort medium は orca-review CLI が受け付けない。前回 QA と同じ）
 - 着手前の make verify（全体）は省略し、verify-db / verify-functions で baseline を取った
 
 ## 人の確認
