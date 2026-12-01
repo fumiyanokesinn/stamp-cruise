@@ -25,3 +25,4 @@
 - orca-review r1: 5 観点 approve、must 0・imo 9。採否: 直す logic-1.1（日付の境目で SC001 が続く→ SC001 で load し直す。StampCore）、sc-ios-1.1〜1.4（ガラスの重なり 2 件・VoiceOver の通知・Dynamic Type）、consistency-1.2（単体テストの 127.0.0.1:9）。見送り sc-spec-1.1（seed のアイコン figure.flexibility が線画でない→PMO・E-002-be へ）、sc-ios-1.5（home.routineIcon は受入 1 の確認に要る。E-010 の a11y でラベル）、consistency-1.1（SignInError の区別は E-010 で使う）
 - follow-up: E-002-ios-1（SC001 で読み直す）、E-002-ios-3（review の ios 指摘 + visual-qa imo: パネルのシアン tint・empty のコントラスト + supabase-swift の emitLocalSessionAsInitialSession）
 - E-002-ios-1 follow-up: worker_done 936adfb（修正前 32 件中 5 failures → 修正後 0）→ check-ownership ok → merge。PM 実行 make verify-core PASS。logic-1.1 fixed
+- E-002-ios-3 follow-up: worker_done 6264134 → check-ownership ok → merge 69f2ef6。PM 実行 make verify-app PASS（27）、make e2e PASS（7 tests、screenshots 5、共有 DB の seed は未押印 2 で開始）。sc-ios-1.1〜1.4・consistency-1.2 fixed
