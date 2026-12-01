@@ -15,4 +15,4 @@
 
 ## 待ち一覧
 
-（なし）
+- G-001 (2026-12-01, E-000 の QA 前に必要) | user の手作業 | user 個人の hook（~/.claude/hooks の curl 送信確認）が、worker のローカル Supabase（http://127.0.0.1:54321）への curl を確認待ちにして止める。E-000 受入条件 6（確認メールなしの signup）と以後の Auth・RPC の確認で毎回止まる。推奨: ~/.claude/hooks/allowlist.txt に 127.0.0.1:54321 宛ての curl だけを許すパターンを足す（user の設定なので PMO は触らない）。それまで E-000 Backend PM の curl 確認は deny して未実施扱い
