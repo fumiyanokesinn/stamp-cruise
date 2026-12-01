@@ -19,7 +19,7 @@ done_ev() { grep -F "\"sha\":\"$1\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | g
 prev=$(grep -F "\"branch\":\"$br\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | grep -F '"event":"merged"' | tail -1 | sed -E 's/.*"sha":"([0-9a-f]{40})".*/\1/' || true)
 # merge の実行中に止まって記録が無い場合: GitHub 上でこのブランチの PR がマージ済みなら、その head を記録してから再開する
 if [ -z "$prev" ]; then
-  mh=$(gh pr list --head "$br" --base main --state merged --json headRefOid -q '.[0].headRefOid' 2>/dev/null || true)
+  mh=$(gh pr list --head "$br" --base main --state merged --json headRefOid -q '.[0].headRefOid' 2>/dev/null) || die "マージ済み PR の確認に失敗（gh 認証・ネットワーク）" 4
   if [ -n "$mh" ]; then prev="$mh"; rec "$prev" merged; fi
 fi
 if [ -n "$prev" ] && ! done_ev "$prev" done; then

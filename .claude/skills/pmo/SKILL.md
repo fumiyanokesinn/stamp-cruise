@@ -76,6 +76,8 @@ orca orchestration worker-start --environment local --spec-file $L/epics/E-xxx.m
 
 ## 3. PM の worker_done
 
+- `Mode: sabotage`（E-003）の worker_done はこの節を飛ばし、1 の「検出力の確認」に進む（仕込みブランチは verify も review も通していないのが正しい）
+
 - 報告に SHA・`make verify` の出力末尾・orca-review の gate 結果が無ければ、follow-up で出させる
 - 自分でも確認: `git fetch -q origin && git log --oneline origin/main..<sha>`、PM の worktree で `make verify`（受入に関わる領域の SKIP は差し戻し）
 - QA PM を起動。spec は `harness/templates/qa-brief.md` から（目的・受入条件・SHA だけ。PM の報告文は入れない）:

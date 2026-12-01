@@ -51,7 +51,8 @@ subagent（`model: opus`）に、指摘の内容と現在のハーネスの該�
 - `state/harness-findings.md` の行を `status=ready_for_approval | pr=#n` にして `scripts/loop/commit.sh "harness H-xxx" state/harness-findings.md epics/H-xxx.md`
 - 強制層（`harness/enforcement-paths.txt`）に触れる場合は、`state/open-questions.md` に「H-xxx（SHA 先頭 8 桁）を適用してよいか」を推奨案つきで起票する。user が答えたら PdM が `D-xxx (user, 日付): H-xxx <SHA 8 桁> を適用する` の形で記録し、PMO の approve.sh は D 行の照合と画面の確認ダイアログの両方を求める
 - PMO に知らせる: `orca orchestration send --to @worktree:<stamp-cruise のメイン worktree の id> --subject "harness H-xxx ready" --body "PR #n。強制層: あり/なし"`（id は `orca worktree list --json` で path が `~/Workspace/stamp-cruise` のもの）
-- マージ後の効果確認は次回以降の実行で行う: `status=done` で `effect=` が無い行について、マージから 24 時間以上たっていれば、決めた数値が改善したかを metrics で確かめ、行末に `effect=ok` か `effect=ng`（ng なら新しい指摘を起票）を書く
+- マージ後の効果確認は次回以降の実行で行う: `source=audit|eval` で `status=done`・`effect=` が無い行について、マージから 24 時間以上たっていれば、決めた数値が改善したかを metrics で確かめ、行末に `effect=ok`・`effect=ng`（ng なら新しい指摘を起票）・`effect=unmeasurable`（動きが無い・計測不能。マージから 7 日たっても判定できなければこれにする）のどれかを書く
+- `source=pmo` の行は効果確認の対象外。done にするときに `effect=n/a` を書く
 
 ## やらないこと
 
