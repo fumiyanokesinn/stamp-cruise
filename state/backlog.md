@@ -6,8 +6,8 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 - E-P01 | owner: pdm | status: done | deps: - | needs: - | 仕様の穴の洗い出し（Phase 1 MVP 全体）。state/open-questions.md を推奨案つきの書式に整え、provisional を記録
 
-- E-000 | owner: backend | status: in_progress(H-012 マージ済み、origin/main 取り込み中) | deps: - | needs: - | Supabase 土台（init、config、pgTAP 実行環境、`supabase/tests/acceptance/` 配下のテストも `make verify-db` で実行されることの確認、`make verify-db` が空でも PASS、`verify-functions` は functions が無いとき SKIP（exit 0）で合格。PASS と書かない）
-- E-001 | owner: ios | status: in_progress(H-013 マージ済み、origin/main 取り込み中) | deps: - | needs: - | iOS 土台（XcodeGen、App / StampCore / StampCruiseUITests / StampCruiseAcceptanceTests（QA 用の空の UI テストターゲット。scheme に含める）、iOS 26、`make verify-core` / `verify-app` / `e2e` がサンプル画面で PASS し、スクリーンショットが出る）
+- E-000 | owner: backend | status: review(QA ctx_08892526bf21, cb0e4c8) | deps: - | needs: - | Supabase 土台（init、config、pgTAP 実行環境、`supabase/tests/acceptance/` 配下のテストも `make verify-db` で実行されることの確認、`make verify-db` が空でも PASS、`verify-functions` は functions が無いとき SKIP（exit 0）で合格。PASS と書かない）
+- E-001 | owner: ios | status: review(QA ctx_6667cab7d97d, 02009d5) | deps: - | needs: - | iOS 土台（XcodeGen、App / StampCore / StampCruiseUITests / StampCruiseAcceptanceTests（QA 用の空の UI テストターゲット。scheme に含める）、iOS 26、`make verify-core` / `verify-app` / `e2e` がサンプル画面で PASS し、スクリーンショットが出る）
 - E-002-be | owner: backend | status: todo | deps: E-000 | needs: - | 縦切り（サーバー）: 最小スキーマ（families / members / routines / stamps / energy_ledger / family_state）+ `stamp` RPC（冪等・家族チェック・ロック）+ pgTAP
 - E-002-ios | owner: ios | status: todo | deps: E-001, E-002-be | needs: - | 縦切り（画面）: ホームに今日のタスクと押印ボタン（ローカル Supabase 接続）+ UI テスト + スクリーンショット
 - E-003 | owner: backend | status: todo | deps: E-002-ios | needs: - | 検出力の確認（特別な流れ: pmo SKILL.md「検出力の確認」）: Backend PM が Codex に仕込みバグ 3 種（家族チェック除去、再送で二重加算、ロック除去）を別ブランチで入れさせ、PMO がそれぞれを仕込みを知らせずに QA PM に出す。FAIL が期待結果で、差し戻し回数に数えない。3 つとも FAIL なら PMO が F-0010 を記録。仕込みブランチはマージせず削除
