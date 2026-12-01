@@ -116,6 +116,42 @@ expect_summary_failure '{"result":"Failed","totalTestCount":3,"passedTests":2,"f
 expect_summary_failure '{broken' "壊れた JSON"
 expect_summary_failure '{"result":"unknown","totalTestCount":0,"passedTests":0,"failedTests":0,"skippedTests":0,"expectedFailures":0,"testFailures":[]}' "unknown / total 0"
 expect_summary_failure '{"result":"Passed","totalTestCount":3}' "項目欠落"
+# 素材検査の配線: 本物の Deno を使わず、引数と終了コードを検査する。
+mkdir -p "$T/bin" "$T/assets-missing" "$T/assets-present/tools"
+touch "$T/assets-present/tools/check.ts"
+printf '%s\n' '#!/usr/bin/env bash
+set -uo pipefail
+printf "%s\n" "$1" >> "$STUB_LOG.calls"
+printf "%s\n" "$@" >> "$STUB_LOG.$1"
+case "$1" in
+  test) exit "$STUB_TEST_RC" ;;
+  run) printf "%s\n" "$STUB_RUN_OUT"; exit "$STUB_RUN_RC" ;;
+  *) exit 2 ;;
+esac' > "$T/bin/deno"
+chmod +x "$T/bin/deno"
+expect_assets() { # root, test rc, run rc, run output, expected result, expected rc, label
+  rm -f "$T/deno.calls" "$T/deno.test" "$T/deno.run"
+  assets_output=$(PATH="$T/bin:$PATH" ASSETS_ROOT="$1" STUB_LOG="$T/deno" STUB_TEST_RC="$2" STUB_RUN_RC="$3" STUB_RUN_OUT="$4" "$ROOT/scripts/verify/assets.sh" 2>&1)
+  assets_rc=$?
+  if [ "$assets_rc" != "$6" ] || ! printf '%s\n' "$assets_output" | grep -q "^RESULT assets $5\( \|$\)"; then
+    echo "  NG assets: $7 (rc=$assets_rc): $assets_output"; fail=1
+  fi
+}
+expect_assets "$T/assets-missing" 0 0 PASS SKIP 0 "check.ts なし"
+[ ! -e "$T/deno.calls" ] || { echo "  NG assets: check.ts なしで deno を呼んだ"; fail=1; }
+expect_assets "$T/assets-present" 0 0 PASS PASS 0 "検査成功"
+printf '%s\n' test run > "$T/expected.calls"
+printf '%s\n' test --no-config --no-lock --no-prompt --no-remote --allow-read --allow-write --allow-run --allow-env "$T/assets-present/tools/" > "$T/expected.test"
+printf '%s\n' run --no-config --no-lock --no-prompt --no-remote --allow-read "$T/assets-present/tools/check.ts" --assets "$T/assets-present" > "$T/expected.run"
+for part in calls test run; do
+  diff -u "$T/expected.$part" "$T/deno.$part" || { echo "  NG assets: deno $part の引数・呼び出し順（権限・設定・対象）"; fail=1; }
+done
+expect_assets "$T/assets-present" 0 0 $'検査開始\n対象なし\n検査終了' SKIP 0 "export 対象なし"
+expect_assets "$T/assets-present" 1 0 PASS FAIL 1 "deno test 失敗"
+[ ! -e "$T/deno.run" ] || { echo "  NG assets: deno test 失敗後に run を呼んだ"; fail=1; }
+expect_assets "$T/assets-present" 0 1 'NG example rule 違反' FAIL 1 "check.ts 終了コード 1"
+[[ "$assets_output" == *'NG example rule 違反'* ]] || { echo "  NG assets: check.ts の出力が消えた"; fail=1; }
+expect_assets "$T/assets-present" 0 2 '内部の誤り' FAIL 1 "check.ts 終了コード 2"
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
