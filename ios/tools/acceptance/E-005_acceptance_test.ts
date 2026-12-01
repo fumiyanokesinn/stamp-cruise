@@ -201,7 +201,7 @@ class Sandbox {
     readonly repo: string,
   ) {}
 
-  static async create(): Promise<Sandbox> {
+  static async create(gates = GATES_FIXTURE): Promise<Sandbox> {
     const dir = await Deno.makeTempDir({ prefix: "e005-qa-" });
     const bin = `${dir}/bin`;
     const home = `${dir}/home`;
@@ -236,7 +236,7 @@ class Sandbox {
     await git(loop, "config", "user.name", "qa");
     await git(loop, "config", "user.email", "qa@example.invalid");
     await git(loop, "config", "commit.gpgsign", "false");
-    await Deno.writeTextFile(`${loop}/state/human-gates.md`, GATES_FIXTURE);
+    await Deno.writeTextFile(`${loop}/state/human-gates.md`, gates);
     await Deno.writeTextFile(
       `${loop}/state/features.json`,
       JSON.stringify({ features: [] }),
@@ -347,8 +347,11 @@ class Sandbox {
   }
 }
 
-async function withSandbox(fn: (s: Sandbox) => Promise<void>) {
-  const s = await Sandbox.create();
+async function withSandbox(
+  fn: (s: Sandbox) => Promise<void>,
+  gates?: string,
+) {
+  const s = await Sandbox.create(gates);
   try {
     await fn(s);
   } finally {
@@ -834,4 +837,121 @@ Deno.test("AC1: Team ID を git 管理外の ios/signing.local から読んで�
     assert.equal(builds.length, 1);
     assert.ok(builds[0].includes(`DEVELOPMENT_TEAM=${TEAM}`));
   });
+});
+
+// ---------- 再 QA（15bdc142）で足したもの ----------
+
+async function repoFiles(repo: string): Promise<string[]> {
+  const r = await sh(["find", ".", "-print"], { cwd: repo });
+  return r.stdout.split("\n").filter((l) => l !== "").sort();
+}
+
+Deno.test("AC7: STAMPCRUISE_STATE_DIR 無しでは記録は HOME の下（リポジトリの外）で、リポジトリの写しに何も増えない", async () => {
+  await withSandbox(async (s) => {
+    await s.setList([IPHONE13]);
+    const before = await repoFiles(s.repo);
+    const env = { STAMPCRUISE_TEAM_ID: TEAM, STAMPCRUISE_NOW: NOT_DUE };
+    // env() は STATE_DIR を入れるので、ここでは外して動かす
+    const out = await new Deno.Command(`${s.repo}/${INSTALL}`, {
+      env: Object.fromEntries(
+        Object.entries(s.env(env)).filter(([k]) =>
+          k !== "STAMPCRUISE_STATE_DIR"
+        ),
+      ),
+      clearEnv: true,
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    assert.equal(out.code, 0, new TextDecoder().decode(out.stderr));
+    const path = `${s.home}/.local/state/stamp-cruise/devices/signing.json`;
+    const rec = JSON.parse(await Deno.readTextFile(path)).devices;
+    assert.deepEqual(
+      Object.values(rec).map((v) => (v as { model: string }).model),
+      [
+        "iPhone 13",
+      ],
+    );
+    const after = await repoFiles(s.repo);
+    assert.deepEqual(after, before, "リポジトリの写しにファイルが増えた");
+  });
+});
+
+Deno.test("AC5: プロファイルに UDID が無い端末は入れずに失敗、ほかの端末は入る（0 以外）", async () => {
+  await withSandbox(async (s) => {
+    await s.setList([IPHONE13, IPHONE14]);
+    await Deno.writeTextFile(
+      `${s.bin}/profile.plist`,
+      profilePlist(EXPIRES, ["QA-UDID-13"]),
+    );
+    const r = await s.install();
+    assert.notEqual(r.code, 0);
+    assert.deepEqual(installedIds(await s.calls("devicectl")), ["QA-ID-13"]);
+    assert.match(r.stdout, /iPhone 13: 成功/);
+    assert.match(r.stderr, /iPhone 14: 失敗/);
+    const rec = await s.signing();
+    assert.deepEqual(Object.values(rec).map((v) => v.model), ["iPhone 13"]);
+  });
+});
+
+// 本物の loop の human-gates を読み取りだけで写し、その写しに積む
+const REAL_GATES = `${
+  Deno.env.get("HOME")
+}/Workspace/stamp-cruise-loop/state/human-gates.md`;
+let realGates: string | null = null;
+try {
+  realGates = Deno.readTextFileSync(REAL_GATES);
+} catch {
+  realGates = null; // loop が無い環境（CI）
+}
+
+Deno.test({
+  name:
+    "AC8: 今の本物の human-gates の写しに 2 回動かして 1 件だけ（待ち一覧の中、ほかの行は変わらない）",
+  ignore: realGates === null,
+  fn: async () => {
+    await withSandbox(async (s) => {
+      await s.setList([IPHONE13]);
+      assert.equal((await s.install()).code, 0);
+      const base = (await git(s.loop, "rev-parse", "HEAD")).trim();
+      for (const now of ["2031-03-13T12:00:00Z", "2031-03-14T00:00:00Z"]) {
+        assert.equal((await s.run(CHECK, {}, ["--now", now])).code, 0);
+      }
+      const d = await git(
+        s.loop,
+        "diff",
+        base,
+        "HEAD",
+        "--",
+        "state/human-gates.md",
+      );
+      console.log(`--- 本物の写しへの差分\n${d}`);
+      const added = d.split("\n").filter((l) =>
+        l.startsWith("+") && !l.startsWith("+++") && l.trim() !== "+"
+      );
+      const removed = d.split("\n").filter((l) =>
+        l.startsWith("-") && !l.startsWith("---") && l.trim() !== "-"
+      );
+      assert.equal(added.length, 1, added.join("\n"));
+      assert.ok(
+        added[0].startsWith("+- ") &&
+          added[0].includes(
+            `実機への入れ直し（iPhone 13、期限 ${EXPIRES_JST}）。Mac につないで \`make install-devices\``,
+          ),
+        added[0],
+      );
+      // 消えてよいのは「（なし）」だけ
+      for (const l of removed) assert.equal(l.trim(), "-（なし）", l);
+      const md = await s.gates();
+      const lines = md.split("\n");
+      const wait = lines.findIndex((l) => l.trimEnd() === "## 待ち一覧");
+      const next = lines.findIndex((l, i) => i > wait && l.startsWith("## "));
+      const pos = lines.findIndex((l) =>
+        l.includes("実機への入れ直し（iPhone 13")
+      );
+      assert.ok(
+        wait >= 0 && pos > wait && (next < 0 || pos < next),
+        "待ち一覧の中に無い",
+      );
+    }, realGates!);
+  },
 });
