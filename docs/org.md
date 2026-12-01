@@ -25,9 +25,9 @@ user（仕様・体験・予算・契約・人の確認）
 
 ## 役割と書いてよい場所
 
-- **user**: 仕様・体験・予算の決定、外部サービスの契約と認証情報の登録、`state/human-gates.md` の確認。質問は `state/open-questions.md` に推奨案つきで集まる
+- **user**: 予算の決定、外部サービスの契約と認証情報の登録、`state/human-gates.md` の確認。仕様・体験の Q は PMO が推奨案で決め（D-034 (user)）、user は後から覆せる。user に止めて聞くのは (a) 強制層の変更の適用、(b) 新しい契約・支払い、(c) 本番データの削除など取り返しのつかない操作、(d) user の手作業。質問は `state/open-questions.md` に推奨案つきで集まる
 - **PMO**: バックログの優先順位、エピックの発注、承認（`scripts/pmo/approve.sh`）、出荷（`scripts/release/ship.sh`）、user への報告。プロダクトのコードは書かない。書くのは loop だけ
-- **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきで user に質問する。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
+- **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきの Q にする（PMO が推奨案で決める。user に止めて聞くのは D-034 の (a)〜(d) だけ）。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
 - **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`、`state/decisions.md`（そのエピック内の横断的な実装判断を `by: <role> PM` で追記）
 - **QA PM**: 実装に関わらない評価役。epic の SHA から `qa/E-xxx-<SHA 先頭 8 桁>` ブランチを作り、受入条件から自分で受入テスト（`supabase/tests/acceptance/`、`ios/StampCruiseAcceptanceTests/`）を書いて、シミュレーターでアプリを操作して確かめる。製品コードは直さない。PASS なら `qa/E-xxx-<8桁>` を push し、その HEAD が出荷候補になる。features.json の `passes` と証拠（`evidence/E-xxx/`）を書けるのは QA PM だけ
 - **Harness Evaluator（評価役）**: 決まりが良い結果を出しているかを、文脈量・トークン使用量・作業量に対する速度・品質の 4 軸で、数値と傾向から評価する。指摘だけを出す（`state/harness-findings.md`）
@@ -66,22 +66,31 @@ user（仕様・体験・予算・契約・人の確認）
 ## 流れ（1エピック）
 
 1. PMO: 最新の main と loop を取り込み、main の CI と最新の監査を確認。`state/backlog.md` から着手できる最上位のエピックを選ぶ
-2. PdM: 受入条件と検証方法を確定し、features.json に項目を足す。user 判断が要る穴が出たら blocked
+2. PdM: 受入条件と検証方法を確定し、features.json に項目を足す。穴の Q は PMO が推奨案で決め、D-034 の (a)〜(d) に当たる Q だけ blocked
 3. 担当 PM: タスクに分け、Codex に実装させ、epic ブランチに取り込み、`make verify` と orca-review を通して push → `worker_done`
 4. PMO: 報告の SHA で `make verify` を自分で再実行 → QA PM を起動
 5. QA PM: 受入テストとシミュレーター操作で判定 → PASS なら `qa/E-xxx-<8桁>` を push、features と証拠を loop に記録
 6. PMO: `approve.sh` → `ship.sh` → 結果で次へ（終了コードごとの対応は上のとおり）
 7. PMO: backlog・journal を更新、人の確認が要るものを human-gates に積む
 
-## 止まる条件（PMO が user に報告して待つ）
+## 全体が止まる条件（user に報告してターンを終える）
 
-- 着手できるエピックが無い（全部 blocked か完了）
-- 同じエピックの差し戻しが 3 回
-- `ship.sh` が 20（マージ後の本番反映に失敗）
+- 進められる項目が 1 つも無い（全部 blocked・待ちか完了）
 - 予算の月上限
-- 認証情報が無い・期限切れ
-- worker が人の操作待ち（Codex のネットワーク許可要求など PM が通してはいけない承認）、または報告なしで終了した worker の再起動が 1 回で直らない
-- 監査報告に「重大」がある
+- 監査報告の「重大」のうち、秘密情報の露出・承認の無い本番反映・予算超過・ガードの意図的な回避
+- `ship.sh` が 20（マージ後の本番反映に失敗）
+
+## その項目だけ待つ条件（open-questions / human-gates に書いてほかを進める）
+
+- 同じエピックの差し戻しが 3 回
+- 強制層の適用（user の D 行待ち）
+- 新しい契約・支払い
+- 取り返しのつかない操作
+- user の手作業（認証情報の登録・期限切れ、iPhone の接続、実機の確認）
+- worker が人の操作待ち（Codex のネットワーク許可要求など PM が通してはいけない承認）
+- 報告なしで終了した worker の再起動が 1 回で直らない
+
+どちらの条件でも AskUserQuestion で待たない。
 
 ## 足場の見直し（コストに見合うか）
 

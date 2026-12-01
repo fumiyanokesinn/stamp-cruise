@@ -1,0 +1,13 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "deviceIdentifier": "00000000-0000-0000-0000-000000000011",
+    "installedApplications": [
+      {
+        "bundleID": "io.github.fumiyanokesinn.stampcruise"
+      }
+    ]
+  }
+}

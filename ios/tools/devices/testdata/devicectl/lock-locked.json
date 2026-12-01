@@ -1,0 +1,10 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "deviceIdentifier": "00000000-0000-0000-0000-000000000011",
+    "passcodeRequired": true,
+    "unlockedSinceBoot": true
+  }
+}
