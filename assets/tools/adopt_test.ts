@@ -7,7 +7,8 @@ const cli = fileURLToPath(new URL("./adopt.ts", import.meta.url));
 const decoder = new TextDecoder();
 const work = "assets/work/creature-20261201-120000-123456.png";
 
-type Sandbox = { base: string; home: string; root: string };
+// cache は子プロセスの deno のキャッシュ先。HOME の下に作らせないため base の外に置く。
+type Sandbox = { base: string; home: string; root: string; cache: string };
 
 async function write(root: string, path: string, text: string) {
   await Deno.mkdir(dirname(join(root, path)), { recursive: true });
@@ -16,7 +17,15 @@ async function write(root: string, path: string, text: string) {
 
 async function sandbox(run: (box: Sandbox) => Promise<void>) {
   const base = await Deno.realPath(await Deno.makeTempDir());
-  const box = { base, home: join(base, "home"), root: join(base, "root") };
+  const temporary = Deno.env.get("DENO_DIR")
+    ? undefined
+    : await Deno.makeTempDir();
+  const box = {
+    base,
+    home: join(base, "home"),
+    root: join(base, "root"),
+    cache: temporary ?? Deno.env.get("DENO_DIR")!,
+  };
   try {
     await Deno.mkdir(box.home);
     await write(box.root, work, "image");
@@ -28,6 +37,7 @@ async function sandbox(run: (box: Sandbox) => Promise<void>) {
     await run(box);
   } finally {
     await Deno.remove(base, { recursive: true });
+    if (temporary) await Deno.remove(temporary, { recursive: true });
   }
 }
 
@@ -61,7 +71,7 @@ async function adopt(box: Sandbox, args: string[]) {
       "--root",
       box.root,
     ],
-    env: { HOME: box.home },
+    env: { HOME: box.home, DENO_DIR: box.cache },
     stdout: "piped",
     stderr: "piped",
   }).output();
