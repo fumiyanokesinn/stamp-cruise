@@ -1,0 +1,53 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "devices": [
+      {
+        "identifier": "00000000-0000-0000-0000-000000000001",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 17",
+          "platform": "iOS",
+          "productType": "iPhone99,9",
+          "reality": "simulated",
+          "udid": "TEST-UDID-0001"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "sameMachine",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Simulator A",
+          "developerModeStatus": null,
+          "bootState": "shutdown"
+        },
+        "visibilityClass": "default"
+      },
+      {
+        "identifier": "00000000-0000-0000-0000-000000000002",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 17 Pro",
+          "platform": "iOS",
+          "productType": "iPhone99,9",
+          "reality": "simulated",
+          "udid": "TEST-UDID-0002"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "sameMachine",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Simulator B",
+          "developerModeStatus": null,
+          "bootState": "shutdown"
+        },
+        "visibilityClass": "default"
+      }
+    ]
+  }
+}
