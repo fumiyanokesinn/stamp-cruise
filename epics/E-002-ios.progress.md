@@ -36,3 +36,5 @@
 - round 4（sc-spec・consistency）: 両観点 approve、must 0・imo 0。gate: 指摘 13 / 修正 9 / 見送り 4 / レビュー役承認 13 → GATE: OK（HEAD d799919）
 - 次: PMO から E-002-be の main 取り込みの知らせを待つ → merge origin/main → make verify → make e2e → push → worker_done
 - ハーネス更新 4f04a1a（H-044・D-034、org.md）: 読み直し・mark-rev。動いているメンバーなし（転送先なし）。origin/main（4f04a1a）を merge → 72680fc（コンフリクトなし、ios/StampCruise*・Packages・project.yml の差分なし）。E-002-be はまだ main に無い
+- ハーネス更新 d31cf88（H-030/H-035: verify の db・sim ロック）: AGENTS.md・org.md・pm SKILL.md は変更なし。mark-rev。origin/main を merge → 3fbe317（コンフリクトなし）、verify-static PASS。転送先メンバーなし
+- 気づき: db ロックと sim ロックは別。make verify の db（reset）と e2e の間に他 worktree が別の migrations で db reset すると、e2e が他のスキーマで動く余地が残る（worker_done で報告）
