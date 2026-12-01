@@ -28,3 +28,4 @@
 - E-002-ios-3 follow-up: worker_done 6264134 → check-ownership ok → merge 69f2ef6。PM 実行 make verify-app PASS（27）、make e2e PASS（7 tests、screenshots 5、共有 DB の seed は未押印 2 で開始）。sc-ios-1.1〜1.4・consistency-1.2 fixed
 - orca-review r2: 5 観点 approve、must 0、新規 imo 2（logic-2.1 日付が変わった後の保留 client_id、logic-2.2 読み直し後に前日の押印成功が新しい日に入る）→ E-002-ios-1 に follow-up 2
 - E-002-ios-1 follow-up 2: worker_done 75c2aca（修正なし 6 failures → 0、37 tests）→ ownership ok → merge。PM 実行 verify-core PASS、verify-app PASS（27）。logic-2.1・2.2 fixed → recheck r3
+- orca-review r3: 5 観点 approve、must 0、新規 imo 2。sc-spec-3.1（D-302 の記述と HomeStore の日付の境目の実装の差）→ D-304 (ios PM) を記録して fixed、consistency-3.1（テストの日付の作り方の揃え）→ deferred（E-012）。gate NG（2 件の対応承認に r4 が要る）→ pm skill の上限 3 巡のため PMO に ask
