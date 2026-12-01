@@ -15,3 +15,6 @@
 - wave 2（wave 1 取り込み後）: E-002-ios-3 gateway adapter・ホームの View・Theme・StampCruiseApp（ios/StampCruise/ の Backend 以外）、E-002-ios-4 UI テスト（ios/StampCruiseUITests/**）
 - wave 1 起動（Claude sonnet-5-5 medium、new-child）: E-002-ios-1 StampCore（task_26e80e7b0812 / ctx_4206785acfa1）、E-002-ios-2 App 接続（task_7a141f379bac / ctx_ccc775800b1b）
 - E-002-ios-1: worker_done 2b51fe9 → check-ownership ok → merge。PM 実行 make verify-core PASS（XCTest 29 件）。HomeStore を目視（D-302 どおり。保留 client_id は日付が変わっても残る→翌日の再送は SC003 で server 扱い→次の tap で新しい id。許容）
+- E-002-ios-2: worker_done c301db8（supabase-swift 2.55.8 exactVersion、ATS 不要、127.0.0.1:54321 サインイン確認済み）→ check-ownership ok → merge。PM 実行 make verify-app PASS（13 tests）。未解決: supabase-swift の推移依存の版は未固定（Package.resolved が生成物 xcodeproj の中で git 管理外）→ 報告に載せる
+- E-002-be: epic/E-002-be 6ad2b09 で完了・push 済み、main は未反映（QA・出荷待ち）。wave 2 の開発中は epic/E-002-be の supabase を一時 workdir に出して共有 DB を用意（seed が無いときだけ）
+- wave 2 起動（Claude sonnet-5-5 medium）: E-002-ios-3 ホーム画面（task_e8ad6b7998f2 / ctx_60397f186a01）、E-002-ios-4 UI テスト（task_81c967e4957b / ctx_2e8adce85c67。View 無しで並行のため build-for-testing まで。実行は PM が統合後）
