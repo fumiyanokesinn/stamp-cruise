@@ -4,7 +4,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 0: ハーネス受け入れ
 
-- E-P01 | owner: pdm | status: in_progress | deps: - | needs: - | 仕様の穴の洗い出し（Phase 1 MVP 全体）。state/open-questions.md を推奨案つきの書式に整え、provisional を記録
+- E-P01 | owner: pdm | status: done | deps: - | needs: - | 仕様の穴の洗い出し（Phase 1 MVP 全体）。state/open-questions.md を推奨案つきの書式に整え、provisional を記録
 
 - E-000 | owner: backend | status: in_progress | deps: - | needs: - | Supabase 土台（init、config、pgTAP 実行環境、`supabase/tests/acceptance/` 配下のテストも `make verify-db` で実行されることの確認、`make verify-db` が空でも PASS、`verify-functions` は functions が無いとき SKIP（exit 0）で合格。PASS と書かない）
 - E-001 | owner: ios | status: in_progress | deps: - | needs: - | iOS 土台（XcodeGen、App / StampCore / StampCruiseUITests / StampCruiseAcceptanceTests（QA 用の空の UI テストターゲット。scheme に含める）、iOS 26、`make verify-core` / `verify-app` / `e2e` がサンプル画面で PASS し、スクリーンショットが出る）
@@ -25,7 +25,8 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: - (Q-003/004 → D-038/039) | 探索・抽選・救済・図鑑
 - E-030 | owner: asset | status: todo | deps: - | needs: - (Q-006 欠番: D-017・design-mood.md) | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
 - E-031 | owner: asset | status: todo | deps: E-030 | needs: - | ハミーの 2D 素材（立ち絵と、うなずき・拍手・両手を上げるの差分）。見た目は human gate
-- E-022 | owner: ios | status: todo | deps: E-021, E-031 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
+- E-032 | owner: asset | status: todo | deps: E-030 | needs: - | 生物 5 種（D-039 (PMO)）と背景（アクアリス星・ラウンジ・宇宙）の 2D 素材、架空の種名と説明文（D-027 (PdM provisional)）。design-mood.md とスライドに合わせる。見た目と文言は human gate
+- E-022 | owner: ios | status: todo | deps: E-021, E-031, E-032 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
 - E-040 | owner: backend+ios | status: blocked(D-019: Developer Program 契約後) | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
 - E-041 | owner: ios | status: blocked(D-019: Developer Program 契約後) | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
 - E-050 | owner: backend | status: todo | deps: E-004 | needs: - | 本番環境（Supabase 本番プロジェクト kyhdwqxpxbswoocpqixa への初回反映。Apple 証明書・App Store Connect API キー・TestFlight は Developer Program 契約後に E-052）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）
