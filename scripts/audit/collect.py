@@ -29,11 +29,16 @@ def parse_ts(s):
     try: return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
     except Exception: return None
 
-def role_of(first_user_text):
-    m = re.search(r"^Role:\s*(.+)$", first_user_text or "", re.M)
+def role_of(first_user_text, agent="claude"):
+    t = first_user_text or ""
+    m = re.search(r"^Role:\s*(.+)$", t, re.M)
     if m: return m.group(1).strip()
-    if "/pmo" in (first_user_text or ""): return "PMO"
-    if "/audit" in (first_user_text or ""): return "auditor"
+    for key, role in (("skills/harness-eval/", "harness-eval"), ("skills/harness-pmo/", "harness-pmo"),
+                      ("skills/audit/", "auditor"), ("/harness-eval", "harness-eval"), ("/harness-pmo", "harness-pmo"), ("/audit", "auditor")):
+        if key in t: return role
+    if agent == "codex": return "member"          # Codex は PMO にならない（実装・レビューのメンバー）
+    if t.lstrip().startswith("/pmo") or "<command-name>/pmo<" in t: return "PMO"
+    if "orca-review" in t or "観点" in t[:400]: return "reviewer"
     return "unknown"
 
 def claude_sessions(since):
@@ -168,7 +173,7 @@ def main():
     lines = [f"# セッション要約 {since.isoformat()} 〜 {now.isoformat()}（{len(sess)} 件）", ""]
     for i, s in enumerate(sess, 1):
         dur = (s["end"] - s["start"]).total_seconds() / 60 if s["start"] and s["end"] else 0
-        lines += [f"## S{i:02d} {s['agent']} / role: {role_of(s['first_user'])}",
+        lines += [f"## S{i:02d} {s['agent']} / role: {role_of(s['first_user'], s['agent'])}",
                   f"- file: {s['file']}", f"- cwd: {s['cwd']}", f"- 時間: {dur:.0f} 分 / tokens in {s['tokens_in']:,} out {s['tokens_out']:,} / subagents {s['subagents']}",
                   f"- 最初の指示: {redact(s['first_user'], 600)}",
                   f"- 編集したファイル: {sorted(set(filter(None, s['edits'])))[:40]}",

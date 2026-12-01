@@ -9,5 +9,8 @@
   "qa_fail_rate_warn": 0.5,
   "ci_fail_rate_warn": 0.3,
   "post_merge_fix_warn": 2,
-  "trend_worse_ratio": 1.5
+  "trend_worse_ratio": 1.5,
+  "serial_ratio_warn": 0.6,
+  "avg_concurrency_target": 2.0,
+  "ready_but_not_started_warn": 1
 }

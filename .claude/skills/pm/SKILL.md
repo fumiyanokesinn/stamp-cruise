@@ -29,6 +29,8 @@ rev=$(scripts/harness/check-rev.sh pm-<自分のエピック ID>); rc=$?
 ## 共通（backend / ios / asset）
 
 - PM 自身はコードを書かない。メンバーに Task spec（`harness/templates/task-spec.md` から scratchpad に書く）で出す。例外は取り込み時の 1〜2 行のコンフリクト解消だけ
+- **タスクは並列に出す**。エピックを分けるときは、触るファイルが重ならない単位（例: マイグレーション / RPC / pgTAP、画面ごと、StampCore のモデル / View）にし、依存の無いタスクは同じ wave で最大 4 本同時に起動する。前のタスクの完了を待つのは、本当に成果物が要るときだけ。テストを先に書くタスクと実装のタスクを分け、並列にしてよい
+- 1 本ずつしか出せない理由があるときは、progress にその理由を書く（PMO と評価役が見る）
 - 横断的な判断（命名・エラー表示・UI の様式）は、メンバーを並列に起動する前に決めて `$L/state/decisions.md` に `by: <role> PM` で書き、`scripts/loop/commit.sh "<msg>" state/decisions.md` する
 - 仕様・体験・予算の判断が要る → `ask` で PMO に返してターンを終える。推測で埋めない
 - メンバーの起動（起動前に `orca account list --json` の `.result.rateLimits.codex` を確認し、使用率 100 以上・status が ok 以外・error ありなら `--agent claude --model claude-sonnet-5-5 --effort medium`）:
@@ -47,6 +49,8 @@ orca orchestration worker-start --environment local --spec-file <spec> --task-ti
 - 仕上げ: `git fetch origin && git merge origin/main`（最新 main を含める）→ `make verify` → orca-review（`--type code --diff origin/main...HEAD`、観点は下）を `GATE: OK` まで。ただし recheck は 3 巡まで。超えたら `ask` で PMO に状況（残った指摘と双方の言い分）を返す → `git push -u origin epic/E-xxx` → `worker_done`（SHA、`make verify` の出力末尾、gate の結果と件数、スクリーンショットのパス、人の確認が要るもの）
 
 ### backend
+
+- be / ios に分かれるエピックでは、最初のタスクで RPC とテーブルの契約（関数名・引数・戻り値・エラー）を決めて `state/decisions.md` に書き、PMO に `ask` で知らせる（ios の PM がそれを使って並行して画面を作る）
 
 - brief に `Mode: sabotage`（E-003 検出力の確認）がある場合だけ: 指定された SHA（E-002-be のマージ後）から `sabotage/E-003-1..3` を作り、メンバーにそれぞれ 1 種類ずつ仕込みバグを入れさせる（家族チェック除去 / 再送で二重加算 / ロック除去）。仕込みが目的なので、この 3 本では make verify・orca-review を通さず、直さない。push して 3 本の SHA と仕込んだ内容を worker_done で返す（PMO だけが知り、QA には伝わらない）
 
