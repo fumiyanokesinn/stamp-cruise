@@ -1,0 +1,53 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "devices": [
+      {
+        "identifier": "00000000-0000-0000-0000-000000000021",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 14",
+          "platform": "iOS",
+          "productType": "iPhone14,7",
+          "reality": "physical",
+          "udid": "TEST-UDID-0021"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "localNetwork",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Phone B",
+          "developerModeStatus": "enabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      },
+      {
+        "identifier": "00000000-0000-0000-0000-000000000022",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 13",
+          "platform": "iOS",
+          "productType": "iPhone14,5",
+          "reality": "physical",
+          "udid": "TEST-UDID-0022"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "localNetwork",
+          "tunnelState": "unavailable"
+        },
+        "deviceProperties": {
+          "name": "Test Phone C",
+          "developerModeStatus": "enabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      }
+    ]
+  }
+}
