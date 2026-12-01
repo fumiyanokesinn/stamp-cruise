@@ -65,3 +65,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-016 | PR #6 を main（55124b1）に update-branch（1d9f564）→ approve.sh --user-approved D-056 を実行中（強制層の画面確認が出ている。押されなければ時間切れで REFUSED、次の機会に再実行） | 画面確認待ち
 - 2026-12-02 | H-016/H-027/H-025 | approve.sh が「D-056 に新 SHA が無い」で REFUSED。PMO は user 名義の D 行を書かない（D-402 の再発防止）→ Q-020 を open-questions に起票、E-030-trial を blocked(Q-020)。強制層 PR 3 本は user の D 行待ち | 他は続行
 - 2026-12-02 | H-054 | PR #14（e13803f4、強制層 ship.sh）ready。Q-021 で user の D 行待ち | -
+- 2026-12-02 | H-036 ほか | PR #11 マージ（32adb6e）。強制層なしの承認待ち PR は無くなった | 強制層 4 本は Q-020・Q-021 待ち、E-002-be 待ち
