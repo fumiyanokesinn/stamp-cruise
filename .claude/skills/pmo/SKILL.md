@@ -30,6 +30,7 @@ orca orchestration worker-list --environment local --json                      #
 
 - `status: todo` で deps が全部 done、needs の Q が全部決まっているものを上から選ぶ
 - owner が複数領域のエピックは、領域ごとに `E-xxx-be` / `E-xxx-ios` に分けて backlog に書き直し、順に出す（1エピック1PM）
+- owner が pdm のエピック（例: E-P01）は PdM を `/pdm gap-scan <範囲>` で起動し、結果（Q と provisional）を PMO が確認して done にする。QA と出荷は無い
 - 同時に進めるのは 2 つまで（ship.sh は最新 main を要求するので、並列を増やすと QA のやり直しが増える）
 - 着手できるものが無い → 6
 
