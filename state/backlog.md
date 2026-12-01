@@ -12,7 +12,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-002-ios | owner: ios | status: in_progress | deps: E-001, E-002-be | needs: - | 縦切り（画面）: ホームに今日のタスクと押印ボタン（ローカル Supabase 接続）+ UI テスト + スクリーンショット
 - E-003 | owner: backend | status: todo | deps: E-002-ios | needs: - | 検出力の確認（特別な流れ: pmo SKILL.md「検出力の確認」）: Backend PM が Codex に仕込みバグ 3 種（家族チェック除去、再送で二重加算、ロック除去）を別ブランチで入れさせ、PMO がそれぞれを仕込みを知らせずに QA PM に出す。FAIL が期待結果で、差し戻し回数に数えない。3 つとも FAIL なら PMO が F-0010 を記録。仕込みブランチはマージせず削除
 - E-005 | owner: ios | status: done | deps: E-001 | needs: - | 実機への配布（D-019）: `make install-devices` で、Mac につながっている（ケーブル・同じ Wi-Fi）本人と奥さんの iPhone に、無料の Personal Team で署名してインストール（xcrun devicectl）。期限（7 日）の 1 日前に human-gates に入れ直しを積む仕組み。署名に Team ID が要るので、本人が Xcode に Apple ID でログインしておく
-- E-006 | owner: harness | status: blocked(H-001) | deps: - | needs: - | 2D 方針（D-015・D-019・D-020）への追従: docs/architecture.md（Sign in with Apple・Widget・Push・TestFlight・RealityKit/USDZ の記述）と scripts/verify/assets.sh（USDZ 検査 → 2D 画像の検査）。E-030 より前に要る
+- E-006 | owner: harness | status: done | deps: - | needs: - | 2D 方針（D-015・D-019・D-020）への追従: docs/architecture.md（Sign in with Apple・Widget・Push・TestFlight・RealityKit/USDZ の記述）と scripts/verify/assets.sh（USDZ 検査 → 2D 画像の検査）。E-030 より前に要る
 - E-004 | owner: harness | status: todo | deps: E-002-ios | needs: - | CI に macOS の verify-app を追加（シミュレーター）、PR テンプレート。`.github/` はハーネスの強制層なので、PMO が `state/harness-findings.md` に H として起票し、ハーネス PMO が扱う（user 承認が必要）
 
 ## Phase 1: MVP
