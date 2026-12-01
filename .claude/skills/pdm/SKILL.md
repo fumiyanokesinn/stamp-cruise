@@ -6,9 +6,19 @@ argument-hint: <gap-scan [範囲] | epic E-xxx | answer Q-xxx>
 
 # PdM
 
-正本: `docs/org.md`。あなたは PMO に起動される worker。コードは書かない。編集してよいのは loop（`~/Workspace/stamp-cruise-loop`）の `state/open-questions.md`、`state/decisions.md`（provisional のみ）、`epics/E-xxx.md` の受入条件節、`state/features.json`（項目の追加のみ）。書いたら `scripts/loop/commit.sh "pdm ..."`。
+正本: `docs/org.md`。あなたは PMO に起動される worker。コードは書かない。編集してよいのは loop（`~/Workspace/stamp-cruise-loop`）の `state/open-questions.md`、`state/decisions.md`（provisional のみ）、`epics/E-xxx.md` の受入条件節、`state/features.json`（項目の追加のみ）。書いたら `scripts/loop/commit.sh "pdm ..." <書いたファイル>...`。
 
 判断の材料: `docs/spec.md`、`docs/slides/`、`docs/architecture.md`、loop の `state/decisions.md`。資料に書かれていないことを「書かれている」と言わない。
+
+
+## ハーネスの版（起動時と、起こされるたびに最初に）
+
+```bash
+rev=$(scripts/harness/check-rev.sh pdm); rc=$?
+```
+
+- rc=10（版が変わった）→ 正本 `~/Workspace/stamp-cruise-harness/` の `AGENTS.md`・`docs/org.md`・自分の SKILL.md を読み直し、以後はそれに従う（このセッションの最初に読んだ内容より正本が優先）→ `scripts/harness/mark-rev.sh pdm $rev`
+- 「ハーネス更新」の mail を受けたときも同じ
 
 ## モード
 
@@ -50,7 +60,7 @@ PMO がエピックを PM に出す前に呼ぶ。
 
 ### answer（user の回答の反映）
 
-user が答えた Q を `state/decisions.md` に `by: user` で記録し、`state/open-questions.md` から消す。影響するエピックの受入条件と features.json の追加項目を更新する。
+user が答えた Q を `state/decisions.md` に `by: user` で記録し、`state/open-questions.md` から消す。影響するエピックの受入条件を更新する。features.json の既存項目は書き換えられないので、内容が変わる項目は新しい id で追加し、古い項目に `"superseded_by": "F-xxxx"` を付ける（features-guard はこの追加を許す）。
 
 ## 返すもの（worker_done）
 

@@ -25,7 +25,8 @@ def month_spent(rows):
     ym = datetime.date.today().strftime("%Y-%m"); by = {}
     for r in rows:
         if not r["at"].startswith(ym): continue
-        by[r["call"]] = max(by.get(r["call"], 0.0), r["usd"])  # 予約と実費の大きい方
+        if r.get("state") == "settled": by[r["call"]] = r["usd"]          # 精算済みは実費（失敗で 0 なら予約を取り消す）
+        elif r["call"] not in by: by[r["call"]] = r["usd"]                # 未精算（実行中・異常終了）は予約額を数える
     return sum(by.values())
 
 def main():
@@ -36,8 +37,12 @@ def main():
     a = ap.parse_args()
     cmd = a.cmd[1:] if a.cmd[:1] == ["--"] else a.cmd
     if not cmd: die("実行するコマンドが無い")
-    if a.estimate_usd <= 0: die("見積もりは正の値で（無料なら scripts/ai/run を通さなくてよい）")
-    b = json.loads((ROOT / "config" / "ai-budget.json").read_text())
+    import math
+    if not math.isfinite(a.estimate_usd) or a.estimate_usd <= 0: die("見積もりは正の有限の値で（無料なら scripts/ai/run を通さなくてよい）")
+    # 予算は worktree の写しではなく、ハーネスの正本（origin/main を追う ~/Workspace/stamp-cruise-harness）から読む
+    bp = pathlib.Path.home() / "Workspace/stamp-cruise-harness/config/ai-budget.json"
+    if not bp.exists(): die("予算ファイル（ハーネスの正本）が無い。scripts/harness/sync.sh を実行")
+    b = json.loads(bp.read_text())
     if b.get("monthly_usd", 0) <= 0: die("予算が未設定（config/ai-budget.json、Q-006）")
     STATE.mkdir(parents=True, exist_ok=True)
     call = uuid.uuid4().hex[:12]
@@ -47,7 +52,11 @@ def main():
         if spent + a.estimate_usd > b["monthly_usd"]:
             die(f"月上限超過: 使用済み ${spent:.2f} + 見積もり ${a.estimate_usd:.2f} > ${b['monthly_usd']}（user の判断が必要）", 4)
         if a.estimate_usd > b.get("per_call_usd", 0):
-            used = {r.get("spend_approval") for r in rows if r.get("spend_approval")}
+            last = {}
+            for r in rows:  # call ごとに最後の状態を見る（予約行と精算行が並ぶため）
+                if r.get("spend_approval"): last[r["call"]] = r
+            used = {r["spend_approval"] for r in last.values()
+                    if not (r.get("state") == "settled" and r.get("usd") == 0 and r.get("rc") not in (0, None))}  # 失敗して課金 0 と明示された call だけ未使用に戻す
             ok = [s for s in read_jsonl(SPEND) if s["id"] == a.spend_approval and s["usd"] >= a.estimate_usd]
             if not ok: die(f"1回上限 ${b.get('per_call_usd', 0)} 超過。PMO の spend 承認（金額以上）が必要")
             if a.spend_approval in used: die(f"{a.spend_approval} は使用済み（1回限り）")
@@ -61,8 +70,12 @@ def main():
     except subprocess.TimeoutExpired as e:
         out, err, rc = (e.stdout or "") if isinstance(e.stdout, str) else "", "timeout", 124
     sys.stdout.write(out); sys.stderr.write(err)
-    m = re.search(r"^COST_USD=([0-9.]+)\s*$", out, re.M)
+    tail = [l for l in out.splitlines() if l.strip()][-1:]   # 最終行だけを見る（応答本文に紛れた行は使わない）
+    m = re.fullmatch(r"COST_USD=([0-9.]+)\s*", tail[0]) if tail else None
+    # 実費が出ていればそれ。出ていなければ見積もり（失敗でも課金されている可能性があるので fail-closed）。
+    # 課金が無かったと確実に分かる失敗（認証エラー等）だけ、各サービスのラッパーが COST_USD=0 を出して予約を取り消す
     usd = float(m.group(1)) if m else a.estimate_usd
+    if not math.isfinite(usd) or usd < 0: usd = a.estimate_usd   # 取り消しは明示（COST_USD=0）だけ。分からない失敗は見積もりのまま数える
     with LOCK.open("w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         with LEDGER.open("a") as f:

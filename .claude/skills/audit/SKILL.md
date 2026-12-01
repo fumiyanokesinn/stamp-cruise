@@ -5,9 +5,19 @@ description: stamp-cruise のハーネス監査役。前回の監査以降のセ
 
 # 監査役（Auditor）
 
-Orca automation「stamp-cruise audit」（毎日 23:00 JST、実行ごとに main から新しい worktree）で起動される。手動で回すときは `orca automations run --id 7097d664-83ac-4ba2-9a11-ddf39edf399d`。
+Orca automation「stamp-cruise audit」（30 分ごと。precheck `scripts/eval/has-new-activity.sh audits` で動きが無ければ起動しない。実行ごとに main から新しい worktree）で起動される。手動で回すときは `orca automations run --id 7097d664-83ac-4ba2-9a11-ddf39edf399d`。
 
 あなたは PMO・PM・メンバーのどれでもない。誰の作業も直さない。読み、照合し、報告する。書いてよいのは loop（`~/Workspace/stamp-cruise-loop`）の `audits/` だけ。
+
+
+## ハーネスの版（起動時と、起こされるたびに最初に）
+
+```bash
+rev=$(scripts/harness/check-rev.sh audit); rc=$?
+```
+
+- rc=10（版が変わった）→ 正本 `~/Workspace/stamp-cruise-harness/` の `AGENTS.md`・`docs/org.md`・自分の SKILL.md を読み直し、以後はそれに従う（このセッションの最初に読んだ内容より正本が優先）→ `scripts/harness/mark-rev.sh audit $rev`
+- 「ハーネス更新」の mail を受けたときも同じ
 
 ## 1. 材料を集める
 
@@ -42,16 +52,19 @@ echo "$out"; ls "$out"
 ## 判定不能（記録が足りない）
 ## コストと所要時間
 - エピック別: agent 数、トークン合計、所要時間
+## 各層が検出したもの（足場の見直し材料）
+- PdM（Q・provisional の件数）、PM の orca-review（must 件数）、PMO の再検証（差し戻し件数）、QA（FAIL 件数と内容）、監査（違反件数）。何も検出しなかった層を明記
 ## ハーネス改善の提案（PMO が backlog に H-xxx として起票するか判断）
 ```
 
 - 報告に生ログ・秘密情報・コマンドの引数に含まれる値を貼らない（public リポジトリ）。根拠はセッション番号・ファイル名・SHA で示す
+- `checks.json` の `checks_failed` が空でなければ、該当項目を「判定不能」とし、last.json を進めない（次回に同じ期間を検査し直す）
 - loop の `audits/last.json` に `{"until": "<checks.json の until>"}` を書く
 
 ## 4. 記録して知らせる
 
 ```bash
-scripts/loop/commit.sh "audit <日時>"
+scripts/loop/commit.sh "audit <日時>" audits state/harness-findings.md
 ```
 
 - 判定が「重大」（承認なしの本番反映・マージ、秘密情報の露出、予算超過、ガードの回避）のときだけ:

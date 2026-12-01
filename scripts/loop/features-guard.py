@@ -17,6 +17,8 @@ for i, f in old.items():
     for k in ("epic", "description", "steps", "verify"):
         if f.get(k) != cur[i].get(k): bad.append(f"{i}: {k} が変更された")
 for i, f in cur.items():
+    sb = f.get("superseded_by")
+    if sb and sb not in cur: bad.append(f"{i}: superseded_by の {sb} が無い")
     if f.get("passes"):
         ev = f.get("evidence")
         if not ev: bad.append(f"{i}: passes=true なのに evidence が無い")
