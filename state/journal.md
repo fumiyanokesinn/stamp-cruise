@@ -70,3 +70,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-061 | user「これ今すぐ撤廃して」→ PMO が直接 PR #15（7fa2dfe）を作成（approve.sh のダイアログ削除、2 ファイル、verify-static PASS）。D-061 (user) に発言を記録。PR #6 の ship は exit 11（main が #11 で進んだ）→ H-061 の後に update-branch して PMO の D 行で出す | approve（最後のダイアログ）→ ship
 - 2026-12-02 | H-061 | PR #15 マージ（e8a0682）。確認ダイアログ廃止。以後の強制層は PMO の D 行で承認 | #6 → #14 → #2 → #10
 - 2026-12-02 | H-016 | PR #6 マージ（c60262e）。E-030-trial を起動。#14 を update-branch（970c9c5）→ D-063 で承認 → ship | -
+- 2026-12-02 | H-054 | PR #14 マージ（13fa722、db の setup-cli rate limit を再実行で通過）。#2 は main と衝突 → ハーネス PMO に差し戻し。#10 を update-branch（ae648ac）→ D-064 で承認 → ship | -
