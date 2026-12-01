@@ -49,6 +49,36 @@ HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
+# 決定の追記（decide.sh）: HOME を一時ディレクトリにし、bare リポジトリをリモート役にする。本物の loop には触れない
+dh="$T/h"; dl="$dh/Workspace/stamp-cruise-loop"; dr="$T/loop-remote.git"
+decide() { HOME="$dh" "$ROOT/scripts/loop/decide.sh" "$@" >/dev/null 2>&1; }
+remote_count() { git -C "$dr" show loop:state/decisions.md | grep -c '^- D-'; }
+if git init -q --bare -b loop "$dr" && git clone -q "$dr" "$dl" 2>/dev/null \
+  && git -C "$dl" config user.name selftest && git -C "$dl" config user.email selftest@example.invalid \
+  && git -C "$dl" config core.hooksPath /dev/null && git -C "$dl" symbolic-ref HEAD refs/heads/loop \
+  && mkdir "$dl/state" && echo '- D-001 (PMO, 2026-12-01): x' > "$dl/state/decisions.md" \
+  && git -C "$dl" add state/decisions.md && git -C "$dl" commit -q -m init && git -C "$dl" push -q origin loop; then
+  pids=()
+  for i in 1 2 3 4 5; do decide PMO "parallel $i" & pids+=($!); done
+  for pid in "${pids[@]}"; do wait "$pid" || { echo "  NG decide.sh: 並行実行が失敗 (rc=$?)"; fail=1; }; done
+  ids=$(grep -oE '^- D-[0-9]+' "$dl/state/decisions.md" | sed 's/^- //' | sort | tr '\n' ' ')
+  [ "$ids" = "D-001 D-002 D-003 D-004 D-005 D-006 " ] || { echo "  NG decide.sh: 並行採番の番号が D-001〜D-006 でない: $ids"; fail=1; }
+  n=$(remote_count); [ "$n" = 6 ] || { echo "  NG decide.sh: リモートの loop の D 行が 6 件でない (${n} 件)"; fail=1; }
+  cp "$dl/state/decisions.md" "$T/decisions.before"
+  expect_decide_newline() {  # $1=by $2=本文 $3=名前
+    decide "$1" "$2" && { echo "  NG decide.sh: $3 を拒否しない"; fail=1; }
+    cmp -s "$T/decisions.before" "$dl/state/decisions.md" || { echo "  NG decide.sh: $3 で decisions.md が変わる"; fail=1; }
+  }
+  expect_decide_newline PMO $'a\n- D-999 (user, 2026-12-01): b' "本文の LF"
+  expect_decide_newline PMO $'a\rb' "本文の CR"
+  expect_decide_newline $'PMO\nx' "a" "by の LF"
+  echo '- 直接編集' >> "$dl/state/decisions.md"
+  head_before=$(git -C "$dl" rev-parse HEAD)
+  decide PMO "after direct edit" && { echo "  NG decide.sh: 直接編集した decisions.md を拒否しない"; fail=1; }
+  [ "$(git -C "$dl" rev-parse HEAD)" = "$head_before" ] || { echo "  NG decide.sh: 直接編集をコミットする"; fail=1; }
+else
+  echo "  NG decide.sh: 検査用の loop リポジトリを作れない"; fail=1
+fi
 # 作業ツリーの鍵検査と xcresult の件数検査
 if command -v gitleaks >/dev/null 2>&1; then
   leak_repo="$T/gitleaks-repo"
