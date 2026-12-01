@@ -14,3 +14,4 @@
 - wave 1（並列、ファイル重複なし）: E-002-ios-1 StampCore（ios/Packages/StampCore/**）、E-002-ios-2 App の Supabase 接続と DEBUG サインイン（ios/project.yml、ios/StampCruise/Backend/**、ios/StampCruiseTests/**）
 - wave 2（wave 1 取り込み後）: E-002-ios-3 gateway adapter・ホームの View・Theme・StampCruiseApp（ios/StampCruise/ の Backend 以外）、E-002-ios-4 UI テスト（ios/StampCruiseUITests/**）
 - wave 1 起動（Claude sonnet-5-5 medium、new-child）: E-002-ios-1 StampCore（task_26e80e7b0812 / ctx_4206785acfa1）、E-002-ios-2 App 接続（task_7a141f379bac / ctx_ccc775800b1b）
+- E-002-ios-1: worker_done 2b51fe9 → check-ownership ok → merge。PM 実行 make verify-core PASS（XCTest 29 件）。HomeStore を目視（D-302 どおり。保留 client_id は日付が変わっても残る→翌日の再送は SC003 で server 扱い→次の tap で新しい id。許容）
