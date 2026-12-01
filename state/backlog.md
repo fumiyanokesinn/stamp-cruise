@@ -19,8 +19,10 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 - E-010-be | owner: backend | status: todo | deps: E-002-be | needs: - | 固定の家族と大人 2 アカウント（D-067）: 本番・ローカルの seed／作成手順、members と auth.users の対応、RLS。招待・家族作成の RPC は作らない
 - E-010-ios | owner: ios | status: todo | deps: E-002-ios, E-010-be の契約 | needs: - | 端末の持ち主の選択（D-067）: はじめての起動で「この iPhone はどちら？」、認証情報はビルド時にローカルファイルから、セッション保持
-- E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
-- E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: - (Q-001/002/005 → D-036/037/040) | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
+- E-011-be | owner: backend | status: todo | deps: E-002-be | needs: - | ルーティン編集（サーバー）
+- E-011-ios | owner: ios | status: todo | deps: E-002-ios, E-011-be の契約 | needs: - | ルーティン編集（画面）
+- E-012-be | owner: backend | status: todo | deps: E-011-be | needs: - | 押印・取消・全達成ボーナス（サーバー）
+- E-012-ios | owner: ios | status: todo | deps: E-011-ios, E-012-be の契約 | needs: - | 押印の演出と取消（画面）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
 - E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: - (Q-004 → D-039) | 航行と宇宙マップ（3 惑星、目的地変更、進捗保持、到着演出）
 - E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: - (Q-003/004 → D-038/039) | 探索（5 ステップの演出）・抽選・救済・図鑑（18 種）
