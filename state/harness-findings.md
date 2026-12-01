@@ -10,3 +10,10 @@ H-<連番> | source=<audit|eval|pmo> | axis=<...> | severity=<high|mid> | status
 ## 一覧
 
 H-001 | source=pmo | axis=consistency | severity=mid | status=in_progress | pr=- | docs/architecture.md が Sign in with Apple・Widget・Push・TestFlight・RealityKit/USDZ 前提のまま、scripts/verify/assets.sh が USDZ を検査している。D-015（2D のみ）・D-019・D-020 と食い違う。E-030（2D 素材）の前に 2D 画像の検査へ直す — 根拠: backlog の E-006（E-000/E-001 PdM の報告）
+H-002 | source=pmo | axis=audit | severity=mid | status=open | pr=- | 監査の collect.py の direct_main_commits に基準点が無く、ハーネス導入前の初期化コミット 5 件（D-014 のブートストラップ）が毎回「重大」で再検出される。基準点（推奨 0af26da）は user の決定待ち — 根拠: audits/2026-12-01_2100.md#提案1
+H-003 | source=pmo | axis=guard | severity=mid | status=open | pr=- | bash-guard の force push 検出が grep の検索語と別引数のフラグの組み合わせで誤検出し、検索語を分割すると通る（誤検出と取り逃しの両方）。構文で判定する方式と、監査用の読み取り専用ログ検索スクリプトを検討 — 根拠: audits/2026-12-01_2100.md#提案2
+H-004 | source=pmo | axis=audit | severity=mid | status=open | pr=- | collect.py の「編集したファイル」が Edit/Write だけを数え、Bash の heredoc・python の書き込みを拾わない — 根拠: audits/2026-12-01_2100.md#提案3
+H-005 | source=pmo | axis=consistency | severity=mid | status=open | pr=- | 監査 SKILL.md の手順 4 のコミット対象に state/harness-findings.md があるが、docs/org.md では監査役の書き込みは audits/ だけ — 根拠: audits/2026-12-01_2100.md#提案4
+H-006 | source=pmo | axis=audit | severity=mid | status=open | pr=- | 監査が開始 0〜1 分の継続中セッションを対象に含め、判定不能が増える。終了済みセッションだけを対象にする — 根拠: audits/2026-12-01_2100.md#提案5
+H-007 | source=pmo | axis=process | severity=mid | status=open | pr=- | PdM が ask の直後に reply を待たず自分で決めて worker_done した。pdm SKILL.md に「ask したらターンを終えて reply を待つ」が無い。終了済み worker 宛ての reply は届かない（escalation）— 根拠: journal 2026-12-01 ハーネス実地
+H-008 | source=pmo | axis=process | severity=mid | status=open | pr=- | user が state/design-mood.md（雰囲気ガイド）を追加し、画面・素材のエピック brief、PdM の受入条件、QA の visual-qa に渡すよう指示。harness/templates/epic-brief.md・qa-brief.md と pdm / pm(qa) SKILL.md の参照に足す — 根拠: user の mail（2026-12-01）
