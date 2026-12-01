@@ -318,7 +318,7 @@ alter table public.stamps enable row level security;
 alter table public.energy_ledger enable row level security;
 alter table public.family_state enable row level security;
 
-revoke insert, update, delete, truncate, references, trigger on table
+revoke insert, update, delete, truncate, references, trigger, maintain on table
   public.families,
   public.members,
   public.routines,
