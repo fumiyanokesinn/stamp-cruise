@@ -349,6 +349,15 @@ class SuccessTest(Base):
                 self.assertNotIn("COST_USD", r.out)
                 self.out_path.unlink()
 
+    def test_zero_usage_never_cancels_reservation(self):
+        usage = {"input_tokens_details": {"text_tokens": 0, "image_tokens": 0}, "output_tokens": 0}
+        for body, code in ((ok_body(usage=usage), 0), ({"data": [], "usage": usage}, 14)):
+            with self.subTest(code):
+                r = self.run_cli(body=body)
+                self.assertEqual(r.code, code, r.err)
+                self.assertNotIn("COST_USD", r.out)
+                self.out_path.unlink(missing_ok=True)
+
     def test_cost_is_fixed_point(self):
         for counts, expected in (((1, 0, 0), "COST_USD=0.000005"), ((0, 0, 100000), "COST_USD=3.000000")):
             with self.subTest(counts):

@@ -276,7 +276,8 @@ def main(argv, *, root=None, read_key=None, send=None):
     if 400 <= status <= 499:
         return fail(12, "要求の拒否")
 
-    cost = cost_line(usage) if usage else None
+    # 0 円の行は課金が無いと確実な失敗（2・10・11）だけ。usage が全部 0 なら読めないのと同じ扱い（run が見積もりで計上する）
+    cost = cost_line(usage) if usage and any(usage) else None
     if status != 200:
         return fail(14, "応答の不正", cost)
     try:
