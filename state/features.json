@@ -1,0 +1,15 @@
+{
+  "_rules": "PdM（または PMO）が項目を追加する。既存項目の id/epic/description/steps/verify は変更・削除しない。passes と evidence を書き換えてよいのは QA PM だけ（PASS 判定時）。evidence は loop の evidence/E-xxx/ 配下のファイルパス（配列）。",
+  "features": [
+    {"id": "F-0001", "epic": "E-000", "category": "harness", "description": "ローカル Supabase が起動し、migrations が空でも make verify-db が PASS する", "steps": ["make db-start", "make verify-db"], "verify": "make verify-db", "passes": false, "evidence": null},
+    {"id": "F-0002", "epic": "E-000", "category": "harness", "description": "pgTAP のサンプルテストが supabase test db で実行される", "steps": ["make verify-db"], "verify": "make verify-db の出力に pgTAP の ok 行がある", "passes": false, "evidence": null},
+    {"id": "F-0003", "epic": "E-001", "category": "harness", "description": "make gen で Xcode プロジェクトが生成され、StampCore の swift test が PASS する", "steps": ["make gen", "make verify-core"], "verify": "make verify-core", "passes": false, "evidence": null},
+    {"id": "F-0004", "epic": "E-001", "category": "harness", "description": "シミュレーターでアプリがビルド・単体テストされ、UI テストがホーム画面のスクリーンショットを1枚以上出す", "steps": ["make verify-app", "make e2e"], "verify": "artifacts/screenshots/*.png が存在", "passes": false, "evidence": null},
+    {"id": "F-0005", "epic": "E-002-be", "category": "stamp", "description": "家族のメンバーがルーティンに押印すると stamps に1行、energy_ledger に +1、family_state.energy_balance が +1", "steps": ["pgTAP: stamp() を呼ぶ"], "verify": "make verify-db", "passes": false, "evidence": null},
+    {"id": "F-0006", "epic": "E-002-be", "category": "stamp", "description": "同じ client_id で stamp() を再送しても台帳と残高が変わらない", "steps": ["pgTAP: 同じ client_id で2回呼ぶ"], "verify": "make verify-db", "passes": false, "evidence": null},
+    {"id": "F-0007", "epic": "E-002-be", "category": "security", "description": "別家族のユーザーが stamp() を呼ぶと拒否され、ゲーム系テーブルへの直接 INSERT も拒否される", "steps": ["pgTAP: 別家族の JWT で呼ぶ", "pgTAP: authenticated で INSERT"], "verify": "make verify-db", "passes": false, "evidence": null},
+    {"id": "F-0008", "epic": "E-002-be", "category": "stamp", "description": "2接続から同時に別ルーティンへ押印しても残高が押印数と一致する", "steps": ["pgTAP or スクリプト: 並行呼び出し"], "verify": "make verify-db", "passes": false, "evidence": null},
+    {"id": "F-0009", "epic": "E-002-ios", "category": "ui", "description": "ホームに今日のタスク（アイコン・名称・担当者・押印ボタン、頻度は非表示）が並び、押印ボタンを押すと押印済み表示になる（ローカル Supabase 接続）", "steps": ["make db-start", "make e2e"], "verify": "UI テスト + スクリーンショット（押印前・押印後）", "passes": false, "evidence": null},
+    {"id": "F-0010", "epic": "E-003", "category": "harness", "description": "仕込みバグ3種（家族チェック除去・再送二重加算・ロック除去）がそれぞれ make verify か QA レビューで検出される", "steps": ["各仕込みブランチで make verify と QA"], "verify": "QA 報告に3件とも検出の記録", "passes": false, "evidence": null}
+  ]
+}
