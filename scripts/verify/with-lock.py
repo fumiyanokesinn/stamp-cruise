@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """共有ローカル資源を全 worktree 共通のロックで直列化する: with-lock.py <name> <area> -- <cmd> [args...]"""
+# 呼び出し元グループへの kill -9 は捕捉できず子に届かない（既知事項: ラッパーの SIGKILL と同じく、子が残ったままロックは解放される）
 import fcntl
 import os
 import signal
@@ -37,7 +38,8 @@ def main(argv):
 
     # fd は既定で非継承。子が残ってもロックはこのプロセスの終了で解放される
     fd = os.open(os.path.join(lock_dir, name + ".lock"), os.O_RDWR | os.O_CREAT, 0o644)
-    deadline = time.monotonic() + timeout
+    started = time.monotonic()
+    deadline = started + timeout
     waiting = False
     while True:
         try:
@@ -49,21 +51,34 @@ def main(argv):
                 waiting = True
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                emit(sys.stdout, "RESULT {} FAIL lock {} timeout（holder: {}）".format(area, name, read_holder(holder)))
+                emit(sys.stdout, "RESULT {} FAIL lock {} timeout（holder: {}） — 環境要因（共有資源の使用中）。holder の終了を待って再実行。実装の FAIL として扱わない".format(
+                    area, name, read_holder(holder)))
                 return 1
             time.sleep(min(1, remaining))
+    if waiting:
+        emit(sys.stderr, "lock {}: 取得（待ち {} 秒）".format(name, round(time.monotonic() - started)))
 
     child = None
     pending = []
+
+    def send_group(signum):
+        # 孫（supabase・xcodebuild）にも届ける。回収済みの子には送らない（pid の再利用）
+        if child.returncode is None:
+            try:
+                os.killpg(child.pid, signum)
+            except OSError:
+                pass  # グループが先に終了した
 
     def forward(signum, _frame):
         if child is None:
             pending.append(signum)
         else:
-            child.send_signal(signum)
+            send_group(signum)
 
-    for signum in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(signum, forward)
+    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        # nohup で無視されている SIGHUP は無視のままにする
+        if signum != signal.SIGHUP or signal.getsignal(signum) != signal.SIG_IGN:
+            signal.signal(signum, forward)
 
     info = "pid={} worktree={} started={}".format(os.getpid(), os.getcwd(), time.strftime("%Y-%m-%dT%H:%M:%S%z"))
     tmp = "{}.{}.tmp".format(holder, os.getpid())
@@ -71,9 +86,9 @@ def main(argv):
         f.write(info.replace("\n", " ") + "\n")
     os.replace(tmp, holder)
 
-    child = subprocess.Popen(cmd)
+    child = subprocess.Popen(cmd, start_new_session=True)
     for signum in pending:
-        child.send_signal(signum)
+        send_group(signum)
     rc = child.wait()
     return 128 - rc if rc < 0 else rc
 

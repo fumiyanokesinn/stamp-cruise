@@ -11,5 +11,5 @@ with_lock() {
   shift 2
   [ "${!held:-}" = 1 ] && return 0
   export "$held=1"
-  exec python3 "$ROOT/scripts/verify/with-lock.py" "$name" "$area" -- "$0" "$@"
+  exec python3 "$ROOT/scripts/verify/with-lock.py" "$name" "$area" -- "${BASH:-bash}" "$0" "$@"
 }

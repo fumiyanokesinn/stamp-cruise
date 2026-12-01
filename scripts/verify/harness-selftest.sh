@@ -70,16 +70,25 @@ wait_file "$LD/t.holder" || { echo "  NG lock: holder が書かれない"; fail=
 out=$(VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=2 python3 "$LOCK" t x -- true 2>/dev/null); rc=$?
 { [ "$rc" != 0 ] && [[ "$out" == *"RESULT x FAIL"* ]] && [[ "$out" == *timeout* ]] && [[ "$out" == *"pid=${hp} "* ]]; } || { echo "  NG lock: タイムアウトの出力 (rc=${rc}): ${out}"; fail=1; }
 kill "$hp" 2>/dev/null; wait "$hp" 2>/dev/null
-# 配線: 実 db.sh 2 本をスタブ supabase で走らせ、reset と test が割り込まれない
+# ラッパーへの SIGTERM・SIGHUP は孫まで届く
+for sig in TERM HUP; do
+  pidfile="$T/grandchild-${sig}.pid"
+  VERIFY_LOCK_DIR="$LD" python3 "$LOCK" g x -- sh -c 'sleep 20 & echo $! > "$1"; wait' _ "$pidfile" >/dev/null 2>&1 & gp=$!
+  wait_file "$pidfile" || { echo "  NG lock: SIG${sig} 検査の孫が起動しない"; fail=1; }
+  kill -"$sig" "$gp"; wait "$gp" 2>/dev/null
+  gc=$(cat "$pidfile" 2>/dev/null)
+  for _ in $(seq 20); do kill -0 "$gc" 2>/dev/null || break; sleep 0.1; done
+  if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then echo "  NG lock: SIG${sig} 後に孫が残る"; fail=1; kill "$gc" 2>/dev/null; fi
+done
+# 配線: 実 db.sh 2 本をスタブ supabase で走らせ、status・reset・test が割り込まれない
 mkdir -p "$T/stub"
 cat > "$T/stub/supabase" <<'STUB'
 #!/bin/sh
 case "$1 $2" in
-  "status "*) exit 0 ;;
-  "db reset"|"test db")
+  "status "|"db reset"|"test db")
     mkdir "$STUB_DIR/busy" 2>/dev/null || exit 1
-    echo "$1 $2" >> "$STUB_DIR/calls"
-    sleep 1
+    call="$1${2:+ $2}"; echo "$call" >> "$STUB_DIR/calls"
+    if [ "$1" = status ]; then sleep 0.3; else sleep 1; fi
     rmdir "$STUB_DIR/busy" ;;
   *) exit 1 ;;
 esac
@@ -90,7 +99,7 @@ env -u SC_LOCK_HELD_db PATH="$T/stub:$PATH" STUB_DIR="$T/stub" VERIFY_LOCK_DIR="
 env -u SC_LOCK_HELD_db PATH="$T/stub:$PATH" STUB_DIR="$T/stub" VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=15 "$ROOT/scripts/verify/db.sh" >"$T/db2.log" 2>&1 & p2=$!
 wait "$p1"; rc1=$?; wait "$p2"; rc2=$?
 calls=$(tr '\n' ',' < "$T/stub/calls" 2>/dev/null)
-{ [ "$rc1" = 0 ] && [ "$rc2" = 0 ] && [ "$calls" = "db reset,test db,db reset,test db," ]; } || { echo "  NG lock: db.sh 2 本が直列にならない (rc=${rc1},${rc2} calls=${calls})"; tail -3 "$T/db1.log" "$T/db2.log"; fail=1; }
+{ [ "$rc1" = 0 ] && [ "$rc2" = 0 ] && [ "$calls" = "status,db reset,test db,status,db reset,test db," ]; } || { echo "  NG lock: db.sh 2 本が直列にならない (rc=${rc1},${rc2} calls=${calls})"; tail -3 "$T/db1.log" "$T/db2.log"; fail=1; }
 # 配線: app.sh・e2e.sh は sim.sh を呼ぶ前にロックを取る
 for area in app e2e; do
   lock_line=$(grep -n "^with_lock sim ${area} " "$ROOT/scripts/verify/${area}.sh" | head -1 | cut -d: -f1)
