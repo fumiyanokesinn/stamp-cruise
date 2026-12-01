@@ -57,3 +57,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-044, E-005 | PR #8 の ship が exit 10（CI の db が registry の Rate exceeded とランナーのポート 54322 使用中で失敗。コード起因でない）。#8 はまだマージされていないので順番を入れ替え、E-005（qa/E-005-15bdc142 637bc2b、現 main を含む）を approve（A-008）・ship 中。#8 はその後に update-branch → 再承認 → ship | E-005 ship 完了待ち
 - 2026-12-02 | E-005 | 出荷完了（PR #13、84df30f）。F-0401〜0407 shipped | PR #8 を update-branch → 再承認 → ship
 - 2026-12-02 | CI | main 84df30f と PR #8 の CI で core（macOS）が runner 未割り当てのまま 15 分で cancelled。失敗ジョブを再実行し、#8 の ship.sh を再実行（CI 完了待ち）。H-054 起票 | ship 完了待ち
+- 2026-12-02 | H-044/H-010 | PR #8 マージ（4f04a1a、core の再実行で CI green）。sync・mark-rev、ハーネス更新を送信 | 次は #7（H-030/H-035 ロック）
