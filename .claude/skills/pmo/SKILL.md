@@ -40,7 +40,7 @@ orca orchestration worker-list --environment local --json                      #
   - PR の CI が green で、本文に根拠 URL と確かめ方があることを確認（無ければハーネス PMO に差し戻す: 行を `status=open` に戻し理由を書く）
   - 強制層に触れない → `scripts/pmo/approve.sh H-xxx <PR head sha> merge` → `scripts/release/ship.sh H-xxx harness/H-xxx`
   - 強制層に触れる → user の決定（`state/decisions.md` の by: user）があれば `approve.sh H-xxx <sha> merge --user-approved D-xxx` → ship.sh。無ければ 6 で user に聞く
-  - マージ後: 行を `status=done | merged=<sha>`、`scripts/harness/sync.sh`、上の「版が変わったら」を実行。その H が backlog のエピック（owner: harness、`blocked(H-xxx)`）から起票されたものなら、そのエピックを `done` にする
+  - マージ後: 行を `status=done | merged=<main に入った squash コミットの SHA>`（`source=pmo` の行は加えて `effect=n/a`）、`scripts/harness/sync.sh`、上の「版が変わったら」を実行。その H が backlog のエピック（owner: harness、`blocked(H-xxx)`）から起票されたものなら、そのエピックを `done` にする
 
 ## 1. エピックを選ぶ
 
@@ -92,6 +92,7 @@ orca orchestration worker-start --environment local --spec-file <scratchpad>/qa-
 
 ## 4. QA の判定
 
+- `Mode: detection`（E-003）の判定はこの節を飛ばし、1 の「検出力の確認」で扱う（FAIL が期待結果）
 - **FAIL**: 指摘（失敗するテスト・再現手順）を担当 PM の端末に follow-up（`worker-start --task <新task> --terminal <PMのhandle>`）。差し戻し回数を `$L/epics/E-xxx.md` に記録。3 回目で 6
 - **PASS**: 報告の `qa/E-xxx-<8桁>` の HEAD SHA を確認し、kinds を決めて承認する
   - 常に `merge`
