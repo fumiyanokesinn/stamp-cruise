@@ -22,6 +22,7 @@ orca orchestration worker-list --environment local --json   # 動いている PM
 ```
 
 - `loop/backlog.md` / `loop/journal.md` の末尾 / `docs/open-questions.md` を読む
+- `loop/audits/` の最新の監査報告を読む。「違反」は今回のサイクルで対処する（手順の再徹底は該当 PM への指示に書く。ハーネスの欠陥は `H-xxx` として backlog の先頭に起票）。「重大」があれば新しい発注を止めて user に報告する
 - 動いている PM がいれば、新しく発注する前にその mail を先に処理する（5 へ）
 
 ## 1. エピックを選ぶ

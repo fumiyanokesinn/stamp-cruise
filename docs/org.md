@@ -4,6 +4,7 @@ Orca の入れ子オーケストレーションで動く。上位は下位を wo
 
 ```
 user（仕様・体験・予算・契約・人の確認）
+ ├ Auditor  Claude / Orca automation（毎日 23:00 JST・独立）  skill: /audit
  └ PMO  Claude Opus / Orca coordinator（stamp-cruise のメイン worktree）  skill: /pmo
      ├ PdM          Claude / worker（仕様の穴・受入条件）  skill: /pdm
      ├ Backend PM   Claude / worker（epic worktree）  skill: /pm backend
@@ -22,6 +23,7 @@ user（仕様・体験・予算・契約・人の確認）
 - **user**: 仕様・体験・予算の決定、外部サービスの契約、`docs/human-gates.md` の確認。ループからの質問は `docs/open-questions.md` に集約されたものだけに答えればよい
 - **PMO**: バックログの優先順位、エピックの切り出しと PM への発注、すべての承認、技術判断の記録（`docs/decisions.md`）、user への報告とエスカレーション。プロダクトのコードは書かない。編集してよいのは `loop/` と `docs/` だけ
 - **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。影響が小さく可逆なものは仮決定（provisional）して記録し、体験・原則・データの不可逆性に関わるものは推奨案つきの質問として user に上げる。エピック着手前に受入条件を判別可能な形に書き、検証方法を付ける（generator と evaluator の事前合意＝sprint contract の役）
+- **Auditor（監査役）**: ハーネスどおりに動いたかを、セッション履歴（Claude Code・Codex）・git・承認記録・ガードの拒否記録から定期的に評価する。PMO の指揮下に置かない（PMO 自身も監査対象）。書くのは `loop/audits/` だけ。重大な違反は macOS 通知で user に直接知らせ、それ以外は報告ファイルで PMO に渡す。照合項目は `harness/audit-checklist.md`
 - **Backend PM**: `supabase/`（スキーマ・RLS・RPC・Edge Functions・seed・pgTAP テスト）
 - **iOS PM**: `ios/`（App・Widget・StampCore・UI テスト・スクリーンショット）
 - **Asset PM**: `assets/` と `scripts/ai/`（AI 生成、Blender 後処理、USDZ 書き出し、予算台帳）
