@@ -46,6 +46,8 @@ HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 0.01 -- true >/dev
 echo '{"monthly_usd": 1, "per_call_usd": 1}' > "$T/h/Workspace/stamp-cruise-harness/config/ai-budget.json"
 HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/null 2>&1
 [ $? = 4 ] || { echo "  NG ai/run: 月上限超過を拒否しない"; fail=1; }
+# 画像生成の入口の単体テスト（鍵の取得と送信は差し替え）
+(cd "$ROOT" && python3 -B -m unittest scripts/ai/test_image_openai.py) || { echo "  NG ai/image-openai"; fail=1; }
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
