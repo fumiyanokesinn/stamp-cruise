@@ -24,9 +24,11 @@ E-031（ハミー）・E-032（生物・背景）はこの手順を使う。仕�
 
 ## 手順
 
-リポジトリのルートで実行する。Deno と、縮小時の `/usr/bin/sips` が必要。`assets/tools/` は並行・後続タスクが用意するため、この文書だけの段階では未配置の場合がある。本番生成には H-016 の `scripts/ai/image-openai` が必要で、まだ main に無い段階では実行できない。鍵は `scripts/ai/` の中だけで読む。費用は `scripts/ai/run` が台帳に予約・精算を記録する。
+リポジトリのルートで実行する。Deno と、縮小時の `/usr/bin/sips` が必要。本番生成には H-016 の `scripts/ai/image-openai` が必要。鍵は `scripts/ai/` の中だけで読む。費用は `scripts/ai/run` が台帳に予約・精算を記録する。
 
 ### 1. 生成
+
+**注意:** `scripts/ai/image-openai`（H-016）が main に入る前は、`--generator` も `--dry-run` も付けずに generate を実行しない。`scripts/ai/run` が台帳に見積もり額を記録してから起動に失敗する。
 
 まず dry-run で組み立てるコマンドを確認する。ファイルは作られない。
 
@@ -43,7 +45,7 @@ deno run --no-config --no-lock --allow-read --allow-write --allow-run assets/too
 
 `--subject` は hammy ならポーズ、creature ならモチーフ、background なら場面。ハミーの別ポーズには採用済み画像を `--ref assets/source/hammy/nod.png` のように渡し、顔・体型・服をそろえる。参照は `docs/slides/` と `assets/source/` 内のみ。`..` を含むパスや、許可範囲外へ出るシンボリックリンクは生成前に拒否する。
 
-成功時に表示される PNG パスと同名の JSON を確認する。作業中は `assets/work/.run-<乱数>/`、成功後は `assets/work/<kind>-<YYYYMMDD-HHMMSS>-<乱数 6 桁>.png` と `.json` になる。失敗時は途中のファイルを残さない。
+成功時に表示される PNG パスと同名の JSON を確認する。作業中は `assets/work/.run-<乱数>/`、成功後は `assets/work/<kind>-<YYYYMMDD-HHMMSS>-<乱数 6 桁>.png` と `.json` になる。失敗時は途中のファイルを残さない。ただし中断（シグナル）では `assets/work/.run-*` が残ることがある（git 管理外。消してよい）。
 
 ### 2. 目視
 
@@ -69,6 +71,11 @@ deno run --no-config --no-lock --allow-read --allow-write --allow-run=/usr/bin/s
 
 source の PNG をすべて export に書き出す。同じ寸法ならバイト列のまま、縮小が必要なら縦横比を保つ。画像検査に違反するものは書かず、最後に export 全体を検査する。再実行で内容が同じなら書き直さない。
 
+違反は `NG <path> <rule> <説明>` で出し、1 件でもあれば終了コード 1。書き出しの違反パスは `source/` で始まる（`source` 自体の違反は `source`）。最後の検査の違反パスは、検査コマンドと同じく `export/` からの相対パス。書き出しの違反の rule 名は検査の表と共通で、次の 2 つは書き出しだけが出す。
+
+- `export-failed`: 書き出しの失敗（sips の失敗、書き込み先がシンボリックリンクなど）
+- `read-failed`: `source/` 内のディレクトリを読めない
+
 ### 5. 検査
 
 ```sh
@@ -80,6 +87,8 @@ deno run --no-config --no-lock --allow-read assets/tools/check.ts --assets asset
 ### 6. 取り込み
 
 取り込みコマンドは下の引数カタログにだけ記載する。E-030 では `ios/` に対して実行しない。E-001 マージ後、E-031・E-032 が既存の `.xcassets` を指定して実行する。検査を先に通し、各画像を `<kind>-<名前>.imageset/{<kind>-<名前>.png, Contents.json}` にする。Contents.json は universal・単一スケール。既存の別 imageset・colorset・AppIcon は変えず、再実行で差分を作らない。
+
+対象の imageset に上の 2 ファイル以外（`.DS_Store` を含む）があると、何も書かずに失敗する。
 
 ## 検査コマンド
 
