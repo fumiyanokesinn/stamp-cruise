@@ -16,7 +16,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1: MVP
 
-- E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: - | 認証と家族（プロトタイプは Supabase のメールのリンクでログイン（D-019）、家族作成、招待コード、子どもメンバー。Sign in with Apple は Developer Program 契約後に E-052 で追加）
+- E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: - | 認証と家族（プロトタイプは Supabase のメールアドレス＋パスワード、確認メールなし（D-019・D-020）、家族作成、招待コード、子どもメンバー。Sign in with Apple は Developer Program 契約後に E-052 で追加）
 - E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
 - E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: Q-001, Q-002, Q-005 | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
