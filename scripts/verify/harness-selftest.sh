@@ -110,6 +110,7 @@ expect_summary_failure() {
   [ $? != 0 ] || { echo "  NG xcresult: $2 を拒否しない"; fail=1; }
 }
 expect_summary_failure "${passed_summary/\"totalTestCount\":3/\"totalTestCount\":0}" "total 0"
+expect_summary_failure '{"result":"Passed","totalTestCount":2,"passedTests":0,"failedTests":0,"skippedTests":2,"expectedFailures":0,"testFailures":[]}' "全件 skip"
 expect_summary_failure '{"result":"Failed","totalTestCount":3,"passedTests":2,"failedTests":1,"skippedTests":0,"expectedFailures":0,"testFailures":[{"testName":"Example.testFailure","failureText":"expected true"}]}' "Failed"
 [[ "$summary_output" == *"Example.testFailure: expected true"* ]] || { echo "  NG xcresult: 失敗理由が出ない"; fail=1; }
 expect_summary_failure '{broken' "壊れた JSON"

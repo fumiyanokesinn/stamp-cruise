@@ -15,7 +15,7 @@ try:
     if not isinstance(failures, list):
         raise ValueError("invalid testFailures")
     print("tests: result={} total={} passed={} failed={} skipped={} expected_failures={}".format(result, *counts))
-    if result != "Passed" or counts[0] == 0:
+    if result != "Passed" or counts[0] == 0 or counts[1] == 0:
         for failure in failures:
             print("{}: {}".format(failure["testName"], failure["failureText"]))
         sys.exit(1)
