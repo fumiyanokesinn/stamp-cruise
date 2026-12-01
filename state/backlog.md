@@ -21,9 +21,9 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
 - E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: Q-004 | 航行と宇宙マップ（目的地変更、進捗保持、到着）
 - E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: Q-003, Q-004 | 探索・抽選・救済・図鑑
-- E-030 | owner: asset | status: todo | deps: - | needs: Q-006 | 素材パイプライン（生成ラッパー、予算台帳、Blender ヘッドレス後処理、USDZ 書き出し、自動チェック）
-- E-031 | owner: asset | status: todo | deps: E-030 | needs: - | ハミー試作（三面図 → 3D → 骨組み → 動き5種 → RealityKit 表示）。見た目は human gate
-- E-022 | owner: ios | status: todo | deps: E-021, E-031 | needs: - | 簡易観察水槽（RealityKit、種類別の動きをコードで、展示切替、UI 非表示）
+- E-030 | owner: asset | status: todo | deps: - | needs: Q-006 | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
+- E-031 | owner: asset | status: todo | deps: E-030 | needs: - | ハミーの 2D 素材（立ち絵と、うなずき・拍手・両手を上げるの差分）。見た目は human gate
+- E-022 | owner: ios | status: todo | deps: E-021, E-031 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
 - E-040 | owner: backend+ios | status: todo | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
 - E-041 | owner: ios | status: todo | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
 - E-050 | owner: backend | status: todo | deps: E-004 | needs: Q-007 | 本番環境（Supabase 本番プロジェクト、Apple 証明書・App Store Connect API キー、TestFlight 外部テスト）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）
