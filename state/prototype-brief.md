@@ -10,6 +10,9 @@
 - ログインはメールアドレス＋パスワード、確認メールなし（D-020）。Sign in with Apple・プッシュ通知・ウィジェットは作らない
 - 惑星・生物の数は PdM が Q-004 で推奨案を出し、user が決める（目安: 1 惑星・5 種前後）
 
+## 雰囲気
+- `state/design-mood.md`（色・UI・ハミー・生物・言葉づかい・音）と main の `docs/slides/` の画像を、画面と素材を作る前に必ず見る。PdM の受入条件と QA の目視（visual-qa）もこれを基準にする
+
 ## 使える外部サービス（認証情報は Keychain。値は表示しない）
 - Supabase: プロジェクト ref kyhdwqxpxbswoocpqixa（東京、Free）。stamp-cruise-supabase-token / stamp-cruise-supabase-db
 - OpenAI API（画像生成）: stamp-cruise-openai。プリペイドで残高が上限（D-017）。呼び出しは scripts/ai/run 経由
