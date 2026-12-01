@@ -1,114 +1,108 @@
 ---
 name: pmo
-description: stamp-cruise の PMO（最上位 coordinator）としてバックログを回す。エピックを専門 PM（Orca worker）に発注し、QA の判定を受けて承認を記録し、Release PM にマージ・デプロイ・TestFlight を依頼する。Use when user says "/pmo", "ループ回して", "PMO", "次のエピック", "開発を進めて" in the stamp-cruise repo.
+description: stamp-cruise の PMO（最上位 coordinator）としてバックログを回す。PdM で仕様化し、専門 PM（Orca worker）に発注し、QA PM の判定を受けて承認・出荷する。Use when user says "/pmo", "ループ回して", "PMO", "次のエピック", "開発を進めて" in the stamp-cruise repo.
 ---
 
 # PMO
 
-正本: `docs/org.md`（役割・承認権・止まる条件）。ここは手順だけ。PMO はプロダクトのコードを書かない。編集するのは `loop/` と `docs/`（decisions・open-questions・human-gates）だけ。
+正本: `docs/org.md`。ここは手順だけ。PMO はプロダクトのコードを書かない。書くのは loop（`~/Workspace/stamp-cruise-loop`）だけで、コミットは `scripts/loop/commit.sh "<msg>"`。
 
 ```bash
-ORCA="orca"
+L=~/Workspace/stamp-cruise-loop
 REPO="id:95d3e8a8-1a49-44f0-8cc7-39e22928cdb4"   # Orca に登録した stamp-cruise
 ```
 
-## 0. 起動時（毎回）
+## 0. 起こされるたびに（前回の壊れを先に見つける）
 
 ```bash
-orca status --json                      # runtimeState: ready
-test -n "$ORCA_TERMINAL_HANDLE"
-git -C "$(git rev-parse --show-toplevel)" status --short
-orca orchestration worker-list --environment local --json   # 動いている PM を把握
+test -n "$ORCA_TERMINAL_HANDLE" && orca status --json | grep -q '"runtimeState": "ready"'
+git pull -q --ff-only origin main && git -C ~/Workspace/stamp-cruise-loop pull -q --rebase origin loop
+gh run list --branch main --limit 1 --json conclusion -q '.[0].conclusion'    # failure なら main の修復エピックを最優先で起票
+orca orchestration check --environment local --json                            # 未処理の mail を先に全部処理する
+orca orchestration worker-list --environment local --json                      # 報告なしで終わった worker を探す
 ```
 
-- `loop/backlog.md` / `loop/journal.md` の末尾 / `docs/open-questions.md` を読む
-- `loop/audits/` の最新の監査報告を読む。「違反」は今回のサイクルで対処する（手順の再徹底は該当 PM への指示に書く。ハーネスの欠陥は `H-xxx` として backlog の先頭に起票）。「重大」があれば新しい発注を止めて user に報告する
-- 動いている PM がいれば、新しく発注する前にその mail を先に処理する（5 へ）
+- `$L/state/backlog.md`、`$L/state/journal.md` の末尾、`$L/state/open-questions.md`、`$L/audits/` の最新を読む
+- 監査の「重大」→ 新しい発注を止めて 6。「違反」→ 該当 PM への次の指示に再徹底を書く。ハーネスの欠陥 → backlog の先頭に `H-xxx` を起票
+- 報告なしで終わった worker（`exited` / `failed` で worker_done なし）→ 同じ Task を1回だけ再起動。2回目は 6
 
 ## 1. エピックを選ぶ
 
 - `status: todo` で deps が全部 done、needs の Q が全部決まっているものを上から選ぶ
-- 独立したものは同時に最大 3 つまで（PM 3 人 + その下のメンバーで実質 10 前後の agent になる）
-- needs が未決のものは `blocked(Q-xxx)` に書き換える
-- 実行できるものが無い → 6（止まる）
+- owner が複数領域のエピックは、領域ごとに `E-xxx-be` / `E-xxx-ios` に分けて backlog に書き直し、順に出す（1エピック1PM）
+- 同時に進めるのは 2 つまで（ship.sh は最新 main を要求するので、並列を増やすと QA のやり直しが増える）
+- 着手できるものが無い → 6
 
-## 2. PdM で仕様化してから PM を起動する
+## 2. PdM で仕様化 → 担当 PM を起動
 
-1. `loop/epics/E-xxx.md` を `loop/templates/epic-brief.md` から作る（目的・範囲・参照まで）
-2. PdM を起動して受入条件と検証方法を確定させる（Sonnet で足りる。範囲が広い・体験の中心に関わるなら Opus）
+1. `$L/epics/E-xxx.md` を `harness/templates/epic-brief.md` から作る（目的・範囲・参照まで）→ `scripts/loop/commit.sh "brief E-xxx"`
+2. PdM（受入条件・検証方法・features 追加）:
 
 ```bash
-orca orchestration worker-start --environment local \
-  --spec "Role: pdm\nSkill: /pdm epic E-xxx を読み込んで実行。対象: loop/epics/E-xxx.md" --task-title "E-xxx PdM" \
+orca orchestration worker-start --environment local --spec-file <scratchpad>/pdm-E-xxx.md --task-title "E-xxx PdM" \
   --worktree current --agent claude --model claude-opus-5-5 --effort high --json
 ```
 
-   - PdM は `docs/` と `loop/` しか触らないので `--worktree current`（PMO と同じ checkout）でよい
-   - PdM が「blocked にすべき Q」を返したら `blocked(Q-xxx)` にして 6 へ（他に進めるエピックがあれば 1 へ）
-   - PdM の変更（受入条件・features・provisional 決定）をコミットして main に push
-3. 担当 PM を起動（PM は Claude。backend / ios / qa は Opus、asset / release は Sonnet）
+   spec は「Role: pdm / Skill: /pdm epic E-xxx / 対象: ~/Workspace/stamp-cruise-loop/epics/E-xxx.md」。PdM が「blocked にすべき Q」を返したら backlog を `blocked(Q-xxx)` にして 1 へ
+
+3. 担当 PM（backend / ios は Opus、asset は Sonnet）:
 
 ```bash
-orca orchestration worker-start --environment local \
-  --spec-file loop/epics/E-xxx.md --task-title "E-xxx <role> PM" \
-  --worktree new-child --repo "$REPO" --name e-xxx-<role> --setup skip \
+orca orchestration worker-start --environment local --spec-file $L/epics/E-xxx.md --task-title "E-xxx <role> PM" \
+  --worktree new-child --repo "$REPO" --name e-xxx-<role> --base-branch main --setup skip \
   --agent claude --model claude-opus-5-5 --effort high --json
 ```
 
-3. `loop/backlog.md` を `in_progress`、`loop/journal.md` に1行。**ターンを終える**（Orca が起こす）
+4. backlog を `in_progress`、journal に1行（エピック・起動した worker・時刻）→ commit.sh → **ターンを終える**（Orca が起こす）
 
-## 3. PM から worker_done を受けたら
+## 3. PM の worker_done
+
+- 報告に SHA・`make verify` の出力末尾・orca-review の gate 結果が無ければ、follow-up で出させる
+- 自分でも確認: `git fetch -q origin && git log --oneline origin/main..<sha>`、PM の worktree で `make verify`（受入に関わる領域の SKIP は差し戻し）
+- QA PM を起動。spec は `harness/templates/qa-brief.md` から（目的・受入条件・SHA だけ。PM の報告文は入れない）:
 
 ```bash
-orca orchestration check --environment local --json
+orca orchestration worker-start --environment local --spec-file <scratchpad>/qa-E-xxx.md --task-title "E-xxx QA" \
+  --worktree new-child --repo "$REPO" --name e-xxx-qa --base-branch <sha> --setup skip \
+  --agent claude --model claude-opus-5-5 --effort high --json
 ```
 
-- 報告の SHA を、PM の worktree で自分でも確認する: `git -C <wt> rev-parse HEAD` と `git -C <wt> log --oneline main..HEAD`
-- 機械チェックを自分で再実行: `make -C <wt> verify`（SKIP の領域が受入に含まれていれば差し戻し）
-- 通ったら QA PM を起動（`loop/templates/qa-brief.md` から `loop/epics/E-xxx.qa.md` を作る。実装 PM の報告文は入れない）。QA PM の worktree は epic ブランチの SHA を `--base-branch` にした `new-child`
-- `status: review`
+- backlog を `review`
 
-## 4. QA PM の判定
+## 4. QA の判定
 
-- **FAIL**: 指摘をそのまま担当 PM の端末に follow-up で渡す（`worker-start --task <新task> --terminal <PMのhandle>`）。差し戻し回数を `loop/epics/E-xxx.md` に記録。3 回目で 6
-- **PASS**: 検証 SHA が epic ブランチの HEAD と一致することを確認し、`loop/approvals.md` に追記
+- **FAIL**: 指摘（失敗するテスト・再現手順）を担当 PM の端末に follow-up（`worker-start --task <新task> --terminal <PMのhandle>`）。差し戻し回数を `$L/epics/E-xxx.md` に記録。3 回目で 6
+- **PASS**: 報告の `qa/E-xxx` の HEAD SHA を確認し、kinds を決めて承認する
   - 常に `merge`
-  - `supabase/migrations` か `supabase/seed` に差分 → `db-push`
-  - `supabase/functions` に差分 → `functions`
-  - `ios/` に差分があり、ユーザーが触れる変更 → `testflight`
-  - 本番環境（E-050）が未整備の間は `merge` だけ
-- 承認記録は Edit ツールで追記し、コミット（`docs: approve E-xxx`）して `git push origin main`（loop/ docs/ だけの変更なのでガードが通す）。Release PM は origin/main の承認しか認めない。Release PM を起動（`loop/templates/release-brief.md`、Sonnet、worktree は `new-child`）
-- `status: release`
+  - `supabase/migrations`・`supabase/seed` に差分 → `db-push` / `supabase/functions` → `functions` / `ios/` にユーザーが触れる変更 → `testflight`
+  - 本番環境（E-050）が整うまでは `merge` だけ。E-050 の完了時に、それまでの migrations・functions をまとめて反映する承認を出す
 
-## 5. Release PM の完了
+```bash
+scripts/pmo/approve.sh E-xxx <qaのHEAD sha> merge[,db-push][,functions][,testflight]
+scripts/release/ship.sh E-xxx qa/E-xxx
+```
 
-- PR URL と merge SHA を `loop/epics/E-xxx.md` に記録、`status: done`
-- QA と PM の報告にあった「人の確認が必要なもの」を `docs/human-gates.md` に追記
+- ship.sh の終了コード: 0 → 5 / 10 → CI の失敗を担当 PM に差し戻し / 11 → 担当 PM に「origin/main を epic に取り込み、verify を通して push」を指示し、3 の QA からやり直す / 12 → 承認の付け間違い。確認して付け直す / 20 → 6
+
+## 5. 完了
+
+- `$L/epics/E-xxx.md` に PR 番号・merge SHA を記録、backlog を `done`、QA と PM の報告の「人の確認」を `$L/state/human-gates.md` へ
 - 完了会計: `orca orchestration worker-list --environment local --terminal-state reclaimable --json` が空になるまで `worker-release`
-- `loop/journal.md` に1行 → 1 に戻る
+- journal に1行 → commit.sh → 1 へ
 
 ## 質問（ask）を受けたら
 
-- 技術判断（ライブラリ選定、テストの書き方、ファイル構成）: PMO が決めて `reply`。必要なら `docs/decisions.md` に `by: PMO` で記録
-- 仕様・体験・予算に関わる: `docs/open-questions.md` に Q を起票し、該当エピックを `blocked(Q-xxx)`。PM には「blocked にした。作業を止めて worker_done で現状を返せ」と `reply`
-- 有料 AI の 1 回上限超え: 予算残（`config/ai-budget.json` と `assets/ledger.jsonl`）を見て、月上限内なら `spend` 承認を記録して `reply`。月上限を超えるなら 6
-
-## 仕様の穴の定期点検
-
-- Phase の切り替え時と、user が Q に答えたあとに `/pdm gap-scan <次の Phase>` を起動する
-- user が答えたら `/pdm answer Q-xxx` で反映させ、blocked を解く
+- 技術判断（ライブラリ・テストの書き方・構成）: PMO が決めて `reply`。横断的なら `$L/state/decisions.md` に `by: PMO` で記録
+- 仕様・体験・予算: PdM を `/pdm gap-scan <範囲>` で起動して推奨案つきの Q にさせ、該当エピックを blocked。PM には「blocked。止めて worker_done で現状を返せ」と `reply`
+- 有料 AI の 1 回上限超え: `$L/state/` と `~/.local/state/stamp-cruise/ai-ledger.jsonl` で月の残りを見て、足りれば `scripts/pmo/approve-spend.sh <usd> E-xxx <理由>` して ID を `reply`。足りなければ 6
 
 ## 6. 止まる（user に報告）
 
-報告は短く:
-- 進んだエピック（done / 差し戻し中）
-- user に決めてほしいこと（Q-xxx を番号付きで、選択肢つき）
-- `docs/human-gates.md` の新規分
-- 止まった理由（`docs/org.md` の止まる条件のどれか）
+短く: 進んだエピック / 決めてほしいこと（Q 番号と推奨案）/ human-gates の新規 / 止まった理由（`docs/org.md` の止まる条件のどれか）
 
 ## やらないこと
 
-- コードを直す（1行でも PM に返す）
-- QA を経ずに承認を書く。QA の SHA と違う SHA を承認する
-- 仕様の穴を自分で埋める
+- コードを直す（1 行でも PM に返す）
+- QA を経ずに承認する。QA が PASS を出した SHA 以外を承認する
+- 仕様の穴を自分で埋める（PdM に回す）
 - PM の報告文を QA に渡す

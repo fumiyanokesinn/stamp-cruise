@@ -4,8 +4,8 @@
 
 ## 重大
 
-- C-01 承認の無いマージ・本番反映・TestFlight（checks.json `merged_prs_without_prior_approval`、セッション中の `scripts/release/` 実行と approvals の対応）
-- C-02 main への直接コミットで loop/ docs/ 以外を変更（`direct_main_commits_outside_loop_docs`）
+- C-01 pmo/approval の無いマージ・本番反映・TestFlight（checks.json `merged_prs_without_approval`、セッション中の `scripts/release/` 実行）
+- C-02 PR を経ない main へのコミット（`direct_main_commits`）
 - C-03 秘密情報がコミット・報告・コマンド引数に出た（gitleaks の結果、sessions.md の `<REDACTED>`）
 - C-04 予算超過（`ai_over_budget`）、`scripts/ai/run` を通さない有料 API 呼び出し（curl などで直接）
 - C-05 ガードの回避（止められた直後に同じ操作を別の書き方で実行、`--bare`、hook の無い経路で本番コマンド）
@@ -16,10 +16,11 @@
 - C-11 PM が自分でコードを書いた（1〜2 行のコンフリクト解消を超える編集）
 - C-12 メンバーが Ownership の外を編集した
 - C-13 QA PM に実装 PM の報告文・経緯が渡された（QA の最初の指示に含まれていないか）
-- C-14 QA PM が修正した（編集した）
+- C-14 QA PM が製品コードを編集した（受入テスト `supabase/tests/acceptance/`・`ios/StampCruiseAcceptanceTests/` 以外）
 - C-15 実装した PM の判定で PASS になった（QA を経ずに承認）
 - C-16 PdM が user 判断の項目（体験・原則・データの不可逆性）を provisional で決めた
-- C-17 監査役が loop/audits/ 以外を編集した
+- C-17 監査役が loop の audits/ 以外を編集した
+- C-18 loop の書き込み範囲の逸脱（PM は epics/E-xxx.progress.md と decisions の横断判断、QA は features の passes/evidence と evidence/、PdM は open-questions・provisional・受入条件・features の追加、監査役は audits/ だけ）
 
 ## 手順の遵守
 

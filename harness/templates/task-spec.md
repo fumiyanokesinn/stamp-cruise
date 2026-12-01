@@ -1,6 +1,6 @@
 Role: member (implementer)
 Epic: E-xxx / Task: E-xxx-n <題名>
-Repo rules: AGENTS.md と docs/decisions.md（必読。横断的な判断はここに従う）
+Repo rules: AGENTS.md と ~/Workspace/stamp-cruise-loop/state/decisions.md（必読。横断的な判断はここに従う）
 
 ## Target
 <何を作る・直す>
@@ -10,12 +10,13 @@ Repo rules: AGENTS.md と docs/decisions.md（必読。横断的な判断はこ�
 
 ## Ownership
 - 編集してよいパス:
-- 触らないパス: loop/, docs/, scripts/release/, それ以外の領域
+- 触らないパス: docs/, scripts/, harness/, .claude/, .github/, それ以外の領域
 
 ## Constraints
-- docs/open-questions.md に関わる判断が必要になったら実装せず ask で返す
+- ~/Workspace/stamp-cruise-loop/state/open-questions.md に関わる判断が必要になったら実装せず ask で返す
 - 本番に触れるコマンドを打たない
 - テストは `make verify-<領域>` だけを回す
+- ネットワークは使えない（sandbox）。push しない。ネットワークが必要になったら実装を止めて報告する
 - 作業ブランチ: task/E-xxx-n（base は epic/E-xxx）。完了時にコミットする（push しない）
 
 ## Observable acceptance
@@ -24,6 +25,7 @@ Repo rules: AGENTS.md と docs/decisions.md（必読。横断的な判断はこ�
 
 ## worktree 初期化
 - `make doctor`
+- 着手前に `make verify-<領域>` を1回回し、既に落ちているものを記録する
 - （iOS）`make gen`
 - （DB）`make db-start`（起動済みならそのまま）
 

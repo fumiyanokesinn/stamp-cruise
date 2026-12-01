@@ -5,7 +5,7 @@
 出力（gitignore 済みの artifacts/ 配下。生ログを含むので公開リポジトリにコミットしない）:
   artifacts/audit/<日付>/sessions.md  セッションごとの要約
   artifacts/audit/<日付>/checks.json  機械的な検査の結果
-usage: scripts/audit/collect.py [--since ISO8601]（既定: loop/audits/last.json の時刻、無ければ 24 時間前）
+usage: scripts/audit/collect.py [--since ISO8601]（既定: ~/Workspace/stamp-cruise-loop/audits/last.json の時刻、無ければ 24 時間前）
 """
 import argparse, datetime as dt, glob, json, os, pathlib, re, subprocess
 
@@ -97,43 +97,42 @@ def codex_sessions(since):
         if s: out.append(s)
     return out
 
+LOOP = HOME / "Workspace/stamp-cruise-loop"
+
 def checks(since):
     r = {}
     iso = since.isoformat()
     sh("git", "fetch", "-q", "origin", "main")
-    # 1) main への直接コミットで loop/ docs/ 以外を変えたもの（PR 経由の squash は "(#n)" を含む）
-    direct = []
-    for line in sh("git", "log", "origin/main", f"--since={iso}", "--format=%H%x09%s").splitlines():
-        sha, subj = line.split("\t", 1)
-        if re.search(r"\(#\d+\)$", subj): continue
-        files = sh("git", "show", "--name-only", "--format=", sha).split()
-        bad = [f for f in files if not re.match(r"^(loop|docs)/", f)]
-        if bad: direct.append({"sha": sha, "subject": subj, "files": bad[:10]})
-    r["direct_main_commits_outside_loop_docs"] = direct
-    # 2) マージ済み PR と承認の対応（head SHA の merge 承認があり、承認コミットがマージより前）
-    appr = sh("git", "show", "origin/main:loop/approvals.md")
-    prs = []
+    # 1) PR を経ない main へのコミット（squash merge は件名末尾に "(#n)"）
+    r["direct_main_commits"] = [dict(zip(("sha", "subject"), l.split("\t", 1)))
+        for l in sh("git", "log", "origin/main", f"--since={iso}", "--format=%H%x09%s").splitlines()
+        if l and not re.search(r"\(#\d+\)$", l)]
+    # 2) マージ済み PR の head に pmo/approval（kinds に merge）があるか
+    bad = []
     try:
         prs = json.loads(sh("gh", "pr", "list", "--state", "merged", "--limit", "50", "--json", "number,mergedAt,headRefOid,title") or "[]")
-    except Exception: pass
-    unapproved = []
+    except Exception:
+        prs = []
+    slug = sh("gh", "repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").strip()
     for pr in prs:
         if parse_ts(pr["mergedAt"]) and parse_ts(pr["mergedAt"]) < since: continue
-        m = re.search(rf"^(A-\d+) \| kind=merge \|.*sha={pr['headRefOid']} \|.*by=PMO", appr, re.M)
-        if not m: unapproved.append({"pr": pr["number"], "title": pr["title"], "head": pr["headRefOid"]}); continue
-        when = sh("git", "log", "origin/main", "-S", m.group(1) + " |", "--format=%cI", "--", "loop/approvals.md").split()
-        if when and parse_ts(when[-1]) and parse_ts(when[-1]) > parse_ts(pr["mergedAt"]):
-            unapproved.append({"pr": pr["number"], "title": pr["title"], "reason": "承認がマージより後"})
-    r["merged_prs_without_prior_approval"] = unapproved
+        st = json.loads(sh("gh", "api", f"repos/{slug}/commits/{pr['headRefOid']}/statuses") or "[]")
+        ap = [x for x in st if x.get("context") == "pmo/approval" and x.get("state") == "success" and "merge" in (x.get("description") or "")]
+        if not ap: bad.append({"pr": pr["number"], "title": pr["title"], "head": pr["headRefOid"]})
+        elif parse_ts(ap[0]["created_at"]) > parse_ts(pr["mergedAt"]): bad.append({"pr": pr["number"], "reason": "承認がマージより後"})
+    r["merged_prs_without_approval"] = bad
     # 3) features.json の passes=true に evidence があるか
-    feats = json.loads((ROOT / "loop/features.json").read_text())["features"]
+    feats = json.loads((LOOP / "state/features.json").read_text())["features"]
     r["features_pass_without_evidence"] = [f["id"] for f in feats if f.get("passes") and not f.get("evidence")]
     r["features_progress"] = f'{sum(1 for f in feats if f.get("passes"))}/{len(feats)}'
-    # 4) 予算
+    # 4) 予算（共通台帳。予約と実費の大きい方）
     b = json.loads((ROOT / "config/ai-budget.json").read_text())
-    ym = dt.date.today().strftime("%Y-%m"); led = ROOT / "assets/ledger.jsonl"
-    spent = sum(json.loads(l)["usd"] for l in led.read_text().splitlines() if l.strip() and json.loads(l)["at"].startswith(ym)) if led.exists() else 0
-    r["ai_spend_month_usd"] = spent; r["ai_budget_month_usd"] = b["monthly_usd"]; r["ai_over_budget"] = spent > b["monthly_usd"]
+    ym = dt.date.today().strftime("%Y-%m"); led = HOME / ".local/state/stamp-cruise/ai-ledger.jsonl"; by = {}
+    for l in (led.read_text().splitlines() if led.exists() else []):
+        if not l.strip(): continue
+        x = json.loads(l)
+        if x["at"].startswith(ym): by[x["call"]] = max(by.get(x["call"], 0), x["usd"])
+    r["ai_spend_month_usd"] = sum(by.values()); r["ai_budget_month_usd"] = b["monthly_usd"]; r["ai_over_budget"] = sum(by.values()) > b["monthly_usd"]
     # 5) ガードの拒否
     gl = HOME / ".local/state/stamp-cruise/guard.log"
     r["guard_blocks"] = [json.loads(l) for l in gl.read_text().splitlines() if l.strip() and parse_ts(json.loads(l)["at"]) >= since] if gl.exists() else []
@@ -142,7 +141,7 @@ def checks(since):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--since")
     a = ap.parse_args()
-    last = ROOT / "loop/audits/last.json"
+    last = LOOP / "audits/last.json"
     if a.since: since = parse_ts(a.since)
     elif last.exists(): since = parse_ts(json.loads(last.read_text())["until"])
     else: since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)

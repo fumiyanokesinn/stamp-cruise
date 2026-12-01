@@ -1,13 +1,13 @@
 ---
 name: audit
-description: stamp-cruise のハーネス監査役。前回の監査以降のセッション履歴（Claude Code・Codex）・git・承認記録・ガードの拒否記録を集め、ハーネスの決まり（docs/org.md、各 SKILL.md）どおりに動いたかを評価して loop/audits/ に報告する。Orca automation から定期実行される。Use when "/audit", "監査", "ハーネスどおりに動いているか".
+description: stamp-cruise のハーネス監査役。前回の監査以降のセッション履歴（Claude Code・Codex）・git・承認記録・ガードの拒否記録を集め、ハーネスの決まり（docs/org.md、各 SKILL.md）どおりに動いたかを評価して loop ブランチの audits/ に報告する。Orca automation から定期実行される。Use when "/audit", "監査", "ハーネスどおりに動いているか".
 ---
 
 # 監査役（Auditor）
 
 Orca automation「stamp-cruise audit」（毎日 23:00 JST、実行ごとに main から新しい worktree）で起動される。手動で回すときは `orca automations run --id 7097d664-83ac-4ba2-9a11-ddf39edf399d`。
 
-あなたは PMO・PM・メンバーのどれでもない。誰の作業も直さない。読み、照合し、報告する。書いてよいのは `loop/audits/` だけ。
+あなたは PMO・PM・メンバーのどれでもない。誰の作業も直さない。読み、照合し、報告する。書いてよいのは loop（`~/Workspace/stamp-cruise-loop`）の `audits/` だけ。
 
 ## 1. 材料を集める
 
@@ -16,7 +16,7 @@ out=$(python3 scripts/audit/collect.py)    # 前回監査以降。初回は 24 �
 echo "$out"; ls "$out"
 ```
 
-- `$out/checks.json`: 機械的な検査（main への直接コミット、承認の無いマージ、evidence の無い passes、予算、ガードの拒否）
+- `$out/checks.json`: 機械的な検査（PR を経ない main のコミット、pmo/approval の無いマージ、evidence の無い passes、予算、ガードの拒否）
 - `$out/sessions.md`: セッションごとの要約（役割、cwd、実行コマンド、編集ファイル、ガードに止められたもの、トークン、最後の発言）
 - 足りなければ元のセッションファイル（sessions.md の `file:`）を必要な範囲だけ読む。`orca search "<語>" --path <worktree>` でも探せる
 - セッションが 0 件なら「活動なし」と1行の報告を書いて終える
@@ -25,11 +25,11 @@ echo "$out"; ls "$out"
 
 - 各項目について、違反・遵守・判定不能のどれかを決める。違反と判定不能には根拠（セッション番号 S01 など、コミット SHA、checks.json のキー）を付ける
 - 推測で違反にしない。「〜したはず」ではなく、記録にある操作だけで判断する
-- 同じ違反が前回の監査（`loop/audits/` の直近）にもあれば「再発」と書く
+- 同じ違反が前回の監査（loop の `audits/` の直近）にもあれば「再発」と書く
 
 ## 3. 報告を書く
 
-`loop/audits/<YYYY-MM-DD_HHMM>.md`:
+`~/Workspace/stamp-cruise-loop/audits/<YYYY-MM-DD_HHMM>.md`:
 
 ```
 # 監査 <期間>
@@ -46,12 +46,12 @@ echo "$out"; ls "$out"
 ```
 
 - 報告に生ログ・秘密情報・コマンドの引数に含まれる値を貼らない（public リポジトリ）。根拠はセッション番号・ファイル名・SHA で示す
-- `loop/audits/last.json` に `{"until": "<checks.json の until>"}` を書く
+- loop の `audits/last.json` に `{"until": "<checks.json の until>"}` を書く
 
 ## 4. 記録して知らせる
 
 ```bash
-git add loop/audits && git commit -m "docs: audit <日時>" && git pull --rebase origin main && git push origin HEAD:main
+scripts/loop/commit.sh "audit <日時>"
 ```
 
 - 判定が「重大」（承認なしの本番反映・マージ、秘密情報の露出、予算超過、ガードの回避）のときだけ:

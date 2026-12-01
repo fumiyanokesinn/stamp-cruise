@@ -1,88 +1,82 @@
-# 開発組織（PMO → PM → メンバー）
+# 開発組織とループ
 
 Orca の入れ子オーケストレーションで動く。上位は下位を worker として起動し、下位は `worker_done` / `ask` で上位に返す。
 
 ```
 user（仕様・体験・予算・契約・人の確認）
- ├ Auditor  Claude / Orca automation（毎日 23:00 JST・独立）  skill: /audit
- └ PMO  Claude Opus / Orca coordinator（stamp-cruise のメイン worktree）  skill: /pmo
-     ├ PdM          Claude / worker（仕様の穴・受入条件）  skill: /pdm
-     ├ Backend PM   Claude / worker（epic worktree）  skill: /pm backend
-     ├ iOS PM       Claude / worker                    skill: /pm ios
-     ├ Asset PM     Claude / worker                    skill: /pm asset
-     ├ QA PM        Claude / worker（独立検証）         skill: /pm qa
-     └ Release PM   Claude / worker                    skill: /pm release
-          └ メンバー
-              ├ 実装: Codex worker（Codex 枠切れ時は Claude worker）
-              ├ 観点レビュー: orca-review（Codex / Claude worker）
-              └ 反証・目視: Claude subagent（skeptic / finding-verifier / visual-qa / rls-attacker）
+ ├ Auditor  Claude / Orca automation（毎日 23:00 JST・独立）     skill: /audit
+ └ PMO      Claude Opus / Orca coordinator（~/Workspace/stamp-cruise, main）  skill: /pmo
+     ├ PdM        Claude worker（仕様の穴・受入条件）          skill: /pdm
+     ├ Backend PM Claude worker（epic worktree）              skill: /pm backend
+     ├ iOS PM     Claude worker                               skill: /pm ios
+     ├ Asset PM   Claude worker                               skill: /pm asset
+     └ QA PM      Claude worker（独立検証）                    skill: /pm qa
+          └ メンバー: Codex worker（実装。枠切れ時は Claude worker）/ orca-review の観点レビュー worker / subagent（rls-attacker, visual-qa）
+出荷: scripts/release/ship.sh（PMO が実行するスクリプト。人格を持つ役は置かない）
 ```
 
-## 役割
+## 置き場所
 
-- **user**: 仕様・体験・予算の決定、外部サービスの契約、`docs/human-gates.md` の確認。ループからの質問は `docs/open-questions.md` に集約されたものだけに答えればよい
-- **PMO**: バックログの優先順位、エピックの切り出しと PM への発注、すべての承認、技術判断の記録（`docs/decisions.md`）、user への報告とエスカレーション。プロダクトのコードは書かない。編集してよいのは `loop/` と `docs/` だけ
-- **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。影響が小さく可逆なものは仮決定（provisional）して記録し、体験・原則・データの不可逆性に関わるものは推奨案つきの質問として user に上げる。エピック着手前に受入条件を判別可能な形に書き、検証方法を付ける（generator と evaluator の事前合意＝sprint contract の役）
-- **Auditor（監査役）**: ハーネスどおりに動いたかを、セッション履歴（Claude Code・Codex）・git・承認記録・ガードの拒否記録から定期的に評価する。PMO の指揮下に置かない（PMO 自身も監査対象）。書くのは `loop/audits/` だけ。重大な違反は macOS 通知で user に直接知らせ、それ以外は報告ファイルで PMO に渡す。照合項目は `harness/audit-checklist.md`
-- **Backend PM**: `supabase/`（スキーマ・RLS・RPC・Edge Functions・seed・pgTAP テスト）
-- **iOS PM**: `ios/`（App・Widget・StampCore・UI テスト・スクリーンショット）
-- **Asset PM**: `assets/` と `scripts/ai/`（AI 生成、Blender 後処理、USDZ 書き出し、予算台帳）
-- **QA PM**: 実装に関わらない独立検証。`make verify`、シミュレーター E2E、スクリーンショットの目視、セキュリティと否定的観点のレビュー、仕込みバグでの検出力確認。判定（PASS / FAIL）を返すだけで、修正はしない
-- **Release PM**: PR 作成、CI 監視、main へのマージ、本番 DB・Edge Functions の反映、TestFlight アップロード。PMO の承認記録が無いと実行できない（`scripts/release/` が検査する）
+- `main`（PR だけで変わる）: プロダクトのコード、`docs/spec.md`・`architecture.md`・この文書、ハーネス（`.claude/`、`scripts/`、`harness/`）
+- `loop` ブランチ（worktree: `~/Workspace/stamp-cruise-loop`）: ループの状態。`state/backlog.md`・`journal.md`・`approvals.md`（記録）・`features.json`・`decisions.md`・`open-questions.md`・`human-gates.md`、`epics/`、`audits/`、`evidence/`。書き込みは `scripts/loop/commit.sh` で行う（features.json の改変検査つき）
+- `~/.local/state/stamp-cruise/`（git 管理外・全 worktree 共通）: AI 予算台帳、spend 承認、ガードの拒否記録
 
-## 承認権（すべて PMO）
+## 役割と書いてよい場所
 
-- main へのマージ: QA PM の PASS + CI green → PMO が `loop/approvals.md` に承認を記録 → Release PM が実行
-- 本番 DB 反映・Edge Functions デプロイ・TestFlight アップロード: 同上。承認記録のコミット SHA と、反映対象の SHA が一致しないと `scripts/release/` が拒否する
-- 有料 AI 呼び出し: 1回の上限内は Asset PM が自動で実行し、台帳に記録する。1回の上限を超えるものは PMO の承認が必要。月の上限を超えるものは user の判断（PMO も承認できない）
-- 仕様・体験・予算の変更: user だけ。PMO・PdM は推奨案つきの質問として上げる
-- 仕様の小さな穴（表示文言、空状態、並び順、演出秒数の初期値、seed の仮値）: PdM が仮決定し `docs/decisions.md` に provisional で記録。user はいつでも覆せる
+- **user**: 仕様・体験・予算の決定、外部サービスの契約と認証情報の登録、`state/human-gates.md` の確認。質問は `state/open-questions.md` に推奨案つきで集まる
+- **PMO**: バックログの優先順位、エピックの発注、承認（`scripts/pmo/approve.sh`）、出荷（`scripts/release/ship.sh`）、user への報告。プロダクトのコードは書かない。書くのは loop だけ
+- **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきで user に質問する。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
+- **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`
+- **QA PM**: 実装に関わらない評価役。epic の SHA から `qa/E-xxx` ブランチを作り、受入条件から自分で受入テスト（`supabase/tests/acceptance/`、`ios/StampCruiseAcceptanceTests/`）を書いて、シミュレーターでアプリを操作して確かめる。製品コードは直さない。PASS なら `qa/E-xxx` を push し、その HEAD が出荷候補になる。features.json の `passes` と証拠（`evidence/E-xxx/`）を書けるのは QA PM だけ
+- **Auditor**: ハーネスどおりに動いたかを、セッション履歴・git・承認・ガード記録から定期的に評価する。PMO の指揮下に置かない（PMO も監査対象）。書くのは loop の `audits/` だけ。照合項目は `harness/audit-checklist.md`
+
+## 承認と出荷（強制の仕組み）
+
+- GitHub の main ルールセット: PR 必須、必須チェック `ci-success` と `pmo/approval`、最新の main を含むこと（strict）、force push・削除禁止
+- `pmo/approval` は commit status。`scripts/pmo/approve.sh <E> <sha> <kinds>` だけが付ける。kinds は `merge`・`db-push`・`functions`・`testflight`。ガードが PMO の作業場所以外からの実行と、`gh api` による直接の status 設定を止める
+- Codex は Claude の hook を通らないが、sandbox にネットワークが無いので push も GitHub API も使えない（ネットワークの許可を求められても PM は承認しない）
+- `ship.sh`: 承認確認 → 最新 main を含むか確認 → PR → CI green → squash merge → 承認された本番反映。終了コードで次の手を分ける（10 CI 失敗 → 担当 PM に差し戻し、11 main が先に進んだ → PM に main を取り込ませて QA から、20 マージ後の本番反映失敗 → 止まって user に報告）
+- 有料 AI: `scripts/ai/run` が共通台帳に実行前に予約を書く。1回上限を超えるものは PMO の spend 承認（1回限り）、月上限を超えるものは user の判断
 
 ## 職務の分離
 
-- 実装した PM は、自分のエピックを PASS にできない。PASS を出せるのは QA PM だけ
-- QA PM に渡すのは、エピックの目的・受入条件・差分だけ。実装 PM の報告文や経緯は渡さない
-- 反証役（finding-verifier）には、指摘とコードだけを渡す
+- 実装した PM は PASS を出せない。PASS を出せるのは QA PM だけ
+- QA PM に渡すのは目的・受入条件・SHA だけ。実装 PM の報告文や経緯は渡さない
+- orca-review の反証役には指摘とコードだけを渡す
 
 ## 流れ（1エピック）
 
-1. PMO: `loop/backlog.md` から依存が解けた最上位のエピックを選ぶ。未決事項に依存していれば `blocked` にして次へ
-2. PMO → PdM: `/pdm epic E-xxx`。受入条件と検証方法を確定し、features.json に項目を足す。user 判断が要る穴が出たら `blocked`
-3. PMO → 担当 PM: エピック概要（`loop/templates/epic-brief.md`）を Task にして起動
-4. PM: タスクに分解し、メンバーに Task spec（`loop/templates/task-spec.md`）を出す。Codex が実装する
-5. PM: メンバーの成果を自分で `make verify-<領域>` で再実行し、orca-review でレビュー。`GATE: OK` まで回す
-6. PM → PMO: `worker_done`（ブランチ、SHA、検証結果の末尾、未解決）
-7. PMO → QA PM: QA 依頼（`loop/templates/qa-brief.md`）。QA PM は PASS / FAIL を返す。FAIL なら PMO が指摘を担当 PM に差し戻す（同じ PM の端末に follow-up）
-8. PMO: PASS なら承認を記録し、Release PM に依頼（`loop/templates/release-brief.md`）
-9. Release PM: PR → CI green → squash merge → 必要なら本番反映・TestFlight → `worker_done`
-10. PMO: `loop/backlog.md` と `loop/journal.md` を更新し、人の確認が要るものを `docs/human-gates.md` に積んで、次のエピックへ
+1. PMO: 最新の main と loop を取り込み、main の CI と最新の監査を確認。`state/backlog.md` から着手できる最上位のエピックを選ぶ
+2. PdM: 受入条件と検証方法を確定し、features.json に項目を足す。user 判断が要る穴が出たら blocked
+3. 担当 PM: タスクに分け、Codex に実装させ、epic ブランチに取り込み、`make verify` と orca-review を通して push → `worker_done`
+4. PMO: 報告の SHA で `make verify` を自分で再実行 → QA PM を起動
+5. QA PM: 受入テストとシミュレーター操作で判定 → PASS なら `qa/E-xxx` を push、features と証拠を loop に記録
+6. PMO: `approve.sh` → `ship.sh` → 結果で次へ（終了コードごとの対応は上のとおり）
+7. PMO: backlog・journal を更新、人の確認が要るものを human-gates に積む
 
 ## 止まる条件（PMO が user に報告して待つ）
 
-- 実行できるエピックが無い（全部 `blocked` か完了）
-- 同じエピックの差し戻しが 3 回に達した
-- 予算の月上限に達した
-- 外部サービスの認証情報が無い・期限切れ（Keychain 登録は user が行う）
-- worker が人の操作待ちで止まった（Codex の承認ダイアログなど）
-
-## ブランチ
-
-- `main`: 常にデプロイ可能。直接 push しない
-- `epic/E-xxx`: PM の worktree。メンバーの成果はここに集める
-- `task/E-xxx-n`: メンバーの worktree（PM の worktree の子）。PM が epic ブランチに取り込む
+- 着手できるエピックが無い（全部 blocked か完了）
+- 同じエピックの差し戻しが 3 回
+- `ship.sh` が 20（マージ後の本番反映に失敗）
+- 予算の月上限
+- 認証情報が無い・期限切れ
+- worker が人の操作待ち（Codex のネットワーク許可要求など PM が通してはいけない承認）、または報告なしで終了した worker の再起動が 1 回で直らない
+- 監査報告に「重大」がある
 
 ## 足場の見直し（コストに見合うか）
 
-Anthropic の報告では、マルチエージェントは単一チャットの約15倍のトークンを使い、各部品は「モデル単独ではできないこと」の仮定にすぎない。PMO は `loop/journal.md` にエピックごとの所要時間と起動した agent 数を残し、Phase 0 完了時と以後 5 エピックごとに次を見直す。
+マルチエージェントは単一チャットの約15倍のトークンを使い、各部品は「モデル単独ではできないこと」の仮定にすぎない（Anthropic）。Auditor がエピックごとのトークン・所要時間・agent 数と、各層（PdM・QA・orca-review・PMO の再検証）が実際に検出したものを集計する。Phase 0 完了時と以後 5 エピックごとに PMO が見直す。
 
-- 小さなエピック（1 領域・タスク 1〜2 個）は PM を挟まず、PMO が直接メンバーを起動する「近道」を使ってよい。その場合も QA PM の判定と承認の流れは省かない
-- QA PM・PdM が何も検出しない状態が続く観点は、観点ごと外す候補にする
-- 並列のメンバーは互いの判断を知らない。横断的な判断（UI の様式、命名、エラー表示）は PM が先に決めて `docs/decisions.md` に書き、全 Task spec で読ませる
+- 小さなエピック（1領域・タスク1〜2個）は PM を挟まず、PMO が直接メンバーを起動してよい。QA と承認は省かない
+- 何も検出しない観点・役割は外す候補にする
+- 並列のメンバーは互いの判断を知らない。横断的な判断は PM が先に決めて `state/decisions.md` に書き、全 Task spec で読ませる
 
 参考:
+- https://www.anthropic.com/engineering/building-effective-agents
 - https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents
 - https://www.anthropic.com/engineering/harness-design-long-running-apps
 - https://www.anthropic.com/engineering/multi-agent-research-system
-- https://cognition.com/blog/dont-build-multi-agents
-- https://openai.com/index/harness-engineering/
 - https://code.claude.com/docs/en/best-practices
+- https://openai.com/index/harness-engineering/
+- https://cognition.com/blog/dont-build-multi-agents

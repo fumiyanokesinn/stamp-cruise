@@ -69,7 +69,7 @@ ios/            XcodeGen project.yml、App、Widget、Packages/StampCore
 supabase/       config.toml、migrations、seed、tests（pgTAP）、functions
 assets/         生成素材（source/ は生成物、export/ は USDZ）
 scripts/        verify / release / ai / guard
-harness/        orca-review の観点（lenses）
-loop/           バックログ・エピック・承認・ジャーナル
-docs/           仕様・設計・決定・未決・人の確認待ち
+harness/        orca-review の観点（lenses）・テンプレート・監査チェックリスト
+（loop ブランチ）  バックログ・エピック・承認記録・機能リスト・監査（docs/org.md）
+docs/           仕様・構成・組織
 ```

@@ -1,11 +1,11 @@
 # stamp-cruise: 仕様適合
 
-`docs/spec.md`、`docs/decisions.md`、`docs/slides/` と実装の一致を見る。
+`docs/spec.md`、`docs/slides/`、`~/Workspace/stamp-cruise-loop/state/decisions.md` と実装の一致を見る。
 
 確認すること:
 - エピックの受入条件の各項目が、実装とテスト（またはスクリーンショット）で満たされているか
 - 仕様の数値（エネルギー量、確率、時間の目安、件数の上限）と実装の値が一致しているか。仮案の値をハードコードせず seed / 定数に寄せているか
-- `docs/open-questions.md` の未決事項を、実装が勝手に決めていないか（決めていれば [must]）
+- `~/Workspace/stamp-cruise-loop/state/open-questions.md` の未決事項を、実装が勝手に決めていないか（決めていれば [must]）
 - 仕様に無い機能・画面・文言を足していないか
 - 画面の要素（ホームのタスク行はアイコン・名称・担当者・押印ボタン、頻度は表示しない、など）が仕様の記述どおりか
 - 資料同士・資料と実装の食い違いがあれば指摘する
