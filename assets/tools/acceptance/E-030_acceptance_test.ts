@@ -10,7 +10,12 @@ import { fileURLToPath } from "node:url";
 
 const TOOLS = fileURLToPath(new URL("..", import.meta.url));
 const REPO = dirname(dirname(TOOLS));
-const TARGET_SHA = "bd5a756b26bf3a8d0ca88957c81b5093f5a3fe7e";
+// 差分は HEAD と origin/main の分岐点で取る（固定 SHA に依存しない。出荷後は空の差分になり、それも合格）
+async function mergeBase(): Promise<string> {
+  const r = await sh("git", ["merge-base", "origin/main", "HEAD"]);
+  equal(r.code, 0, `merge-base が取れない: ${r.stderr}`);
+  return r.stdout.trim();
+}
 const LOOP = join(Deno.env.get("HOME") ?? "", "Workspace/stamp-cruise-loop");
 const DENO_DIR = Deno.env.get("DENO_DIR") ??
   join(Deno.env.get("HOME") ?? "", "Library/Caches/deno");
@@ -309,14 +314,12 @@ Deno.test("C2 F-0101: dry-run は本番のコマンド行（scripts/ai/run --ser
 
 Deno.test("C2 F-0101 (D-050): assets/ に OpenAI の URL・鍵名が無く、E-030 の差分は assets/ の中だけ", async () => {
   const url = "api.open" + "ai.com", key = "stamp-cruise-" + "openai";
-  const g = await sh("git", ["grep", "-n", "-e", url, "-e", key, TARGET_SHA, "--", "assets/"]);
+  const g = await sh("git", ["grep", "-n", "-e", url, "-e", key, "HEAD", "--", "assets/"]);
   equal(g.stdout, "", "assets/ に禁止文字列がある");
   equal(g.code, 1);
-  const base = (await sh("git", ["merge-base", "origin/main", TARGET_SHA])).stdout.trim();
-  const d = await sh("git", ["diff", "--name-only", base, TARGET_SHA]);
+  const d = await sh("git", ["diff", "--name-only", await mergeBase(), "HEAD"]);
   equal(d.code, 0);
   const files = d.stdout.split("\n").filter(Boolean);
-  ok(files.length > 0);
   equal(files.filter((f) => !f.startsWith("assets/")), [], "assets/ の外の変更");
 });
 
@@ -703,8 +706,7 @@ Deno.test("C9 F-0108: カタログに <kind>-<名前>.imageset を作り、actoo
 });
 
 Deno.test("C9/C11: E-030 の差分は ios/・scripts/verify/・scripts/ai/ に無い", async () => {
-  const base = (await sh("git", ["merge-base", "origin/main", TARGET_SHA])).stdout.trim();
-  const d = await sh("git", ["diff", "--stat", base, TARGET_SHA, "--", "ios/", "scripts/verify/", "scripts/ai/"]);
+  const d = await sh("git", ["diff", "--stat", await mergeBase(), "HEAD", "--", "ios/", "scripts/verify/", "scripts/ai/"]);
   equal(d.code, 0);
   equal(d.stdout, "");
 });
