@@ -34,6 +34,18 @@ Deno.test("realRunner: cwd で実行する", async () => {
   }
 });
 
+Deno.test("realRunner: env は子プロセスの環境変数に上書きで足す", async () => {
+  // PATH は親から引き継ぎ、HOME は上書きし、無い変数は足す
+  const script = 'printf "%s\\n" "$HOME" "$STAMPCRUISE_EXTRA" "$PATH"';
+  const result = await realRunner().run(["/bin/sh", "-c", script], {
+    env: { HOME: "/override/home", STAMPCRUISE_EXTRA: "added" },
+  });
+  assert.equal(
+    result.stdout,
+    `/override/home\nadded\n${Deno.env.get("PATH")}\n`,
+  );
+});
+
 Deno.test("realRunner: 出力を画面に出さない", async () => {
   const script = `
     import { realRunner } from ${

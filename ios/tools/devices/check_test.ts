@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { runCheck } from "./check.ts";
+import type { Runner } from "./lib/exec.ts";
 import { recordInstall, signingPath } from "./lib/state.ts";
 
 const REPO = resolve(import.meta.dirname!, "../../..");
@@ -228,6 +229,47 @@ Deno.test("runCheck: HOME が無ければエラー", async () => {
     /HOME/,
   );
 });
+
+// commit.sh を呼ぶ Runner の差し替え（本物は上のテストが realRunner で動かす）
+function recorder(code: number) {
+  const calls: Parameters<Runner["run"]>[] = [];
+  const runner: Runner = {
+    run(...args) {
+      calls.push(args);
+      return Promise.resolve({ code, stdout: "out\n", stderr: "err\n" });
+    },
+  };
+  return { runner, calls };
+}
+
+Deno.test("runCheck: commit.sh は渡した Runner で、loop を cwd・HOME を指定して呼ぶ", () =>
+  withFixture(async (f) => {
+    const { runner, calls } = recorder(0);
+    await runCheck({ now: ONLY13, env: f.env, repoRoot: REPO, runner });
+    assert.deepEqual(calls, [[
+      [
+        `${REPO}/scripts/loop/commit.sh`,
+        "reinstall reminder iPhone 13",
+        "state/human-gates.md",
+      ],
+      { cwd: f.loop, env: { HOME: f.env.HOME } },
+    ]]);
+    assert.equal(await commits(f), 1);
+  }));
+
+Deno.test("runCheck: Runner の終了コードが 0 でなければエラー。出力はログにだけ書く", () =>
+  withFixture(async (f) => {
+    const { runner } = recorder(7);
+    const log =
+      `${f.env.STAMPCRUISE_STATE_DIR}/devices/logs/check-reinstall.log`;
+    await assert.rejects(
+      runCheck({ now: ONLY13, env: f.env, repoRoot: REPO, runner }),
+      {
+        message: `commit.sh が失敗しました（終了コード 7）。ログ: ${log}`,
+      },
+    );
+    assert.equal(await Deno.readTextFile(log), "out\nerr\n");
+  }));
 
 async function checkReinstall(f: Fixture, now: string) {
   const out = await new Deno.Command(`${REPO}/ios/tools/check-reinstall`, {

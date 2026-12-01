@@ -41,7 +41,7 @@ async function rejects(plist: string, message: RegExp, code = 0) {
 Deno.test("readProfile: 期限と登録済みの端末を読む（日付とバイナリを含む plist）", async () => {
   const { runner, calls } = stub(PLIST);
   assert.deepEqual(await readProfile(runner, ENV, "/tmp/A.app"), {
-    expiresAt: new Date("2026-12-08T03:00:00Z"),
+    expiresAt: new Date("2026-12-07T18:42:00Z"),
     provisionedDevices: ["TEST-UDID-0011", "TEST-UDID-0021", "TEST-UDID-0033"],
   });
   assert.deepEqual(calls[0], [
@@ -69,8 +69,8 @@ Deno.test("readProfile: ExpirationDate が無ければエラー", () =>
 Deno.test("readProfile: ExpirationDate が日付でなければエラー", () =>
   rejects(
     PLIST.replace(
-      "<date>2026-12-08T03:00:00Z</date>",
-      "<string>2026-12-08T03:00:00Z</string>",
+      "<date>2026-12-07T18:42:00Z</date>",
+      "<string>2026-12-07T18:42:00Z</string>",
     ),
     /ExpirationDate/,
   ));

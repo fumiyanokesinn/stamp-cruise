@@ -5,7 +5,7 @@ export type RunResult = { code: number; stdout: string; stderr: string };
 export interface Runner {
   run(
     cmd: string[],
-    opts?: { cwd?: string; stdin?: string },
+    opts?: { cwd?: string; stdin?: string; env?: Record<string, string> },
   ): Promise<RunResult>;
 }
 
@@ -15,6 +15,7 @@ export function realRunner(): Runner {
       const child = new Deno.Command(cmd[0], {
         args: cmd.slice(1),
         cwd: opts.cwd,
+        env: opts.env, // 親の環境変数に、渡した分だけ上書きで足す
         stdin: opts.stdin === undefined ? "null" : "piped",
         stdout: "piped",
         stderr: "piped",
