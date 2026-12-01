@@ -12,3 +12,5 @@ supabase/.temp/
 *.p8
 *.mobileprovision
 assets/source/**/*.tmp
+__pycache__/
+*.py[cod]
