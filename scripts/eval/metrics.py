@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """ハーネス評価用の指標を計算する（読み取り専用）。評価役（/harness-eval）が使う。
+method 2: message.id で重複除去、文脈は iterations の message ごとの最大、advisor は別枠。
+tokens.total は本体の in+out のみ（advisor を含まない）。
 軸: context（文脈量）/ tokens（使用量）/ speed（作業量に対する速度）/ quality（品質）
 出力: artifacts/eval/<日付>/metrics.json と、loop の state/harness-metrics.jsonl への1行追記（傾向の比較用）
 usage: scripts/eval/metrics.py [--days 7]
@@ -37,12 +39,21 @@ def main():
         "by_role_peak_max": {r: max([s["ctx_peak"] for s in sess if s["role"] == r], default=0) for r in {s["role"] for s in sess}},
     }
     # tokens: 役割別・合計・セッションあたり
-    by_role = {}
+    by_role, by_iter = {}, {}
+    breakdown = dict.fromkeys(("input", "cache_read", "cache_creation", "output"), 0)
     for s in sess:
         d = by_role.setdefault(s["role"], {"sessions": 0, "in": 0, "out": 0})
         d["sessions"] += 1; d["in"] += s["tokens_in"]; d["out"] += s["tokens_out"]
+        breakdown["input"] += s["tokens_in"] if s["agent"] == "codex" else s["tokens_input_uncached"]
+        breakdown["cache_read"] += s["tokens_cache_read"]
+        breakdown["cache_creation"] += s["tokens_cache_creation"]
+        breakdown["output"] += s["tokens_out"]
+        for key, counts in s["tokens_by_iter"].items():
+            d = by_iter.setdefault(key, {"in": 0, "out": 0})
+            d["in"] += counts["in"] + counts["cache_read"] + counts["cache_creation"]
+            d["out"] += counts["out"]
     total = sum(s["tokens_in"] + s["tokens_out"] for s in sess)
-    m["tokens"] = {"total": total, "by_role": by_role,
+    m["tokens"] = {"total": total, "by_role": by_role, "breakdown": breakdown, "by_iter_type": by_iter,
                    "per_session_p50": pct([s["tokens_in"] + s["tokens_out"] for s in sess], .5)}
 
     # speed / 作業量: マージ済み PR、変更行数、エピックのリードタイム（loop の brief 作成 → done）
@@ -87,7 +98,8 @@ def main():
     out = ROOT / "artifacts/eval" / now.astimezone().strftime("%Y-%m-%d_%H%M"); out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(m, ensure_ascii=False, indent=1, default=str))
     with (LOOP / "state/harness-metrics.jsonl").open("a") as f:
-        f.write(json.dumps({"at": now.isoformat(), "context": m["context"], "tokens": {"total": total},
+        f.write(json.dumps({"at": now.isoformat(), "method": 2, "context": m["context"],
+                            "tokens": {k: m["tokens"][k] for k in ("total", "breakdown", "by_iter_type")},
                             "speed": {k: m["speed"][k] for k in ("merged_prs", "changed_lines", "tokens_per_merged_pr")},
                             "quality": m["quality"]}, ensure_ascii=False, default=str) + "\n")
     print(out)
