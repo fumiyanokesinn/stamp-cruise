@@ -1,0 +1,23 @@
+$ git diff --name-only origin/main...bd5a756b
+assets/.gitignore
+assets/README.md
+assets/prompts/background.txt
+assets/prompts/creature.txt
+assets/prompts/hammy.txt
+assets/tools/adopt.ts
+assets/tools/adopt_test.ts
+assets/tools/check.ts
+assets/tools/check_test.ts
+assets/tools/export.ts
+assets/tools/export_test.ts
+assets/tools/generate.ts
+assets/tools/generate_test.ts
+assets/tools/import.ts
+assets/tools/import_test.ts
+assets/tools/lib/kinds.ts
+assets/tools/lib/png.ts
+assets/tools/lib/report.ts
+assets/tools/lib/report_test.ts
+
+$ git diff --stat origin/main...bd5a756b -- ios/ scripts/verify/ scripts/ai/  (空)
+(end)
