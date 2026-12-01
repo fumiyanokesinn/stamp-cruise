@@ -154,3 +154,4 @@
   - 見た目の定数は App の `Theme`（View 層）1 か所: 背景は深いネイビー〜群青のグラデーション（真っ黒にしない）、パネルは `glassEffect` にシアンの tint と細いシアンの縁、未押印はシアンの枠の空の丸、押印済みはゴールドの塗りの丸に星（SF Symbols `star.fill`）、担当者のチップは `person` の線画アイコン＋名前。赤・×・警告アイコンを使わない（D-026）
   - UI テストの繰り返し（D-110）: 1 回の e2e で押す丸はママの未押印 1 つ・ママ以外の未押印 1 つまで。未押印が無ければ `XCTFail("未押印の丸がありません。make verify-db で seed に戻す")`
   - 理由: 並列のメンバー（StampCore・App・UI テスト）が同じ名前・文言・識別子で書けるようにする。変えるときの影響: 名前の付け替えと View・テストだけ
+- D-303 (ios PM, 2026-12-02): D-302 の訂正。「ローカル Supabase CLI の固定の publishable key は gitleaks が検出しない」は誤り（PM の確認は変数名が違い、generic-api-key に当たらなかった。E-002-ios-4 の pre-commit で検出）。UI テストの `ios/StampCruiseUITests/LocalSupabase.swift` の key の 1 行にだけ行末の `gitleaks:allow` を付ける（値は全環境共通のローカル用デモ値で秘密ではない）。`.gitleaks.toml`・`.gitleaksignore` は作らない（ハーネスの範囲）。他のファイル・他の値に `gitleaks:allow` を使わない。理由: 値を 1 か所に置き、検出の除外を最小の範囲で目に見える形にする。変えるときの影響: その 1 行だけ
