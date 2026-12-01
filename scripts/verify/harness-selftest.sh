@@ -60,6 +60,63 @@ image_rc=$?
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
+# 共有資源のロック（VERIFY_LOCK_DIR は一時ディレクトリ。本物のロックに触れない）
+LOCK="$ROOT/scripts/verify/with-lock.py"; LD="$T/locks"
+wait_file() { for _ in $(seq 50); do [ -s "$1" ] && return 0; sleep 0.1; done; return 1; }
+# 同時 2 本が重ならない
+overlap_cmd='mkdir "$1" 2>/dev/null || exit 9; sleep 1; rmdir "$1"'
+VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=10 python3 "$LOCK" o x -- sh -c "$overlap_cmd" _ "$T/marker" >/dev/null 2>&1 & p1=$!
+VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=10 python3 "$LOCK" o x -- sh -c "$overlap_cmd" _ "$T/marker" >/dev/null 2>&1 & p2=$!
+wait "$p1"; rc1=$?; wait "$p2"; rc2=$?
+[ "$rc1" = 0 ] && [ "$rc2" = 0 ] || { echo "  NG lock: 同時 2 本が重なる (rc=${rc1},${rc2})"; fail=1; }
+# ラッパーを SIGKILL しても、子が残ったまま次が 3 秒以内に取れる
+VERIFY_LOCK_DIR="$LD" python3 "$LOCK" k x -- sh -c 'echo $$ > "$1"; exec sleep 20' _ "$T/orphan.pid" >/dev/null 2>&1 & wp=$!
+wait_file "$T/orphan.pid" || { echo "  NG lock: kill 検査の子が起動しない"; fail=1; }
+kill -9 "$wp"; wait "$wp" 2>/dev/null
+VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=3 python3 "$LOCK" k x -- true >/dev/null 2>&1 || { echo "  NG lock: SIGKILL 後に取得できない"; fail=1; }
+[ -s "$T/orphan.pid" ] && kill "$(cat "$T/orphan.pid")" 2>/dev/null
+# 保持中の取得は期限で FAIL し、holder を出す
+VERIFY_LOCK_DIR="$LD" python3 "$LOCK" t x -- sleep 20 >/dev/null 2>&1 & hp=$!
+wait_file "$LD/t.holder" || { echo "  NG lock: holder が書かれない"; fail=1; }
+out=$(VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=2 python3 "$LOCK" t x -- true 2>/dev/null); rc=$?
+{ [ "$rc" != 0 ] && [[ "$out" == *"RESULT x FAIL"* ]] && [[ "$out" == *timeout* ]] && [[ "$out" == *"pid=${hp} "* ]]; } || { echo "  NG lock: タイムアウトの出力 (rc=${rc}): ${out}"; fail=1; }
+kill "$hp" 2>/dev/null; wait "$hp" 2>/dev/null
+# ラッパーへの SIGTERM・SIGHUP は孫まで届く
+for sig in TERM HUP; do
+  pidfile="$T/grandchild-${sig}.pid"
+  VERIFY_LOCK_DIR="$LD" python3 "$LOCK" g x -- sh -c 'sleep 20 & echo $! > "$1"; wait' _ "$pidfile" >/dev/null 2>&1 & gp=$!
+  wait_file "$pidfile" || { echo "  NG lock: SIG${sig} 検査の孫が起動しない"; fail=1; }
+  kill -"$sig" "$gp"; wait "$gp" 2>/dev/null
+  gc=$(cat "$pidfile" 2>/dev/null)
+  for _ in $(seq 20); do kill -0 "$gc" 2>/dev/null || break; sleep 0.1; done
+  if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then echo "  NG lock: SIG${sig} 後に孫が残る"; fail=1; kill "$gc" 2>/dev/null; fi
+done
+# 配線: 実 db.sh 2 本をスタブ supabase で走らせ、status・reset・test が割り込まれない
+mkdir -p "$T/stub"
+cat > "$T/stub/supabase" <<'STUB'
+#!/bin/sh
+case "$1 $2" in
+  "status "|"db reset"|"test db")
+    mkdir "$STUB_DIR/busy" 2>/dev/null || exit 1
+    call="$1${2:+ $2}"; echo "$call" >> "$STUB_DIR/calls"
+    if [ "$1" = status ]; then sleep 0.3; else sleep 1; fi
+    rmdir "$STUB_DIR/busy" ;;
+  *) exit 1 ;;
+esac
+STUB
+chmod +x "$T/stub/supabase"
+db_bash=bash; [ -x /bin/bash ] && db_bash=/bin/bash
+env -u SC_LOCK_HELD_db PATH="$T/stub:$PATH" STUB_DIR="$T/stub" VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=15 "$db_bash" "$ROOT/scripts/verify/db.sh" >"$T/db1.log" 2>&1 & p1=$!
+env -u SC_LOCK_HELD_db PATH="$T/stub:$PATH" STUB_DIR="$T/stub" VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=15 "$ROOT/scripts/verify/db.sh" >"$T/db2.log" 2>&1 & p2=$!
+wait "$p1"; rc1=$?; wait "$p2"; rc2=$?
+calls=$(tr '\n' ',' < "$T/stub/calls" 2>/dev/null)
+{ [ "$rc1" = 0 ] && [ "$rc2" = 0 ] && [ "$calls" = "status,db reset,test db,status,db reset,test db," ]; } || { echo "  NG lock: db.sh 2 本が直列にならない (rc=${rc1},${rc2} calls=${calls})"; tail -3 "$T/db1.log" "$T/db2.log"; fail=1; }
+# 配線: app.sh・e2e.sh は sim.sh を呼ぶ前にロックを取る
+for area in app e2e; do
+  lock_line=$(grep -n "^with_lock sim ${area} " "$ROOT/scripts/verify/${area}.sh" | head -1 | cut -d: -f1)
+  sim_line=$(grep -n 'scripts/verify/sim\.sh' "$ROOT/scripts/verify/${area}.sh" | head -1 | cut -d: -f1)
+  { [ -n "$lock_line" ] && [ -n "$sim_line" ] && [ "$lock_line" -lt "$sim_line" ]; } || { echo "  NG lock: ${area}.sh が sim.sh の前に with_lock sim を呼ばない"; fail=1; }
+done
 # 作業ツリーの鍵検査と xcresult の件数検査
 if command -v gitleaks >/dev/null 2>&1; then
   leak_repo="$T/gitleaks-repo"
@@ -127,9 +184,52 @@ expect_summary_failure '{"result":"Failed","totalTestCount":3,"passedTests":2,"f
 expect_summary_failure '{broken' "壊れた JSON"
 expect_summary_failure '{"result":"unknown","totalTestCount":0,"passedTests":0,"failedTests":0,"skippedTests":0,"expectedFailures":0,"testFailures":[]}' "unknown / total 0"
 expect_summary_failure '{"result":"Passed","totalTestCount":3}' "項目欠落"
+# 素材検査の配線: 本物の Deno を使わず、引数と終了コードを検査する。
+mkdir -p "$T/bin" "$T/assets-missing" "$T/assets-present/tools"
+touch "$T/assets-present/tools/check.ts"
+printf '%s\n' '#!/usr/bin/env bash
+set -uo pipefail
+printf "%s\n" "$1" >> "$STUB_LOG.calls"
+printf "%s\n" "$@" >> "$STUB_LOG.$1"
+case "$1" in
+  test) exit "$STUB_TEST_RC" ;;
+  run) printf "%s\n" "$STUB_RUN_OUT"; exit "$STUB_RUN_RC" ;;
+  *) exit 2 ;;
+esac' > "$T/bin/deno"
+chmod +x "$T/bin/deno"
+expect_assets() { # root, test rc, run rc, run output, expected result, expected rc, label
+  rm -f "$T/deno.calls" "$T/deno.test" "$T/deno.run"
+  assets_output=$(PATH="$T/bin:$PATH" ASSETS_ROOT="$1" STUB_LOG="$T/deno" STUB_TEST_RC="$2" STUB_RUN_RC="$3" STUB_RUN_OUT="$4" "$ROOT/scripts/verify/assets.sh" 2>&1)
+  assets_rc=$?
+  if [ "$assets_rc" != "$6" ] || ! printf '%s\n' "$assets_output" | grep -q "^RESULT assets $5\( \|$\)"; then
+    echo "  NG assets: $7 (rc=$assets_rc): $assets_output"; fail=1
+  fi
+}
+expect_assets "$T/assets-missing" 0 0 PASS SKIP 0 "check.ts なし"
+[ ! -e "$T/deno.calls" ] || { echo "  NG assets: check.ts なしで deno を呼んだ"; fail=1; }
+expect_assets "$T/assets-present" 0 0 PASS PASS 0 "検査成功"
+printf '%s\n' test run > "$T/expected.calls"
+printf '%s\n' test --no-config --no-lock --no-prompt --no-remote --allow-read --allow-write --allow-run --allow-env "$T/assets-present/tools/" > "$T/expected.test"
+printf '%s\n' run --no-config --no-lock --no-prompt --no-remote --allow-read "$T/assets-present/tools/check.ts" --assets "$T/assets-present" > "$T/expected.run"
+for part in calls test run; do
+  diff -u "$T/expected.$part" "$T/deno.$part" || { echo "  NG assets: deno $part の引数・呼び出し順（権限・設定・対象）"; fail=1; }
+done
+expect_assets "$T/assets-present" 0 0 $'検査開始\n対象なし\n検査終了' SKIP 0 "export 対象なし"
+expect_assets "$T/assets-present" 1 0 PASS FAIL 1 "deno test 失敗"
+[ ! -e "$T/deno.run" ] || { echo "  NG assets: deno test 失敗後に run を呼んだ"; fail=1; }
+expect_assets "$T/assets-present" 0 1 'NG example rule 違反' FAIL 1 "check.ts 終了コード 1"
+[[ "$assets_output" == *'NG example rule 違反'* ]] || { echo "  NG assets: check.ts の出力が消えた"; fail=1; }
+expect_assets "$T/assets-present" 0 2 '内部の誤り' FAIL 1 "check.ts 終了コード 2"
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
 # 監査チェックリストと org.md の役割が揃っているか（役割名の存在だけ）
 for r in PMO PdM Auditor "QA PM"; do grep -q "$r" "$ROOT/docs/org.md" || { echo "  NG org.md に $r が無い"; fail=1; }; done
+# user 待ちで全体を止めない（D-034）: 旧文言が戻らず、新しい決まりが残っているか
+PMO_SKILL="$ROOT/.claude/skills/pmo/SKILL.md"; PDM_SKILL="$ROOT/.claude/skills/pdm/SKILL.md"; ORG="$ROOT/docs/org.md"
+for s in "6 で user に聞く" "新しい発注を止めて 6" "推奨案つきで user に質問する"; do
+  ! grep -qF "$s" "$PMO_SKILL" "$PDM_SKILL" "$ORG" || { echo "  NG D-034: 旧文言が残っている: ${s}"; fail=1; }
+done
+for s in AskUserQuestion D-034; do grep -qF "$s" "$PMO_SKILL" || { echo "  NG pmo/SKILL.md に ${s} が無い"; fail=1; }; done
+grep -qF D-034 "$ORG" || { echo "  NG org.md に D-034 が無い"; fail=1; }
 [ $fail = 0 ] && echo "harness self-test: ok" || { echo "harness self-test: FAIL"; exit 1; }

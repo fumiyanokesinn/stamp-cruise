@@ -1,0 +1,31 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "devices": [
+      {
+        "identifier": "00000000-0000-0000-0000-000000000011",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 13",
+          "platform": "iOS",
+          "productType": "iPhone14,5",
+          "reality": "physical",
+          "udid": "TEST-UDID-0011"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "wired",
+          "tunnelState": "connected"
+        },
+        "deviceProperties": {
+          "name": "Test Phone A",
+          "developerModeStatus": "enabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      }
+    ]
+  }
+}
