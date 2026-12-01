@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { checkAssets } from "./check.ts";
 import { KINDS } from "./lib/kinds.ts";
+import { ngLine } from "./lib/report.ts";
 
 const USAGE = "Usage: import.ts --catalog <….xcassets> [--assets <dir>]";
 
@@ -156,11 +157,7 @@ async function main(args: string[]): Promise<number> {
   const assets = options.assets ??
     fileURLToPath(new URL("../", import.meta.url));
   const result = await checkAssets(assets);
-  for (const issue of result.violations) {
-    console.log(
-      `NG ${issue.path} ${issue.rule} ${issue.message.replace(/[\r\n]/g, " ")}`,
-    );
-  }
+  for (const issue of result.violations) console.log(ngLine(issue));
   if (result.violations.length) return 1;
   if (!result.count) {
     console.log("対象なし");

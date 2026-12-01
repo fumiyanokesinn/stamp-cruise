@@ -47,6 +47,8 @@ deno run --no-config --no-lock --allow-read --allow-write --allow-run assets/too
 
 成功時に表示される PNG パスと同名の JSON を確認する。作業中は `assets/work/.run-<乱数>/`、成功後は `assets/work/<kind>-<YYYYMMDD-HHMMSS>-<乱数 6 桁>.png` と `.json` になる。失敗時は途中のファイルを残さない。ただし中断（シグナル）では `assets/work/.run-*` が残ることがある（git 管理外。消してよい）。
 
+`background` の雛形は、深いネイビー〜群青を基調にする宇宙の背景向け。水中（アクアリス）・ラウンジの背景を作る前に、E-032 で雛形の色の扱いを決めて版（id の `v`）を上げる。
+
 ### 2. 目視
 
 生成 PNG を画像ビューアで開き、下の対応表とスライドを見て確認する。ハミーの顔・体型・服、自然な生物の形、背景色と光、文字・ロゴが無いことを確認する。透過素材は市松模様などの上で背景の抜けと余白を確認する。機械検査だけで見た目の採用は決めない。
@@ -69,7 +71,9 @@ sidecar の項目は `kind`、`name`（採用前は null）、`prompt`（展開�
 deno run --no-config --no-lock --allow-read --allow-write --allow-run=/usr/bin/sips assets/tools/export.ts --assets assets
 ```
 
-source の PNG をすべて export に書き出す。同じ寸法ならバイト列のまま、縮小が必要なら縦横比を保つ。画像検査に違反するものは書かず、最後に export 全体を検査する。再実行で内容が同じなら書き直さない。
+source の PNG をすべて export に書き出す。同じ寸法ならバイト列のまま、縮小が必要なら縦横比を保つ。画像検査に違反するものは書かず、最後に export 全体を検査する。再実行で内容が同じなら書き直さない。`--assets` に存在しないディレクトリ、またはディレクトリでないものを指定すると、何も作らず失敗する（終了コード 1）。
+
+**注意:** 書き出しに失敗した source の前の export は残り、`check.ts`・`import.ts` はそれを PASS にする。書き出しが終了コード 0 になるまで取り込まない。
 
 違反は `NG <path> <rule> <説明>` で出し、1 件でもあれば終了コード 1。書き出しの違反パスは `source/` で始まる（`source` 自体の違反は `source`）。最後の検査の違反パスは、検査コマンドと同じく `export/` からの相対パス。書き出しの違反の rule 名は検査の表と共通で、次の 2 つは書き出しだけが出す。
 
@@ -88,13 +92,13 @@ deno run --no-config --no-lock --allow-read assets/tools/check.ts --assets asset
 
 取り込みコマンドは下の引数カタログにだけ記載する。E-030 では `ios/` に対して実行しない。E-001 マージ後、E-031・E-032 が既存の `.xcassets` を指定して実行する。検査を先に通し、各画像を `<kind>-<名前>.imageset/{<kind>-<名前>.png, Contents.json}` にする。Contents.json は universal・単一スケール。既存の別 imageset・colorset・AppIcon は変えず、再実行で差分を作らない。
 
-対象の imageset に上の 2 ファイル以外（`.DS_Store` を含む）があると、何も書かずに失敗する。
+対象の imageset に上の 2 ファイル以外（`.DS_Store` を含む）があると、何も書かずに失敗する。`--assets` に存在しないディレクトリ、またはディレクトリでないものを指定した場合も、何も書かずに失敗する（終了コード 1）。
 
 ## 検査コマンド
 
 場所は `assets/tools/check.ts`、引数は省略可能な `--assets <dir>`（既定: repo の `assets/`）。指定先の `export/` を再帰で見て、`source/` の画像と sidecar に突き合わせる。H-001 の `make verify-assets` がこのコマンドを呼ぶ。ネットワークと API キーを使わない。Deno の許可は read だけでよい。
 
-終了コードは **0 = PASS／対象なし、それ以外 = FAIL**。内訳は 1 = 違反、2 = 使い方・内部の誤り。空なら `対象なし` と出す。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。
+終了コードは **0 = PASS／対象なし、それ以外 = FAIL**。内訳は 1 = 違反、2 = 使い方・内部の誤り（存在しない `--assets`、ディレクトリでない `--assets` を含む）。空なら `対象なし` と出す。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。
 
 | rule（D-401） | 違反条件（値は D-100・D-101） |
 | --- | --- |
@@ -125,7 +129,7 @@ deno run --no-config --no-lock --allow-read --allow-write assets/tools/import.ts
 
 許可は必要な種類だけにする。生成はファイルの read/write と生成部起動の run。台帳の環境参照は起動先のスクリプトが行う。dry-run は read だけ。Deno 自身の env 許可は付けない。採用と取り込みは read/write、書き出しは read/write と sips の run、検査は read。ネットワークの許可は付けない。
 
-`--ref` は複数回指定できる（生成部は最大 16 枚）。`--generator` はテスト用生成部への差し替えで、service は `openai-image-stub` になる。`--root` は assets と docs/slides の基準のテスト用差し替えで、`scripts/ai/run` は本物の repo のものを使う。テストは HOME を一時ディレクトリにして本物の台帳に触れない。
+`--ref` は複数回指定できる（生成部は最大 16 枚）。`--generator` はテスト用生成部への差し替えで、service は `openai-image-stub` になる。`--root` は assets と docs/slides の基準のテスト用差し替えで、`scripts/ai/run` は本物の repo のものを使う。`--root` は `--generator` か `--dry-run` と一緒のときだけ受け付ける。どちらも無ければ使い方の誤り（終了コード 2）で、`scripts/ai/run` を呼ばず、何も作らない。テストは HOME を一時ディレクトリにして本物の台帳に触れない。
 
 ## テスト
 

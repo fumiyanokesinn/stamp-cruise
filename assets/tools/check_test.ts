@@ -475,3 +475,46 @@ Deno.test("PNG rejects unsupported formats, corruption and unsafe allocations", 
   for (const bad of cases) await rejects(() => decodePng(bad));
   await rejects(() => encodePng(7, 5, new Uint8Array(3)));
 });
+
+Deno.test("CLI rejects a missing or non-directory --assets with exit 2", () =>
+  temporary(async (dir) => {
+    const file = join(dir, "file");
+    await Deno.writeTextFile(file, "not a directory");
+    for (const path of [join(dir, "missing"), file]) {
+      const output = await new Deno.Command(Deno.execPath(), {
+        args: [
+          "run",
+          "--no-config",
+          "--no-lock",
+          "--allow-read",
+          cli,
+          "--assets",
+          path,
+        ],
+        stdout: "piped",
+        stderr: "piped",
+      }).output();
+      equal(output.code, 2, path);
+      equal(decoder.decode(output.stdout), "");
+      ok(decoder.decode(output.stderr).includes(path));
+    }
+    const empty = join(dir, "empty");
+    await Deno.mkdir(empty);
+    const result = await command(empty);
+    equal(result.code, 0, result.text);
+    equal(result.text, "対象なし\n");
+  }));
+
+Deno.test("CLI keeps each NG line on one line for names with newlines", () =>
+  temporary(async (dir) => {
+    await Deno.mkdir(join(dir, "export/creature"), { recursive: true });
+    await Deno.writeTextFile(join(dir, "export/creature/a\nb\rc.txt"), "x");
+    const result = await command(dir);
+    equal(result.code, 1, result.text);
+    // bad-name と extra-file の 2 件。
+    const lines = result.text.split(/[\r\n]/).filter(Boolean);
+    equal(lines.length, 2, result.text);
+    for (const line of lines) {
+      ok(line.startsWith("NG creature/a b c.txt "), result.text);
+    }
+  }));
