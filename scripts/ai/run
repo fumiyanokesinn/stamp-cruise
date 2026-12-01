@@ -8,7 +8,7 @@ usage: scripts/ai/run --service <name> --estimate-usd <x> [--spend-approval S-xx
 - 実費が分かるサービスはコマンドの最終行に "COST_USD=<x>" を出す。出さなければ見積もりを実費とみなす
 - 見積もりより実費が大きいと、次回以降の判定に実費が効く（実行後に超過していれば exit 5 と通知）
 """
-import argparse, datetime, fcntl, json, pathlib, re, subprocess, sys, uuid
+import argparse, datetime, fcntl, json, os, pathlib, re, subprocess, sys, uuid
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 STATE = pathlib.Path.home() / ".local/state/stamp-cruise"
 LEDGER = STATE / "ai-ledger.jsonl"
@@ -65,7 +65,7 @@ def main():
                                 "service": a.service, "usd": a.estimate_usd, "state": "reserved",
                                 "spend_approval": a.spend_approval, "cwd": str(pathlib.Path.cwd())}) + "\n")
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=a.timeout_sec)
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=a.timeout_sec, env={**os.environ, "STAMPCRUISE_AI_CALL": call})
         out, err, rc = p.stdout, p.stderr, p.returncode
     except subprocess.TimeoutExpired as e:
         out, err, rc = (e.stdout or "") if isinstance(e.stdout, str) else "", "timeout", 124
