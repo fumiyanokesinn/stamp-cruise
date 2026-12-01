@@ -1,0 +1,10 @@
+run 20261201-234458  種別=code  観点=logic,security,sc-spec,sc-principles,sc-negative
+round 1 (review)  回収済み
+  logic          claude 報告あり  succeeded/exited  ctx_da8da11fc528
+  security       claude 報告あり  succeeded/exited  ctx_0406e1a9f3ff
+  sc-spec        claude 報告あり  succeeded/exited  ctx_1f62b520759a
+  sc-principles  claude 報告あり  succeeded/exited  ctx_567728bbe795
+  sc-negative    claude 報告あり  succeeded/exited  ctx_60ddcb467d2b
+round 2 (verify)  回収済み
+  verify1        claude 報告あり  succeeded/exited  ctx_1c4affd38b30
+指摘 8 件（must 1 / 未判定 must 0）
