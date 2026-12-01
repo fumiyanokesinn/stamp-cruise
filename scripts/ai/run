@@ -38,7 +38,10 @@ def main():
     cmd = a.cmd[1:] if a.cmd[:1] == ["--"] else a.cmd
     if not cmd: die("実行するコマンドが無い")
     if a.estimate_usd <= 0: die("見積もりは正の値で（無料なら scripts/ai/run を通さなくてよい）")
-    b = json.loads((ROOT / "config" / "ai-budget.json").read_text())
+    # 予算は worktree の写しではなく、ハーネスの正本（origin/main を追う ~/Workspace/stamp-cruise-harness）から読む
+    bp = pathlib.Path.home() / "Workspace/stamp-cruise-harness/config/ai-budget.json"
+    if not bp.exists(): die("予算ファイル（ハーネスの正本）が無い。scripts/harness/sync.sh を実行")
+    b = json.loads(bp.read_text())
     if b.get("monthly_usd", 0) <= 0: die("予算が未設定（config/ai-budget.json、Q-006）")
     STATE.mkdir(parents=True, exist_ok=True)
     call = uuid.uuid4().hex[:12]

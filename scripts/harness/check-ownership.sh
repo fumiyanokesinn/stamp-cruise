@@ -8,7 +8,7 @@ harness=0; [ "${1:-}" = "--harness" ] && { harness=1; shift; }
 [ $# -ge 3 ] || { echo "usage: check-ownership.sh [--harness] <base> <branch> <prefix>..." >&2; exit 3; }
 base="$1"; br="$2"; shift 2
 H="$HOME/Workspace/stamp-cruise-harness"
-prot=$(grep -v '^#' "$H/harness/enforcement-paths.txt" | sed '/^$/d'; printf '%s\n' Makefile scripts/ harness/ .claude/ .github/ .pre-commit-config.yaml AGENTS.md CLAUDE.md docs/)
+prot=$(grep -v '^#' "$H/harness/enforcement-paths.txt" | sed '/^$/d'; printf '%s\n' Makefile scripts/ harness/ config/ .claude/ .github/ .pre-commit-config.yaml AGENTS.md CLAUDE.md docs/)
 bad=0
 while IFS= read -r f; do
   [ -z "$f" ] && continue

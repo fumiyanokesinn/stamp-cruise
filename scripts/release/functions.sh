@@ -6,7 +6,7 @@ source "$(dirname "$0")/../lib/common.sh"
 require_pmo_checkout; require_kind "$1" functions
 check_released_sha "$1"
 with_sha_worktree "$1"
-source ./config/release.env; [ -n "${SUPABASE_PROJECT_REF:-}" ] || die "SUPABASE_PROJECT_REF が未設定（E-050）"
+release_env; [ -n "${SUPABASE_PROJECT_REF:-}" ] || die "SUPABASE_PROJECT_REF が未設定（E-050）"
 load_cred stamp-cruise-supabase-token; export SUPABASE_ACCESS_TOKEN="$ADMIN_PASSWORD"
 supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
 echo "[functions] done ${1:0:8}"

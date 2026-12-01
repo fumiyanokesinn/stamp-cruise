@@ -50,3 +50,13 @@ check_released_sha() {  # $1=sha → origin/main の内容が承認 SHA と同�
   git -C "$MAIN_CHECKOUT" fetch -q origin || die "git fetch に失敗" 4
   git -C "$MAIN_CHECKOUT" diff --quiet origin/main "$1" || die "origin/main の内容が承認 SHA ${1:0:8} と一致しない（未マージか、main が先に進んだ）"
 }
+
+release_env() {  # config/release.env を shell として実行せず、KEY="value" の行だけを読む（関数定義などを持ち込ませない）
+  local k v
+  while IFS='=' read -r k v; do
+    [[ "$k" =~ ^[A-Z_]+$ ]] || continue
+    v="${v%%#*}"; v="${v//\"/}"; v="$(echo "$v" | tr -d '[:space:]')"
+    [[ "$v" =~ ^[A-Za-z0-9._-]*$ ]] || die "release.env の ${k} の値が不正"
+    printf -v "$k" '%s' "$v"; export "${k?}"
+  done < ./config/release.env
+}

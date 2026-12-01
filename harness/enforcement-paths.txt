@@ -7,6 +7,7 @@ scripts/lib/
 scripts/ai/
 scripts/loop/features-guard.py
 scripts/harness/
+config/
 .claude/settings.json
 .github/workflows/
 harness/enforcement-paths.txt

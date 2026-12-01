@@ -38,13 +38,13 @@ expect allow "git push -u origin epic/E-001"
 expect allow "git push origin loop"
 expect allow "gh pr create --base main"
 expect allow "make verify"
-# 予算: 一時コピー（予算 0）で拒否されること。本物の台帳には触れない
-mkdir -p "$T/r/scripts/ai" "$T/r/config"; cp "$ROOT/scripts/ai/run" "$T/r/scripts/ai/run"
-echo '{"monthly_usd": 0, "per_call_usd": 0}' > "$T/r/config/ai-budget.json"
-"$T/r/scripts/ai/run" --service t --estimate-usd 0.01 -- true >/dev/null 2>&1
+# 予算: 予算はハーネスの正本から読む（worktree の config を書き換えても効かない）。HOME を一時ディレクトリにして検査し、本物の台帳には触れない
+mkdir -p "$T/h/Workspace/stamp-cruise-harness/config"
+echo '{"monthly_usd": 0, "per_call_usd": 0}' > "$T/h/Workspace/stamp-cruise-harness/config/ai-budget.json"
+HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 0.01 -- true >/dev/null 2>&1
 [ $? = 3 ] || { echo "  NG ai/run: 予算未設定で拒否しない"; fail=1; }
-echo '{"monthly_usd": 1, "per_call_usd": 1}' > "$T/r/config/ai-budget.json"
-"$T/r/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/null 2>&1
+echo '{"monthly_usd": 1, "per_call_usd": 1}' > "$T/h/Workspace/stamp-cruise-harness/config/ai-budget.json"
+HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/null 2>&1
 [ $? = 4 ] || { echo "  NG ai/run: 月上限超過を拒否しない"; fail=1; }
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }

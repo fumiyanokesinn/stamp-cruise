@@ -20,7 +20,10 @@ if [ -n "$enf" ]; then
   line=$(grep -E "^- ${user_d} \(user," "$LOOP_DIR/state/decisions.md" || true)
   [ -n "$line" ] || die "${user_d} が state/decisions.md に by: user で無い"
   [[ "$line" == *"$epic"* && "$line" == *"${sha:0:8}"* ]] || die "${user_d} に ${epic} と SHA ${sha:0:8} が書かれていない（この変更への決定ではない）"
-  ans=$(osascript -e "display dialog \"stamp-cruise: ${epic}（${sha:0:8}）はハーネスの強制層を変更します。適用してよいですか？\n変更: $(echo "$enf" | head -5 | tr '\n' ' ')\" buttons {\"却下\", \"適用\"} default button \"却下\" giving up after 900" 2>/dev/null || true)
+  msg="stamp-cruise: ${epic}（${sha:0:8}）はハーネスの強制層を変更します。適用してよいですか？
+変更: $(echo "$enf" | head -5 | tr '\n' ' ')"
+  # 文字列は argv で渡す（パス名を AppleScript のソースに埋め込まない）
+  ans=$(osascript -e 'on run argv' -e 'display dialog (item 1 of argv) buttons {"却下", "適用"} default button "却下" giving up after 900' -e 'end run' "$msg" 2>/dev/null || true)
   [[ "$ans" == *"button returned:適用"* && "$ans" != *"gave up:true"* ]] || die "user が画面の確認で適用を選ばなかった（却下・時間切れ）"
 fi
 gh api -X POST "repos/$(repo_slug)/statuses/$sha" -f state=success -f context="$APPROVAL_CONTEXT" \

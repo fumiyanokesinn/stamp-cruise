@@ -4,6 +4,7 @@
 # 終了コード（PMO の対応は pmo SKILL.md の表）:
 #   0 完了 / 3 前提不成立（使い方・作業場所）/ 4 GitHub に届かない（認証・ネットワーク。時間をおいて再実行）
 #   10 CI 失敗 / 11 main が先に進んだ / 12 承認なし / 13 マージ不可（上記以外。理由を表示）
+#   14 別の出荷の本番反映が未完了（それを先に完了させる）
 #   20 マージ後の本番反映に失敗（user に報告。直ったら同じ引数で再実行すると、マージ済みを検出して反映から再開する）
 # 記録: ~/.local/state/stamp-cruise/releases.jsonl（merged / deployed:<kind> / done）
 set -euo pipefail
@@ -19,9 +20,21 @@ done_ev() { grep -F "\"sha\":\"$1\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | g
 prev=$(grep -F "\"branch\":\"$br\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | grep -F '"event":"merged"' | tail -1 | sed -E 's/.*"sha":"([0-9a-f]{40})".*/\1/' || true)
 # merge の実行中に止まって記録が無い場合: GitHub 上でこのブランチの PR がマージ済みなら、その head を記録してから再開する
 if [ -z "$prev" ]; then
-  mh=$(gh pr list --head "$br" --base main --state merged --json headRefOid -q '.[0].headRefOid' 2>/dev/null) || die "マージ済み PR の確認に失敗（gh 認証・ネットワーク）" 4
+  mh=$(gh pr list --head "$br" --base main --state merged --json headRefOid,isCrossRepository -q '[.[] | select(.isCrossRepository == false)][0].headRefOid // empty' 2>/dev/null) || die "マージ済み PR の確認に失敗（gh 認証・ネットワーク）" 4
   if [ -n "$mh" ]; then prev="$mh"; rec "$prev" merged; fi
 fi
+# 別のエピックの本番反映が未完了なら、新しい出荷をしない（main が進むと、その反映を再開できなくなるため）
+pending=$(python3 - "$STATE_DIR/releases.jsonl" "$br" <<'PY' 2>/dev/null || true
+import json, sys
+st = {}
+try:
+    for l in open(sys.argv[1]):
+        r = json.loads(l); st.setdefault(r["sha"], {"branch": r.get("branch"), "ev": set()})["ev"].add(r["event"])
+except FileNotFoundError: pass
+print(" ".join(v["branch"] or k[:8] for k, v in st.items() if "merged" in v["ev"] and "done" not in v["ev"] and v["branch"] != sys.argv[2]))
+PY
+)
+[ -z "$pending" ] || die "本番反映が未完了の出荷がある（${pending}）。それを先に同じ引数で再実行して完了させる（20 なら user に報告）" 14
 if [ -n "$prev" ] && ! done_ev "$prev" done; then
   sha="$prev"; kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
   echo "[ship] 再開: ${sha:0:8} はマージ済み。未完了の本番反映から続ける"
@@ -30,7 +43,8 @@ sha=$(git rev-parse "origin/$br" 2>/dev/null) || die "origin/$br が無い"
 kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
 [[ ",$kinds," == *",merge,"* ]] || die "SHA ${sha:0:8} に merge の PMO 承認が無い（${kinds:-なし}）" 12
 git merge-base --is-ancestor origin/main "$sha" || die "origin/$br が最新の main を含まない。PM に main の取り込みを指示し、QA からやり直す" 11
-pr=$(gh pr list --head "$br" --base main --state open --json number -q '.[0].number' 2>/dev/null) || die "gh pr list に失敗（gh 認証・ネットワーク）" 4
+# fork からの同名ブランチの PR を拾わない（同じリポジトリのブランチだけ）
+pr=$(gh pr list --head "$br" --base main --state open --json number,isCrossRepository -q '[.[] | select(.isCrossRepository == false)][0].number // empty' 2>/dev/null) || die "gh pr list に失敗（gh 認証・ネットワーク）" 4
 if [ -z "$pr" ]; then
   body=$(mktemp); printf 'Epic: %s\nApproved SHA: %s\nKinds: %s\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n' "$epic" "$sha" "$kinds" > "$body"
   out=$(gh pr create --base main --head "$br" --title "$epic" --body-file "$body" 2>&1) || { rm -f "$body"; die "PR を作れない: ${out}" 4; }
@@ -53,7 +67,8 @@ case "$state" in
   *) die "CI が完了していない・状態不明（ci-success=${state:-空}）。時間をおいて再実行" 4 ;;
 esac
 if ! gh pr merge "$pr" --squash --match-head-commit "$sha"; then
-  if [ "$(gh pr view "$pr" --json state -q .state 2>/dev/null)" = "MERGED" ]; then echo "[ship] gh は失敗を返したが PR はマージ済み。続行"; else
+  pst=$(gh pr view "$pr" --json state -q .state 2>/dev/null) || die "merge 後の PR 状態を取得できない（gh 認証・ネットワーク）。同じ引数で再実行すると、マージ済みなら記録して続行する" 4
+  if [ "$pst" = "MERGED" ]; then echo "[ship] gh は失敗を返したが PR はマージ済み。続行"; else
   git fetch -q origin || die "git fetch に失敗（merge の失敗理由を判定できない）" 4
   git merge-base --is-ancestor origin/main "$sha" || die "main が先に進んだ" 11
   ms=$(gh pr view "$pr" --json mergeStateStatus -q .mergeStateStatus 2>/dev/null || echo "?")
