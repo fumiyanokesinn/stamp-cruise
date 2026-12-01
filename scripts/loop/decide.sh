@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# 決定を state/decisions.md に追記する唯一の手段。採番（D-xxx）・追記・コミットを 1 つのロックの中で行うので、
+# 並列に動く役割どうしで番号が重複したり、書きかけが混ざったりしない。
+# usage: scripts/loop/decide.sh "<by。例: PMO / iOS PM / PdM provisional / user>" "<本文>"
+set -euo pipefail
+source "$(dirname "$0")/../lib/common.sh"
+[ $# = 2 ] || die "usage: decide.sh <by> <本文>"
+by="$1"; body="$2"
+mkdir -p "$STATE_DIR"
+lock="$STATE_DIR/loop.lock.d"; got=0
+for i in $(seq 60); do mkdir "$lock" 2>/dev/null && { got=1; break; }; sleep 1; done
+[ $got = 1 ] || die "loop のロックを 60 秒取れない"
+add_cleanup "rmdir '$lock' 2>/dev/null"
+cd "$LOOP_DIR"
+git pull -q --rebase --autostash origin loop || die "loop の pull に失敗" 4
+n=$(grep -oE '^- D-[0-9]+' state/decisions.md | sed 's/- D-//' | sort -n | tail -1); id=$(printf "D-%03d" $((10#${n:-0} + 1)))
+printf -- '- %s (%s, %s): %s\n' "$id" "$by" "$(date +%Y-%m-%d)" "$body" >> state/decisions.md
+git add -- state/decisions.md && git commit -q -m "loop: decide $id ($by)" -- state/decisions.md
+pushed=0; for i in 1 2 3; do git push -q origin loop && { pushed=1; break; }; git pull -q --rebase --autostash origin loop || true; done
+[ $pushed = 1 ] || die "loop を push できない（ローカルにはコミット済み）" 4
+echo "$id"

@@ -56,6 +56,7 @@ orca orchestration worker-list --environment local --json                      #
   - QA・出荷の待ちの間も、依存していない次のエピックを止めない
   - be / ios に分かれるエピックは、be の PM が最初に RPC とテーブルの契約（関数名・引数・戻り値・エラー）を `state/decisions.md` に書いた時点で、ios の PM を起動してよい（ios は契約どおりの固定データで画面を作り、be のマージ後につなぐ）
   - backlog の deps が実際より強く書かれていたら（例: 素材が画面の完成を待っている）、PdM に見直させて緩める
+  - 並列に動く役割は同じ `state/decisions.md` を使う。決定の追記は必ず `scripts/loop/decide.sh "<by>" "<本文>"` で行う（採番と追記をロックの中で行う。手で番号を振らない・直接編集しない）
   - 起動を見送るときは、理由（触るファイルの衝突、本当の依存）を journal に書く。理由なく直列にしない
 - 評価役の並列化の指標（`parallelism.serial_ratio`・`ready_but_not_started`）と、journal の待ちの記録で、直列になっていないかを毎回確かめる
 - 着手できるものが無い → 6
@@ -126,7 +127,7 @@ scripts/release/ship.sh E-xxx qa/E-xxx-<8桁>
 
 ## 質問（ask）を受けたら
 
-- 技術判断（ライブラリ・テストの書き方・構成）: PMO が決めて `reply`。横断的なら `$L/state/decisions.md` に `by: PMO` で記録
+- 技術判断（ライブラリ・テストの書き方・構成）: PMO が決めて `reply`。横断的なら `scripts/loop/decide.sh "PMO" "<本文>"` で記録
 - 仕様・体験・予算: PdM を `/pdm gap-scan <範囲>` で起動して推奨案つきの Q にさせ、該当エピックを blocked。PM には「blocked。止めて worker_done で現状を返せ」と `reply`
 - 有料 AI の 1 回上限超え: `$L/state/` と `~/.local/state/stamp-cruise/ai-ledger.jsonl` で月の残りを見て、足りれば `scripts/pmo/approve-spend.sh <usd> E-xxx <理由>` して ID を `reply`。足りなければ 6
 

@@ -47,7 +47,7 @@ def claude_sessions(since):
         if dt.datetime.fromtimestamp(os.path.getmtime(f), dt.timezone.utc) < since: continue
         s = {"agent": "claude", "file": f, "cwd": None, "first_user": None, "bash": [], "edits": [], "blocked": [],
              "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": None, "end": None, "subagents": 0,
-             "ctx_peak": 0, "compactions": 0, "turns": 0}
+             "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": []}
         for line in open(f, errors="ignore"):
             try: e = json.loads(line)
             except Exception: continue
@@ -66,6 +66,7 @@ def claude_sessions(since):
             if e.get("isCompactSummary") or (e.get("type") == "system" and e.get("subtype") == "compact_boundary"):
                 s["compactions"] += 1
             if e.get("type") == "assistant":
+                if ts: s["acts"].append(ts)
                 u = msg.get("usage") or {}
                 s["ctx_peak"] = max(s["ctx_peak"], u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0))
                 s["turns"] += 1
@@ -94,7 +95,7 @@ def codex_sessions(since):
                 if "stamp-cruise" not in (p.get("cwd") or ""): break
                 s = {"agent": "codex", "file": f, "cwd": p.get("cwd"), "first_user": None, "bash": [], "edits": [], "blocked": [],
                      "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": parse_ts(e.get("timestamp", "")), "end": None, "subagents": 0,
-                     "ctx_peak": 0, "compactions": 0, "turns": 0}
+                     "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": []}
                 continue
             if s is None: continue
             s["end"] = parse_ts(e.get("timestamp", "")) or s["end"]
@@ -102,6 +103,7 @@ def codex_sessions(since):
             if t == "message" and p.get("role") == "user" and s["first_user"] is None:
                 s["first_user"] = " ".join(c.get("text", "") for c in p.get("content", []) if isinstance(c, dict))
             elif t in ("function_call", "custom_tool_call", "local_shell_call"):
+                if parse_ts(e.get("timestamp", "")): s["acts"].append(parse_ts(e.get("timestamp", "")))
                 arg = p.get("arguments") or p.get("input") or json.dumps(p.get("action", {}), ensure_ascii=False)
                 (s["edits"] if "apply_patch" in (p.get("name") or "") else s["bash"]).append(redact(arg, 200))
             elif t == "message" and p.get("role") == "assistant":

@@ -87,7 +87,21 @@ def main():
     # parallelism: 作業者（PMO・監査・評価以外）のセッションが同時に何本動いていたか。直列になっている時間の割合と、
     # 着手できるのに着手していないエピック（ready なのに todo のまま）を数える
     coord = {"PMO", "auditor", "harness-eval", "harness-pmo", "unknown"}   # 作業者だけを数える
-    spans = sorted((s["start"], s["end"], s["role"]) for s in sess if s["start"] and s["end"] and s["role"] not in coord)
+    # 稼働区間: assistant の発言・ツール呼び出しの時刻を、間隔 2 分以内なら同じ区間としてつなぐ（ターンを終えて待っている PM は数えない）。
+    # 評価期間 [since, now] で切る
+    GAP = dt.timedelta(minutes=2)
+    spans = []
+    for s in sess:
+        if s["role"] in coord: continue
+        acts = sorted(a for a in s.get("acts", []) if since <= a <= now)
+        if not acts: continue
+        a0 = prev = acts[0]
+        for a in acts[1:]:
+            if a - prev > GAP:
+                spans.append((a0, prev + dt.timedelta(seconds=30), s["role"])); a0 = a
+            prev = a
+        spans.append((a0, prev + dt.timedelta(seconds=30), s["role"]))
+    spans.sort()
     ev = sorted([(a, 1) for a, b, _ in spans] + [(b, -1) for a, b, _ in spans])
     cur = 0; last = None; busy = {}  # busy[n] = 同時に n 本動いていた秒数
     for t, d in ev:
@@ -101,9 +115,12 @@ def main():
     for mm in re.finditer(r"^- (E-[\w-]+) \| owner: ([^|]+)\| status: todo \| deps: ([^|]+)\| needs: ([^|]+)\|", bl, re.M):
         if "harness" in mm.group(2): continue
         deps = [x.strip() for x in mm.group(3).split(",") if x.strip() not in ("-", "")]
-        if all(x in done for x in deps) and mm.group(4).strip().startswith("-"): ready_idle.append(mm.group(1))
+        openq = set(re.findall(r"^- (Q-\d+)", (LOOP / "state/open-questions.md").read_text(), re.M)) if (LOOP / "state/open-questions.md").exists() else set()
+        needs_open = [q for q in re.findall(r"Q-\d+", mm.group(4)) if q in openq] if not mm.group(4).strip().startswith("-") else []
+        if all(x in done for x in deps) and not needs_open: ready_idle.append(mm.group(1))
     m["parallelism"] = {
-        "worker_sessions": len(spans),
+        "worker_sessions": len({id(s) for s in sess if s["role"] not in coord and s.get("acts")}),
+        "active_spans": len(spans),
         "worker_busy_hours": round(tot / 3600, 2),
         "avg_concurrency": round(sum(n * sec for n, sec in busy.items()) / tot, 2) if tot else None,
         "max_concurrency": max(busy) if busy else 0,

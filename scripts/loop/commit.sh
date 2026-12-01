@@ -15,6 +15,7 @@ add_cleanup "rmdir '$lock' 2>/dev/null"
 cd "$LOOP_DIR"
 for p in "$@"; do [[ "$p" != /* && "$p" != *..* ]] || die "パスは loop からの相対で: $p"; done
 python3 "$ROOT/scripts/loop/features-guard.py" "$LOOP_DIR" HEAD || die "features.json の改変検査に失敗"
+for x in "$@"; do [ "$x" = "state/decisions.md" ] && die "decisions.md は scripts/loop/decide.sh で追記する（採番と追記をロックの中で行うため）"; done
 git add -- "$@"
 git diff --cached --quiet && { echo "[loop] 変更なし"; exit 0; }
 git commit -q -m "loop: $msg" -- "$@"
