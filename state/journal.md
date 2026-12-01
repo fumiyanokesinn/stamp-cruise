@@ -63,3 +63,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-001 | PR #9 マージ（55124b1）。E-006 done。ハーネス更新を送信 | 次は #11（H-036）
 - 2026-12-02 | H-036 | PR #11 が main と衝突して update-branch 不可 → ハーネス PMO に差し戻し（status=open） | 強制層 PR（#6・#2・#10）は承認画面待ち
 - 2026-12-02 | H-016 | PR #6 を main（55124b1）に update-branch（1d9f564）→ approve.sh --user-approved D-056 を実行中（強制層の画面確認が出ている。押されなければ時間切れで REFUSED、次の機会に再実行） | 画面確認待ち
+- 2026-12-02 | H-016/H-027/H-025 | approve.sh が「D-056 に新 SHA が無い」で REFUSED。PMO は user 名義の D 行を書かない（D-402 の再発防止）→ Q-020 を open-questions に起票、E-030-trial を blocked(Q-020)。強制層 PR 3 本は user の D 行待ち | 他は続行

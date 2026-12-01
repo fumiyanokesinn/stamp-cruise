@@ -25,7 +25,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: - (Q-004 → D-039) | 航行と宇宙マップ（目的地変更、進捗保持、到着）
 - E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: - (Q-003/004 → D-038/039) | 探索・抽選・救済・図鑑
 - E-030 | owner: asset | status: done | deps: - | needs: - (Q-006 欠番: D-017・design-mood.md) | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
-- E-030-trial | owner: asset | status: todo | deps: E-030, H-016 | needs: - | E-030 受入条件 12（B）: お試し生成 2 枚以内（D-102 (PdM provisional) E-030）と人の確認、H-001 への検査仕様の返却
+- E-030-trial | owner: asset | status: blocked(H-016 の適用 Q-020) | deps: E-030, H-016 | needs: - | E-030 受入条件 12（B）: お試し生成 2 枚以内（D-102 (PdM provisional) E-030）と人の確認、H-001 への検査仕様の返却
 - E-031 | owner: asset | status: todo | deps: E-030 | needs: - | ハミーの 2D 素材（立ち絵と、うなずき・拍手・両手を上げるの差分）。見た目は human gate
 - E-032 | owner: asset | status: todo | deps: E-030 | needs: - | 生物 5 種（D-039 (PMO)）と背景（アクアリス星・ラウンジ・宇宙）の 2D 素材、架空の種名と説明文（D-027 (PdM provisional)）。design-mood.md とスライドに合わせる。見た目と文言は human gate
 - E-022 | owner: ios | status: todo | deps: E-021, E-031, E-032 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
