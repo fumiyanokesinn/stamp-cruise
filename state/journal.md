@@ -55,3 +55,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-005 | PM が main（aac3d88）取り込み済み 15bdc14 を push。PMO 確認: 差分は assets/ のみ（main と同一）、verify-static PASS、ios/tools test 111 PASS。再 QA 起動（ctx_036ea5c2605c）、前回 QA 解放 | 再 QA 判定待ち（PR #8 出荷中）
 - 2026-12-02 | E-005 | 再 QA PASS（qa/E-005-15bdc142 637bc2b、ios/tools 140 PASS、must 0）。G-004（実機の準備と確認）を human-gates へ。PR #8 の出荷中のため E-005 の出荷はその後（#8 マージで main が進むので、手順どおり main 取り込み → QA が要る。以後は製品を先、ハーネス PR を後に並べる） | #8 完了待ち
 - 2026-12-02 | H-044, E-005 | PR #8 の ship が exit 10（CI の db が registry の Rate exceeded とランナーのポート 54322 使用中で失敗。コード起因でない）。#8 はまだマージされていないので順番を入れ替え、E-005（qa/E-005-15bdc142 637bc2b、現 main を含む）を approve（A-008）・ship 中。#8 はその後に update-branch → 再承認 → ship | E-005 ship 完了待ち
+- 2026-12-02 | E-005 | 出荷完了（PR #13、84df30f）。F-0401〜0407 shipped | PR #8 を update-branch → 再承認 → ship
