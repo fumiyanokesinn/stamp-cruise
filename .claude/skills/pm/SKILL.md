@@ -61,7 +61,7 @@ orca orchestration worker-start --environment local --spec-file <spec> --task-ti
 
 ### asset
 
-- 領域: `assets/`, `scripts/ai/`。有料 API は `scripts/ai/run` 経由だけ。1回上限を超えるなら `ask` で PMO に spend 承認を求め、返ってきた `S-xxx` を `--spend-approval` に渡す
+- 領域: `assets/`。`scripts/ai/`（生成部 image-openai など）の変更はハーネスの強制層なので、PMO に頼んでハーネス PMO が H として扱う。有料 API は `scripts/ai/run` 経由だけ。1回上限を超えるなら `ask` で PMO に spend 承認を求め、返ってきた `S-xxx` を `--spend-approval` に渡す
 - 生成物は信用しない: 形式・ポリゴン数・テクスチャサイズ・ファイルサイズを `make verify-assets` で検査。見た目は人の確認に回す
 - 既存作品・実在キャラクターに似せるプロンプトを書かない
 
