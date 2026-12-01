@@ -72,3 +72,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-016 | PR #6 マージ（c60262e）。E-030-trial を起動。#14 を update-branch（970c9c5）→ D-063 で承認 → ship | -
 - 2026-12-02 | H-054 | PR #14 マージ（13fa722、db の setup-cli rate limit を再実行で通過）。#2 は main と衝突 → ハーネス PMO に差し戻し。#10 を update-branch（ae648ac）→ D-064 で承認 → ship | -
 - 2026-12-02 | E-030-trial | 実 API 2 枚（台帳 settled 0.054・0.053 USD、sidecar と一致）。creature は四隅 alpha 1 で export NG、background は雛形に引かれて場面違い → PMO 判断 (a): 追加生成なしで終了、D-065 で規則・雛形を直し E-031 の最初のタスクへ | E-030-trial の worker_done
+- 2026-12-02 | E-030-trial | 完了（evidence/E-030-trial/report.md、G-005 見た目の確認）。asset 枠に E-031 を起動（最初のタスクは D-065） | -
