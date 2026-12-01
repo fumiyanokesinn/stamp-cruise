@@ -347,8 +347,8 @@ Deno.test("a violating export changes nothing and reports each violation", () =>
     ok(/^NG creature\/fish\.png not-png .+$/m.test(text), text);
   }));
 
-// background-sea is processed first, so writing before checking all targets
-// would be visible when the later creature-fish target is bad.
+// Kinds are processed as hammy, creature, background. Good targets sit on both
+// sides of the bad one, so writing before all targets are checked is visible.
 const badTargets: Record<string, (target: string, dir: string) => unknown> = {
   "extra file": async (target) => {
     await Deno.mkdir(target);
@@ -387,8 +387,9 @@ for (const [label, prepare] of Object.entries(badTargets)) {
     temporary(async (dir) => {
       const catalog = join(dir, "Test.xcassets");
       await makeCatalog(catalog);
-      await addAsset(dir, "background", "sea");
+      await addAsset(dir, "hammy", "nod");
       await addAsset(dir, "creature", "fish");
+      await addAsset(dir, "background", "sea");
       await prepare(join(catalog, "creature-fish.imageset"), dir);
       await rejected(dir, 1);
     }));
