@@ -31,9 +31,18 @@ final class SupabaseHomeGatewayTests: XCTestCase {
     }
 
     func testStampAgainstUnreachableServerIsTransport() async throws {
-        let url = try XCTUnwrap(URL(string: "http://127.0.0.1:9"))
-        let gateway = SupabaseHomeGateway(client: SupabaseBackend.makeClient(url: url, key: "test-key"))
+        StubURLProtocol.fail(with: URLError(.cannotConnectToHost))
+        let client = makeStubbedClient()
 
+        // 未知のエラーも transport になるので、ライブラリが URLError のまま投げることを先に確かめる
+        do {
+            try await client.rpc("stamp").execute()
+            XCTFail("エラーになりません")
+        } catch {
+            XCTAssertTrue(error is URLError, "\(error)")
+        }
+
+        let gateway = SupabaseHomeGateway(client: client)
         await assertThrows(.transport) {
             try await gateway.stamp(self.slotKey(), date: self.today(), clientId: UUID())
         }
@@ -135,7 +144,7 @@ final class SupabaseHomeGatewayTests: XCTestCase {
             supabaseURL: URL(string: "http://backend.invalid")!,
             supabaseKey: "test-key",
             options: SupabaseClientOptions(
-                auth: .init(storage: InMemoryAuthStorage()),
+                auth: .init(storage: InMemoryAuthStorage(), emitLocalSessionAsInitialSession: true),
                 global: .init(session: URLSession(configuration: configuration))
             )
         )
@@ -191,6 +200,7 @@ private final class StubURLProtocol: URLProtocol {
     private struct State {
         var handler: (@Sendable (String) -> (Int, String))?
         var requests: [Request] = []
+        var failure: URLError?
     }
 
     private static let state = Mutex(State())
@@ -201,6 +211,11 @@ private final class StubURLProtocol: URLProtocol {
 
     static func respond(_ handler: @escaping @Sendable (String) -> (Int, String)) {
         state.withLock { $0.handler = handler }
+    }
+
+    /// 応答を返さず、通信の失敗にする。
+    static func fail(with error: URLError) {
+        state.withLock { $0.failure = error }
     }
 
     static func reset() {
@@ -214,9 +229,13 @@ private final class StubURLProtocol: URLProtocol {
     override func startLoading() {
         guard let url = request.url else { return }
         let recorded = Request(path: url.path(), query: url.query() ?? "", body: bodyData())
-        let handler = Self.state.withLock { state in
+        let (handler, failure) = Self.state.withLock { state in
             state.requests.append(recorded)
-            return state.handler
+            return (state.handler, state.failure)
+        }
+        if let failure {
+            client?.urlProtocol(self, didFailWithError: failure)
+            return
         }
         let (status, text) = handler?(recorded.path) ?? (500, "")
         let response = HTTPURLResponse(

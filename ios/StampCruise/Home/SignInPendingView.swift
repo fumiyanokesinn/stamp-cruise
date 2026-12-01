@@ -10,7 +10,7 @@ struct SignInPendingView: View {
                 .foregroundStyle(.white)
 
             Text(HomeText.signInPending)
-                .foregroundStyle(Theme.secondaryText)
+                .foregroundStyle(.white)
                 .accessibilityIdentifier("home.signInPending")
         }
         .multilineTextAlignment(.center)

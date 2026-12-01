@@ -18,7 +18,11 @@ enum SupabaseBackend {
         SupabaseClient(
             supabaseURL: url,
             supabaseKey: key,
-            options: SupabaseClientOptions(auth: .init(storage: InMemoryAuthStorage()))
+            options: SupabaseClientOptions(auth: .init(
+                storage: InMemoryAuthStorage(),
+                // 次のメジャー版の既定。指定しないと supabase-swift が実行時に警告を出す
+                emitLocalSessionAsInitialSession: true
+            ))
         )
     }
 

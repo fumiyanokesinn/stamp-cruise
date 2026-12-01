@@ -5,13 +5,41 @@ import SwiftUI
 struct RoutineRowView: View {
     let row: HomeRow
     let store: HomeStore
+    let tap: (SlotKey) -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .title3) private var iconWidth: CGFloat = 32
 
     var body: some View {
-        HStack(spacing: 10) {
+        // 大きい文字では横に並べるとルーティン名が潰れるので、名前の下に担当者の組を置く
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 10))
+
+        layout {
+            heading
+            slots
+                // 横並びで短い名前が途中で折り返さないよう、担当者の側の幅を先に決める（長いルーティン名は折り返す）
+                .layoutPriority(1)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 10)
+        .background(Theme.rowFill, in: .rect(cornerRadius: 18))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("home.routineRow")
+    }
+
+    private var heading: some View {
+        // 大きい文字ではアイコンも上に置き、名前に行の幅を全部使う
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 10))
+
+        return layout {
             Image(systemName: row.icon)
                 .font(.title3)
                 .foregroundStyle(Theme.cyan)
-                .frame(width: 32)
+                .frame(width: iconWidth)
                 .accessibilityIdentifier("home.routineIcon")
 
             Text(row.title)
@@ -20,28 +48,24 @@ struct RoutineRowView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("home.routineTitle")
+        }
+    }
 
-            VStack(alignment: .trailing, spacing: 8) {
-                ForEach(row.slots, id: \.key) { slot in
-                    HStack(spacing: 8) {
-                        AssigneeChip(name: slot.memberName)
-                        StampButton(
-                            label: "\(row.title) \(slot.memberName)",
-                            state: store.slotState(slot.key)
-                        ) {
-                            Task { await store.tap(slot.key) }
-                        }
+    private var slots: some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            ForEach(row.slots, id: \.key) { slot in
+                HStack(spacing: 8) {
+                    AssigneeChip(name: slot.memberName)
+                    StampButton(
+                        label: "\(row.title) \(slot.memberName)",
+                        state: store.slotState(slot.key)
+                    ) {
+                        tap(slot.key)
                     }
                 }
             }
-            // 短い名前が途中で折り返さないよう、担当者の側の幅を先に決める（長いルーティン名は折り返す）
-            .layoutPriority(1)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 10)
-        .background(Theme.rowFill, in: .rect(cornerRadius: 18))
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("home.routineRow")
+        .frame(maxWidth: dynamicTypeSize.isAccessibilitySize ? .infinity : nil, alignment: .trailing)
     }
 }
 
