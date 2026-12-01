@@ -1,0 +1,71 @@
+name: StampCruise
+options:
+  deploymentTarget:
+    iOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGNING_ALLOWED: NO
+packages:
+  StampCore:
+    path: Packages/StampCore
+targets:
+  StampCruise:
+    type: application
+    platform: iOS
+    sources:
+      - path: StampCruise
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: スタンプクルーズ
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    dependencies:
+      - package: StampCore
+  StampCruiseTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: StampCruiseTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise.tests
+    dependencies:
+      - target: StampCruise
+      - package: StampCore
+  StampCruiseUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StampCruiseUITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise.uitests
+    dependencies:
+      - target: StampCruise
+  StampCruiseAcceptanceTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: StampCruiseAcceptanceTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise.acceptancetests
+    dependencies:
+      - target: StampCruise
+schemes:
+  StampCruise:
+    build:
+      targets:
+        StampCruise: all
+    test:
+      targets:
+        - StampCruiseTests
+        - StampCruiseUITests
+        - StampCruiseAcceptanceTests
