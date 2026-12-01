@@ -18,3 +18,4 @@
 - E-002-ios-2: worker_done c301db8（supabase-swift 2.55.8 exactVersion、ATS 不要、127.0.0.1:54321 サインイン確認済み）→ check-ownership ok → merge。PM 実行 make verify-app PASS（13 tests）。未解決: supabase-swift の推移依存の版は未固定（Package.resolved が生成物 xcodeproj の中で git 管理外）→ 報告に載せる
 - E-002-be: epic/E-002-be 6ad2b09 で完了・push 済み、main は未反映（QA・出荷待ち）。wave 2 の開発中は epic/E-002-be の supabase を一時 workdir に出して共有 DB を用意（seed が無いときだけ）
 - wave 2 起動（Claude sonnet-5-5 medium）: E-002-ios-3 ホーム画面（task_e8ad6b7998f2 / ctx_60397f186a01）、E-002-ios-4 UI テスト（task_81c967e4957b / ctx_2e8adce85c67。View 無しで並行のため build-for-testing まで。実行は PM が統合後）
+- E-002-ios-4: 質問（publishable key が pre-commit の gitleaks generic-api-key に当たる）→ D-303（その 1 行だけ gitleaks:allow）で回答。worker_done 0a94b5b（build-for-testing・swiftlint・verify-static PASS、未実行）→ check-ownership ok → merge。テストを目視（D-302 の識別子・HomeText・seed リテラル、押す丸 2 つ、XCTFail 文言 D-110）。実行は E-002-ios-3 取り込み後
