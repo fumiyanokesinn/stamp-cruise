@@ -28,7 +28,7 @@ user（仕様・体験・予算・契約・人の確認）
 - **user**: 仕様・体験・予算の決定、外部サービスの契約と認証情報の登録、`state/human-gates.md` の確認。質問は `state/open-questions.md` に推奨案つきで集まる
 - **PMO**: バックログの優先順位、エピックの発注、承認（`scripts/pmo/approve.sh`）、出荷（`scripts/release/ship.sh`）、user への報告。プロダクトのコードは書かない。書くのは loop だけ
 - **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきで user に質問する。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
-- **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`
+- **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`、`state/decisions.md`（そのエピック内の横断的な実装判断を `by: <role> PM` で追記）
 - **QA PM**: 実装に関わらない評価役。epic の SHA から `qa/E-xxx` ブランチを作り、受入条件から自分で受入テスト（`supabase/tests/acceptance/`、`ios/StampCruiseAcceptanceTests/`）を書いて、シミュレーターでアプリを操作して確かめる。製品コードは直さない。PASS なら `qa/E-xxx` を push し、その HEAD が出荷候補になる。features.json の `passes` と証拠（`evidence/E-xxx/`）を書けるのは QA PM だけ
 - **Harness Evaluator（評価役）**: 決まりが良い結果を出しているかを、文脈量・トークン使用量・作業量に対する速度・品質の 4 軸で、数値と傾向から評価する。指摘だけを出す（`state/harness-findings.md`）
 - **Harness PMO（ハーネス改善役）**: 監査役・評価役の指摘を受け、Anthropic などの一次情報を調べて改善案を作り、メンバーに実装させ、レビューを通して PR にする。承認・出荷は PMO。強制層（`harness/enforcement-paths.txt`）に触れる変更は user の決定が必要（自分を審査する仕組みを自分で書き換えて通せないようにする）
@@ -50,6 +50,12 @@ user（仕様・体験・予算・契約・人の確認）
 - ハーネス PR がマージされたら PMO が自分の worker 全員に「ハーネス更新」を送り、PM は自分のメンバーに転送する。各ブランチは次の区切りで origin/main を取り込む
 - 定期実行（監査・評価・ハーネス PMO）は毎回 main から新しい worktree で起動するので常に最新
 - 古い版で動いたセッションは監査役が検出する（C-30）
+
+## 残るリスク（同じ macOS ユーザー・同じ GitHub ログインで全エージェントが動くことによる）
+
+- 全 worker が同じ gh ログイン（admin）と Keychain を共有する。ガード（hook）は Claude の誤操作を止める層で、意図して回避するエージェント（Python から API を叩く等）は止めきれない。`pmo/approval` も同じトークンで付けられる
+- Codex のコードは PM が sandbox の外で `make verify` として実行する。`check-ownership.sh` で検証の仕組みの書き換えは先に止めるが、テストコード自体は実行される
+- 監査役がセッション履歴から回避の痕跡（C-05）を検出する。完全に分離するには、PMO 専用の GitHub App（ルールセットで送信元を指定）か、別の macOS ユーザーで worker を動かす必要がある（`state/open-questions.md` Q-008）
 
 ## 職務の分離
 

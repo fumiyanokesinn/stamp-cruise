@@ -34,3 +34,15 @@ load_cred() {  # $1=service → ADMIN_USER / ADMIN_PASSWORD（値は出力しな
   eval "$c"
   [ -n "${ADMIN_PASSWORD:-}" ] || die "認証情報 $1 が空" 5
 }
+
+with_sha_worktree() {  # $1=sha → 承認 SHA の一時 worktree を作って cd する（ローカル main の状態に依存しない）。終了時に消す
+  local wt; wt=$(mktemp -d)/w
+  git -C "$MAIN_CHECKOUT" worktree add -q --detach "$wt" "$1"
+  trap "git -C '$MAIN_CHECKOUT' worktree remove --force '$wt' 2>/dev/null || true" EXIT
+  cd "$wt"
+}
+
+check_released_sha() {  # $1=sha → origin/main の内容が承認 SHA と同じであること（マージ済みであること）
+  git -C "$MAIN_CHECKOUT" fetch -q origin || die "git fetch に失敗" 4
+  git -C "$MAIN_CHECKOUT" diff --quiet origin/main "$1" || die "origin/main の内容が承認 SHA ${1:0:8} と一致しない（未マージか、main が先に進んだ）"
+}

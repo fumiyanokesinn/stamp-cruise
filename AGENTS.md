@@ -18,7 +18,7 @@
 
 - 未決事項に関わる振る舞いを推測で実装しない。`ask` で上位に返す
 - `docs/architecture.md` の不変条件と、仕様の設計原則（罰なし・順位なし・育成義務なし・収集を義務にしない）を破らない
-- 秘密情報をファイル・ログ・コミット・コマンド引数に書かない（public リポジトリ）。認証情報は `eval "$(get-credentials <service>)"` で環境変数に読む
+- 秘密情報をファイル・ログ・コミット・コマンド引数に書かない（public リポジトリ）。本番・外部サービスの認証情報を読むのは `scripts/release/`・`scripts/pmo/`・`scripts/ai/` の中だけ（ガードが `get-credentials` の直接実行を止める）
 - main に push しない（main は PR だけ。マージは PMO の `scripts/release/ship.sh`）。force push しない。本番・GitHub 設定に触れる操作は `scripts/release/`・`scripts/pmo/` 経由だけ（PMO のみ）。Claude はガード（hook）が止める。Codex は sandbox でネットワークが無い
 - 生成物（`ios/*.xcodeproj`）は編集しない。`ios/project.yml` を直して `make gen`
 - 要求されていない機能・抽象化を足さない。変更は spec の範囲だけ

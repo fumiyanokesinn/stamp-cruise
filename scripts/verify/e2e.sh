@@ -8,7 +8,8 @@ udid=$("$ROOT/scripts/verify/sim.sh") || result e2e FAIL "simulator 用意失敗
 out="$ROOT/artifacts"; rm -rf "$out/e2e.xcresult" "$out/screenshots"; mkdir -p "$out/screenshots"
 cd "$ROOT/ios"
 xcodebuild test -project StampCruise.xcodeproj -scheme StampCruise -destination "id=$udid" \
-  -only-testing:StampCruiseUITests -resultBundlePath "$out/e2e.xcresult" -quiet 2>&1 | tail -30
+  -only-testing:StampCruiseUITests $( [ -d StampCruiseAcceptanceTests ] && echo -only-testing:StampCruiseAcceptanceTests ) \
+  -resultBundlePath "$out/e2e.xcresult" -quiet 2>&1 | tail -30
 rc=${PIPESTATUS[0]}
 xcrun xcresulttool export attachments --path "$out/e2e.xcresult" --output-path "$out/screenshots" >/dev/null 2>&1 || true
 n=$(find "$out/screenshots" -name '*.png' | wc -l | tr -d ' ')

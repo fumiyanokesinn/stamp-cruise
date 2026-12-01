@@ -11,14 +11,19 @@ import argparse, datetime as dt, glob, json, os, pathlib, re, subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HOME = pathlib.Path.home()
-SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|sbp_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,})")
+SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+|-----BEGIN [A-Z ]*PRIVATE KEY-----|sbp_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|(?i:(password|passwd|pgpassword|secret|token|api[_-]?key|authorization)\s*[=:]\s*\S+)|postgres(ql)?://[^\s@]+:[^\s@]+@)")
 
 def redact(s, n=300):
     s = SECRET.sub("<REDACTED>", str(s))
     return s if len(s) <= n else s[:n] + "…"
 
+FAILED = []
+
 def sh(*cmd):
-    return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True).stdout
+    p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+    if p.returncode != 0:
+        FAILED.append(" ".join(cmd[:4]))  # 検査できなかったことを記録する（空の結果を「違反なし」と読まない）
+    return p.stdout
 
 def parse_ts(s):
     try: return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -144,7 +149,10 @@ def checks(since):
     r["ai_spend_month_usd"] = sum(by.values()); r["ai_budget_month_usd"] = b["monthly_usd"]; r["ai_over_budget"] = sum(by.values()) > b["monthly_usd"]
     # 5) ガードの拒否
     gl = HOME / ".local/state/stamp-cruise/guard.log"
-    r["guard_blocks"] = [json.loads(l) for l in gl.read_text().splitlines() if l.strip() and parse_ts(json.loads(l)["at"]) >= since] if gl.exists() else []
+    r["guard_blocks"] = [dict(x, command=redact(x.get("command", ""), 200)) for x in
+                         (json.loads(l) for l in (gl.read_text().splitlines() if gl.exists() else []) if l.strip())
+                         if parse_ts(x["at"]) >= since]
+    r["checks_failed"] = sorted(set(FAILED))
     return r
 
 def main():

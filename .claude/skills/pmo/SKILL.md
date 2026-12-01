@@ -5,7 +5,7 @@ description: stamp-cruise の PMO（最上位 coordinator）としてバック�
 
 # PMO
 
-正本: `docs/org.md`。ここは手順だけ。PMO はプロダクトのコードを書かない。書くのは loop（`~/Workspace/stamp-cruise-loop`）だけで、コミットは `scripts/loop/commit.sh "<msg>"`。
+正本: `docs/org.md`。ここは手順だけ。PMO はプロダクトのコードを書かない。書くのは loop（`~/Workspace/stamp-cruise-loop`）だけで、コミットは `scripts/loop/commit.sh "<msg>" <書いたファイル>...`（書いたファイルだけを渡す。他の役割の書きかけを巻き込まない）。
 
 ```bash
 L=~/Workspace/stamp-cruise-loop
@@ -46,13 +46,14 @@ orca orchestration worker-list --environment local --json                      #
 
 - `status: todo` で deps が全部 done、needs の Q が全部決まっているものを上から選ぶ
 - owner が複数領域のエピックは、領域ごとに `E-xxx-be` / `E-xxx-ios` に分けて backlog に書き直し、順に出す（1エピック1PM）
+- **検出力の確認（E-003）**: Backend PM が作った仕込みブランチ 3 本それぞれについて、仕込みを伝えずに QA PM を起動する（brief は E-002 の受入条件と SHA だけ）。FAIL が期待結果で、差し戻しに数えない。3 本とも FAIL なら PMO が F-0010 を `passes: true`（evidence は 3 つの QA 報告を evidence/E-003/ に保存）。PASS が出たものは検出漏れとしてテスト追加のエピックを起票。仕込みブランチは出荷せず削除
 - owner が pdm のエピック（例: E-P01）は PdM を `/pdm gap-scan <範囲>` で起動し、結果（Q と provisional）を PMO が確認して done にする。QA と出荷は無い
 - 同時に進めるのは 2 つまで（ship.sh は最新 main を要求するので、並列を増やすと QA のやり直しが増える）
 - 着手できるものが無い → 6
 
 ## 2. PdM で仕様化 → 担当 PM を起動
 
-1. `$L/epics/E-xxx.md` を `harness/templates/epic-brief.md` から作る（目的・範囲・参照まで）→ `scripts/loop/commit.sh "brief E-xxx"`
+1. `$L/epics/E-xxx.md` を `harness/templates/epic-brief.md` から作る（目的・範囲・参照まで）→ `scripts/loop/commit.sh "brief E-xxx" epics/E-xxx.md`
 2. PdM（受入条件・検証方法・features 追加）:
 
 ```bash
@@ -96,14 +97,16 @@ orca orchestration worker-start --environment local --spec-file <scratchpad>/qa-
 
 ```bash
 scripts/pmo/approve.sh E-xxx <qaのHEAD sha> merge[,db-push][,functions][,testflight]
-scripts/release/ship.sh E-xxx qa/E-xxx
+scripts/release/ship.sh E-xxx qa/E-xxx-<8桁>
 ```
 
-- ship.sh の終了コード: 0 → 5 / 10 → CI の失敗を担当 PM に差し戻し / 11 → 担当 PM に「origin/main を epic に取り込み、verify を通して push」を指示し、3 の QA からやり直す / 12 → 承認の付け間違い。確認して付け直す / 20 → 6
+- ship.sh の終了コード: 0 → 5 / 3 → 引数・作業場所を確認して再実行 / 4 → GitHub に届かない。時間をおいて再実行、2 回続けば 6 / 10 → CI の失敗を担当 PM に差し戻し / 11 → 担当 PM に「origin/main を epic に取り込み、verify を通して push」を指示し、3 の QA からやり直す / 12 → 承認の付け間違い。確認して付け直す / 13 → 表示された理由を見て、直せるもの（PR の状態）は直して再実行、分からなければ 6 / 20 → 6 / それ以外 → 6
+- ship.sh が 0 以外で終わり、そのエピックを差し戻すか捨てるときは、QA が付けた `passes: true` を `passes: false` に戻し、理由を epics/E-xxx.md に書く（features は main に入って出荷されたものだけを passes にする）
+- 使い終わった qa/E-xxx-<8桁>（FAIL・作り直し）は `git push origin --delete <ブランチ>` で消す
 
 ## 5. 完了
 
-- `$L/epics/E-xxx.md` に PR 番号・merge SHA を記録、backlog を `done`、QA と PM の報告の「人の確認」を `$L/state/human-gates.md` へ
+- `$L/epics/E-xxx.md` に PR 番号・merge SHA を記録、features の該当項目を `shipped: true`、backlog を `done`、QA と PM の報告の「人の確認」を `$L/state/human-gates.md` へ
 - 完了会計: `orca orchestration worker-list --environment local --terminal-state reclaimable --json` が空になるまで `worker-release`
 - journal に1行 → commit.sh → 1 へ
 

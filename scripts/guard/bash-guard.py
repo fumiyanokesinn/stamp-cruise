@@ -77,6 +77,7 @@ def main():
         r"\bgh\s+api\b.*(/merges?\b|/statuses/|/rulesets|/protection|/branches/)",
         r"\bgh\s+api\b.*(-X|--method)\s*(DELETE|PUT|PATCH)\b",
         r"\bcurl\b.*api\.github\.com", r"\bcurl\b.*supabase\.(co|com)",
+        r"\bget-credentials\b", r"\bsecurity\s+(find|dump|export)", r"\b(psql|pg_dump|pg_restore)\b.*(supabase\.(co|com)|pooler)",
     ]
     for p in forbidden:
         if re.search(p, c):

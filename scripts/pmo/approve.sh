@@ -21,5 +21,5 @@ gh api -X POST "repos/$(repo_slug)/statuses/$sha" -f state=success -f context="$
   -f description="kinds=$kinds epic=$epic${user_d:+ user=$user_d}" >/dev/null
 n=$(grep -cE '^A-[0-9]+ ' "$LOOP_DIR/state/approvals.md" || true); id=$(printf "A-%03d" $((n + 1)))
 echo "$id | kinds=$kinds | epic=$epic | sha=$sha | user=${user_d:--} | by=PMO | $(date -Iseconds)" >> "$LOOP_DIR/state/approvals.md"
-"$ROOT/scripts/loop/commit.sh" "approve $epic ($id)"
+"$ROOT/scripts/loop/commit.sh" "approve $epic ($id)" state/approvals.md
 echo "[approve] $id $epic ${sha:0:8} kinds=$kinds"

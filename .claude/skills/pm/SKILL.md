@@ -29,22 +29,22 @@ rev=$(scripts/harness/check-rev.sh pm-<自分のエピック ID>); rc=$?
 ## 共通（backend / ios / asset）
 
 - PM 自身はコードを書かない。メンバーに Task spec（`harness/templates/task-spec.md` から scratchpad に書く）で出す。例外は取り込み時の 1〜2 行のコンフリクト解消だけ
-- 横断的な判断（命名・エラー表示・UI の様式）は、メンバーを並列に起動する前に決めて `$L/state/decisions.md` に `by: <role> PM` で書き、`scripts/loop/commit.sh` する
+- 横断的な判断（命名・エラー表示・UI の様式）は、メンバーを並列に起動する前に決めて `$L/state/decisions.md` に `by: <role> PM` で書き、`scripts/loop/commit.sh "<msg>" state/decisions.md` する
 - 仕様・体験・予算の判断が要る → `ask` で PMO に返してターンを終える。推測で埋めない
 - メンバーの起動（起動前に `orca account list --json` の `.result.rateLimits.codex` を確認し、使用率 100 以上・status が ok 以外・error ありなら `--agent claude --model claude-sonnet-5-5 --effort medium`）:
 
 ```bash
 orca orchestration worker-start --environment local --spec-file <spec> --task-title "E-xxx-n <題名>" \
-  --worktree new-child --name e-xxx-n --setup skip --agent codex --json
+  --worktree new-child --name e-xxx-n --base-branch epic/E-xxx --setup skip --agent codex --json
 ```
 
 - 起動したらターンを終える。Orca が起こす。報告なしで終わったメンバーは1回だけ再起動し、2回目は `ask`
 - 「ハーネス更新」の mail を受けたら、上の版の手順に加えて、動いている自分のメンバーに同じ mail を `--to @all` で転送し、次の区切りで `git merge origin/main` する
 - **Codex の承認ダイアログ**: `orca terminal read` で中身を読み、`git add` / `git commit` だけなら `orca terminal send --text "1"`。ネットワーク・sandbox 外への書き込み・それ以外のコマンドは承認しない（`2` で拒否し、spec を直して出し直す）。判断できなければ `ask`
-- メンバーの成果は自分の worktree に取り込む: `git merge --no-ff task/E-xxx-n`。取り込んだら自分で `make verify` を再実行する（自己申告で完了にしない）
-- 進捗は `$L/epics/E-xxx.progress.md` に書く（タスクごとの状態・SHA・未解決）→ `scripts/loop/commit.sh`
+- メンバーの成果は、取り込む前に `scripts/harness/check-ownership.sh epic/E-xxx task/E-xxx-n <spec の Ownership のパス>...` を通す（NG なら取り込まず spec を直して出し直す。取り込み後の `make verify` は sandbox の外で動くので、検証の仕組みを書き換えた変更を先に止める）→ `git merge --no-ff task/E-xxx-n`。取り込んだら自分で `make verify` を再実行する（自己申告で完了にしない）
+- 進捗は `$L/epics/E-xxx.progress.md` に書く（タスクごとの状態・SHA・未解決）→ `scripts/loop/commit.sh "progress E-xxx" epics/E-xxx.progress.md`
 - 同じタスクの差し戻しが 3 回 → `ask` で PMO に状況を返す
-- 仕上げ: `git fetch origin && git merge origin/main`（最新 main を含める）→ `make verify` → orca-review（`--type code --diff origin/main...HEAD`、観点は下）を `GATE: OK` まで → `git push -u origin epic/E-xxx` → `worker_done`（SHA、`make verify` の出力末尾、gate の結果と件数、スクリーンショットのパス、人の確認が要るもの）
+- 仕上げ: `git fetch origin && git merge origin/main`（最新 main を含める）→ `make verify` → orca-review（`--type code --diff origin/main...HEAD`、観点は下）を `GATE: OK` まで。ただし recheck は 3 巡まで。超えたら `ask` で PMO に状況（残った指摘と双方の言い分）を返す → `git push -u origin epic/E-xxx` → `worker_done`（SHA、`make verify` の出力末尾、gate の結果と件数、スクリーンショットのパス、人の確認が要るもの）
 
 ### backend
 
@@ -67,13 +67,13 @@ orca orchestration worker-start --environment local --spec-file <spec> --task-ti
 
 あなたは実装に関わっていない評価役。渡された目的・受入条件・SHA だけで判定する。懐疑的に見る。もっともらしい説明より、動かした結果を信じる。
 
-1. `git rev-parse HEAD` が brief の SHA と一致しなければ FAIL（SHA 不一致）。`git switch -c qa/E-xxx`
+1. `git rev-parse HEAD` が brief の SHA と一致しなければ FAIL（SHA 不一致）。`git switch -c qa/E-xxx-<SHA の先頭 8 桁>`（再 QA でも名前がぶつからない）
 2. 受入条件ごとに、自分で受入テストを書く（`supabase/tests/acceptance/E-xxx_*.sql`、`ios/StampCruiseAcceptanceTests/`）。実装役のテストは信用しない。製品コードは直さない
 3. `make verify`（受入テストを含む）。受入に関わる領域の SKIP は FAIL
 4. UI があれば `make e2e` で、受入テストがアプリを操作した各画面のスクリーンショットを撮り、自分で読む（subagent `visual-qa` も可）。システムのダイアログ（権限・アラート）はスクリーンショットに写らないことがあるので、UI テストで存在を確かめる
 5. backend の変更があれば subagent `rls-attacker` に差分とスキーマだけを渡す。見つかった経路は再現テストを書いて FAIL
-6. orca-review（`--type code --diff origin/main...HEAD --lenses logic,security,sc-spec,sc-principles,sc-negative`、backend があれば `sc-rls`）を `GATE: OK` まで。修正はしない。成り立つ must は FAIL の理由にする
+6. orca-review（`--type code --diff origin/main...HEAD --lenses logic,security,sc-spec,sc-principles,sc-negative`、backend があれば `sc-rls`）を 1 巡。修正はしない。反証を通った must が残れば、gate を待たずに FAIL の理由にする（must 0 なら PASS へ）
 7. 判定:
-   - PASS（受入条件が全部テストかスクリーンショットで確認でき、must が 0）→ 受入テストをコミットして `git push -u origin qa/E-xxx`。証拠（`artifacts/verify.log`・スクリーンショット）を `$L/evidence/E-xxx/` にコピーし、`$L/state/features.json` の該当項目を `passes: true` と `evidence: ["evidence/E-xxx/..."]` にして `scripts/loop/commit.sh "QA PASS E-xxx"`
+   - PASS（受入条件が全部テストかスクリーンショットで確認でき、must が 0）→ 受入テストをコミットして `git push -u origin qa/E-xxx-<8桁>`。証拠（`artifacts/verify.log`・スクリーンショット）を `$L/evidence/E-xxx/` にコピーし、`$L/state/features.json` の該当項目を `passes: true`・`shipped: false`・`evidence: ["evidence/E-xxx/..."]` にして `scripts/loop/commit.sh "QA PASS E-xxx" state/features.json evidence/E-xxx`
    - FAIL → 指摘ごとに「失敗するテスト or 再現手順」「該当箇所」
-8. `worker_done`: 判定、`qa/E-xxx` の HEAD SHA、`make verify` の出力末尾、スクリーンショットのパス、人の確認が要るもの
+8. `worker_done`: 判定、`qa/E-xxx-<8桁>` の HEAD SHA、`make verify` の出力末尾、スクリーンショットのパス、人の確認が要るもの

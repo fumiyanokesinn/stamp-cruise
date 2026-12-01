@@ -21,7 +21,7 @@ rev=$(scripts/harness/check-rev.sh harness-pmo) || true
 
 - `~/Workspace/stamp-cruise-loop/state/harness-findings.md` の `status=open` を、severity（high → mid）、同じ原因の指摘の数の順に並べ、1 回の実行で扱うのは 1 件（関連する指摘はまとめてよい）
 - 元の報告（`audits/`・`evaluations/`）を読み、指摘が今も成り立つかを最新の metrics とセッション要約で確かめる。成り立たなければ `status=rejected`（理由）
-- 選んだ行を `status=in_progress` にして `scripts/loop/commit.sh`
+- 選んだ行を `status=in_progress` にして `scripts/loop/commit.sh "harness H-xxx" state/harness-findings.md`
 
 ## 2. 外部の一次情報を調べる
 
@@ -47,7 +47,7 @@ subagent（`model: opus`）に、指摘の内容と現在のハーネスの該�
 
 ## 5. 承認を依頼して終える
 
-- `state/harness-findings.md` の行を `status=ready_for_approval | pr=#n` にして commit.sh
+- `state/harness-findings.md` の行を `status=ready_for_approval | pr=#n` にして `scripts/loop/commit.sh "harness H-xxx" state/harness-findings.md epics/H-xxx.md`
 - 強制層（`harness/enforcement-paths.txt`）に触れる場合は、`state/open-questions.md` に「H-xxx を適用してよいか」を推奨案つきで起票する（user の決定が必要）
 - PMO に知らせる: `orca orchestration send --to @worktree:<stamp-cruise のメイン worktree の id> --subject "harness H-xxx ready" --body "PR #n。強制層: あり/なし"`（id は `orca worktree list --json` で path が `~/Workspace/stamp-cruise` のもの）
 - マージ後の効果確認は次回以降の実行で行う: `status=done` の行について、決めた数値が改善したかを metrics で確かめ、改善しなければ新しい指摘として起票する

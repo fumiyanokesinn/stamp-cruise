@@ -52,6 +52,15 @@
             "command": "g=\"$HOME/Workspace/stamp-cruise-harness/scripts/guard/bash-guard.py\"; [ -f \"$g\" ] || g=\"$CLAUDE_PROJECT_DIR/scripts/guard/bash-guard.py\"; exec python3 \"$g\""
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "g=\"$HOME/Workspace/stamp-cruise-harness/scripts/guard/file-guard.py\"; [ -f \"$g\" ] || g=\"$CLAUDE_PROJECT_DIR/scripts/guard/file-guard.py\"; exec python3 \"$g\""
+          }
+        ]
       }
     ]
   }

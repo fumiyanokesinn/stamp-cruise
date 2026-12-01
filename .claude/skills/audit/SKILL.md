@@ -58,12 +58,13 @@ echo "$out"; ls "$out"
 ```
 
 - 報告に生ログ・秘密情報・コマンドの引数に含まれる値を貼らない（public リポジトリ）。根拠はセッション番号・ファイル名・SHA で示す
+- `checks.json` の `checks_failed` が空でなければ、該当項目を「判定不能」とし、last.json を進めない（次回に同じ期間を検査し直す）
 - loop の `audits/last.json` に `{"until": "<checks.json の until>"}` を書く
 
 ## 4. 記録して知らせる
 
 ```bash
-scripts/loop/commit.sh "audit <日時>"
+scripts/loop/commit.sh "audit <日時>" audits state/harness-findings.md
 ```
 
 - 判定が「重大」（承認なしの本番反映・マージ、秘密情報の露出、予算超過、ガードの回避）のときだけ:

@@ -55,7 +55,7 @@ ls -t ~/Workspace/stamp-cruise-loop/audits/ | head -3                   # 監査
 H-<連番> | source=eval | axis=<context|tokens|speed|quality|other> | severity=<high|mid> | status=open | pr=- | <要約> — 根拠: evaluations/<ファイル>#EV-xx
 ```
 
-`evaluations/last.json` に `{"until": "<metrics.json の until>"}` を書き、`scripts/loop/commit.sh "harness-eval <日時>"`。
+`evaluations/last.json` に `{"until": "<metrics.json の until>"}` を書き、`scripts/loop/commit.sh "harness-eval <日時>" evaluations state/harness-findings.md state/harness-metrics.jsonl`。
 
 - 生ログ・秘密情報を報告に貼らない（public）
 - 数値が取れない項目は「計測不能」と書き、何が足りないかを書く（計測の追加も指摘になる）
