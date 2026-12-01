@@ -49,6 +49,63 @@ HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
+# 共有資源のロック（VERIFY_LOCK_DIR は一時ディレクトリ。本物のロックに触れない）
+LOCK="$ROOT/scripts/verify/with-lock.py"; LD="$T/locks"
+wait_file() { for _ in $(seq 50); do [ -s "$1" ] && return 0; sleep 0.1; done; return 1; }
+# 同時 2 本が重ならない
+overlap_cmd='mkdir "$1" 2>/dev/null || exit 9; sleep 1; rmdir "$1"'
+VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=10 python3 "$LOCK" o x -- sh -c "$overlap_cmd" _ "$T/marker" >/dev/null 2>&1 & p1=$!
+VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=10 python3 "$LOCK" o x -- sh -c "$overlap_cmd" _ "$T/marker" >/dev/null 2>&1 & p2=$!
+wait "$p1"; rc1=$?; wait "$p2"; rc2=$?
+[ "$rc1" = 0 ] && [ "$rc2" = 0 ] || { echo "  NG lock: 同時 2 本が重なる (rc=${rc1},${rc2})"; fail=1; }
+# ラッパーを SIGKILL しても、子が残ったまま次が 3 秒以内に取れる
+VERIFY_LOCK_DIR="$LD" python3 "$LOCK" k x -- sh -c 'echo $$ > "$1"; exec sleep 20' _ "$T/orphan.pid" >/dev/null 2>&1 & wp=$!
+wait_file "$T/orphan.pid" || { echo "  NG lock: kill 検査の子が起動しない"; fail=1; }
+kill -9 "$wp"; wait "$wp" 2>/dev/null
+VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=3 python3 "$LOCK" k x -- true >/dev/null 2>&1 || { echo "  NG lock: SIGKILL 後に取得できない"; fail=1; }
+[ -s "$T/orphan.pid" ] && kill "$(cat "$T/orphan.pid")" 2>/dev/null
+# 保持中の取得は期限で FAIL し、holder を出す
+VERIFY_LOCK_DIR="$LD" python3 "$LOCK" t x -- sleep 20 >/dev/null 2>&1 & hp=$!
+wait_file "$LD/t.holder" || { echo "  NG lock: holder が書かれない"; fail=1; }
+out=$(VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=2 python3 "$LOCK" t x -- true 2>/dev/null); rc=$?
+{ [ "$rc" != 0 ] && [[ "$out" == *"RESULT x FAIL"* ]] && [[ "$out" == *timeout* ]] && [[ "$out" == *"pid=${hp} "* ]]; } || { echo "  NG lock: タイムアウトの出力 (rc=${rc}): ${out}"; fail=1; }
+kill "$hp" 2>/dev/null; wait "$hp" 2>/dev/null
+# ラッパーへの SIGTERM・SIGHUP は孫まで届く
+for sig in TERM HUP; do
+  pidfile="$T/grandchild-${sig}.pid"
+  VERIFY_LOCK_DIR="$LD" python3 "$LOCK" g x -- sh -c 'sleep 20 & echo $! > "$1"; wait' _ "$pidfile" >/dev/null 2>&1 & gp=$!
+  wait_file "$pidfile" || { echo "  NG lock: SIG${sig} 検査の孫が起動しない"; fail=1; }
+  kill -"$sig" "$gp"; wait "$gp" 2>/dev/null
+  gc=$(cat "$pidfile" 2>/dev/null)
+  for _ in $(seq 20); do kill -0 "$gc" 2>/dev/null || break; sleep 0.1; done
+  if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then echo "  NG lock: SIG${sig} 後に孫が残る"; fail=1; kill "$gc" 2>/dev/null; fi
+done
+# 配線: 実 db.sh 2 本をスタブ supabase で走らせ、status・reset・test が割り込まれない
+mkdir -p "$T/stub"
+cat > "$T/stub/supabase" <<'STUB'
+#!/bin/sh
+case "$1 $2" in
+  "status "|"db reset"|"test db")
+    mkdir "$STUB_DIR/busy" 2>/dev/null || exit 1
+    call="$1${2:+ $2}"; echo "$call" >> "$STUB_DIR/calls"
+    if [ "$1" = status ]; then sleep 0.3; else sleep 1; fi
+    rmdir "$STUB_DIR/busy" ;;
+  *) exit 1 ;;
+esac
+STUB
+chmod +x "$T/stub/supabase"
+db_bash=bash; [ -x /bin/bash ] && db_bash=/bin/bash
+env -u SC_LOCK_HELD_db PATH="$T/stub:$PATH" STUB_DIR="$T/stub" VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=15 "$db_bash" "$ROOT/scripts/verify/db.sh" >"$T/db1.log" 2>&1 & p1=$!
+env -u SC_LOCK_HELD_db PATH="$T/stub:$PATH" STUB_DIR="$T/stub" VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=15 "$ROOT/scripts/verify/db.sh" >"$T/db2.log" 2>&1 & p2=$!
+wait "$p1"; rc1=$?; wait "$p2"; rc2=$?
+calls=$(tr '\n' ',' < "$T/stub/calls" 2>/dev/null)
+{ [ "$rc1" = 0 ] && [ "$rc2" = 0 ] && [ "$calls" = "status,db reset,test db,status,db reset,test db," ]; } || { echo "  NG lock: db.sh 2 本が直列にならない (rc=${rc1},${rc2} calls=${calls})"; tail -3 "$T/db1.log" "$T/db2.log"; fail=1; }
+# 配線: app.sh・e2e.sh は sim.sh を呼ぶ前にロックを取る
+for area in app e2e; do
+  lock_line=$(grep -n "^with_lock sim ${area} " "$ROOT/scripts/verify/${area}.sh" | head -1 | cut -d: -f1)
+  sim_line=$(grep -n 'scripts/verify/sim\.sh' "$ROOT/scripts/verify/${area}.sh" | head -1 | cut -d: -f1)
+  { [ -n "$lock_line" ] && [ -n "$sim_line" ] && [ "$lock_line" -lt "$sim_line" ]; } || { echo "  NG lock: ${area}.sh が sim.sh の前に with_lock sim を呼ばない"; fail=1; }
+done
 # 作業ツリーの鍵検査と xcresult の件数検査
 if command -v gitleaks >/dev/null 2>&1; then
   leak_repo="$T/gitleaks-repo"
