@@ -16,3 +16,5 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-01 | E-P01 | PdM follow-up も完了（D-045 (PdM provisional) で Q-002 の押し直し規定を記録）。PMO の D-045 と同番号・同趣旨で重複（H-011 の再発。採番の仕組みが入るまで並行書き込みのたびに起きる）。PdM 端末を解放 | E-000/E-001 の PM 待ち。並列 2 本のため E-030 は空き次第
 - 2026-12-01 | E-000 | Backend PM の curl（ローカル Auth signup、127.0.0.1:54321）が user 個人の curl 送信確認 hook で確認待ちになった。PMO は user の hook を代わりに承認せず deny（受入条件 6 は QA で確認、PM は未実施と報告）。G-001 を human-gates に積む | Backend PM 続行
 - 2026-12-01 | E-000 | Backend PM の ask: supabase start のローカル鍵（gitignore 対象の supabase/.temp/）を static.sh の gitleaks dir が拾い static FAIL。PMO 判断 A（ignore 対象を除外）で H-012 起票。E-000 は push・worker_done まで進め、QA は H-012 マージ後 | H-012 待ち
+- 2026-12-01 | E-000 | Backend PM worker_done（epic/E-000 dac0ec4、verify-db PASS・functions SKIP・static FAIL は H-012、orca-review GATE OK 指摘 0、AC6 の curl は未実施）。QA は H-012 マージ後。手順のずれを H-014 に起票 | H-012 待ち
+- 2026-12-01 | E-001 | iOS PM の ask: app.sh の -quiet で単体テスト件数が出ず AC5 を verify 出力で判定できない → PMO 判断 B、H-013 起票。epic/E-001 eaaf706（verify PASS、GATE OK、visual-qa PASS） | H-013 待ち
