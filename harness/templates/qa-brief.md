@@ -1,4 +1,5 @@
 Role: qa PM
+Mode: normal   # PMO が検出力の確認（E-003）で使うときだけ detection
 Epic: E-xxx <題名>
 Skill: /pm qa を最初に読み込み、その手順に従う
 

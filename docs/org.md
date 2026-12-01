@@ -29,7 +29,7 @@ user（仕様・体験・予算・契約・人の確認）
 - **PMO**: バックログの優先順位、エピックの発注、承認（`scripts/pmo/approve.sh`）、出荷（`scripts/release/ship.sh`）、user への報告。プロダクトのコードは書かない。書くのは loop だけ
 - **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきで user に質問する。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
 - **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`、`state/decisions.md`（そのエピック内の横断的な実装判断を `by: <role> PM` で追記）
-- **QA PM**: 実装に関わらない評価役。epic の SHA から `qa/E-xxx` ブランチを作り、受入条件から自分で受入テスト（`supabase/tests/acceptance/`、`ios/StampCruiseAcceptanceTests/`）を書いて、シミュレーターでアプリを操作して確かめる。製品コードは直さない。PASS なら `qa/E-xxx` を push し、その HEAD が出荷候補になる。features.json の `passes` と証拠（`evidence/E-xxx/`）を書けるのは QA PM だけ
+- **QA PM**: 実装に関わらない評価役。epic の SHA から `qa/E-xxx-<SHA 先頭 8 桁>` ブランチを作り、受入条件から自分で受入テスト（`supabase/tests/acceptance/`、`ios/StampCruiseAcceptanceTests/`）を書いて、シミュレーターでアプリを操作して確かめる。製品コードは直さない。PASS なら `qa/E-xxx-<8桁>` を push し、その HEAD が出荷候補になる。features.json の `passes` と証拠（`evidence/E-xxx/`）を書けるのは QA PM だけ
 - **Harness Evaluator（評価役）**: 決まりが良い結果を出しているかを、文脈量・トークン使用量・作業量に対する速度・品質の 4 軸で、数値と傾向から評価する。指摘だけを出す（`state/harness-findings.md`）
 - **Harness PMO（ハーネス改善役）**: 監査役・評価役の指摘を受け、Anthropic などの一次情報を調べて改善案を作り、メンバーに実装させ、レビューを通して PR にする。承認・出荷は PMO。強制層（`harness/enforcement-paths.txt`）に触れる変更は user の決定が必要（自分を審査する仕組みを自分で書き換えて通せないようにする）
 - **Auditor**: ハーネスどおりに動いたかを、セッション履歴・git・承認・ガード記録から定期的に評価する。PMO の指揮下に置かない（PMO も監査対象）。書くのは loop の `audits/` だけ。照合項目は `harness/audit-checklist.md`
@@ -69,7 +69,7 @@ user（仕様・体験・予算・契約・人の確認）
 2. PdM: 受入条件と検証方法を確定し、features.json に項目を足す。user 判断が要る穴が出たら blocked
 3. 担当 PM: タスクに分け、Codex に実装させ、epic ブランチに取り込み、`make verify` と orca-review を通して push → `worker_done`
 4. PMO: 報告の SHA で `make verify` を自分で再実行 → QA PM を起動
-5. QA PM: 受入テストとシミュレーター操作で判定 → PASS なら `qa/E-xxx` を push、features と証拠を loop に記録
+5. QA PM: 受入テストとシミュレーター操作で判定 → PASS なら `qa/E-xxx-<8桁>` を push、features と証拠を loop に記録
 6. PMO: `approve.sh` → `ship.sh` → 結果で次へ（終了コードごとの対応は上のとおり）
 7. PMO: backlog・journal を更新、人の確認が要るものを human-gates に積む
 

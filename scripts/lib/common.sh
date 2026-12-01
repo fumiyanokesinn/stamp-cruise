@@ -5,6 +5,10 @@ MAIN_CHECKOUT="$HOME/Workspace/stamp-cruise"      # PMO の作業場所（メイ
 LOOP_DIR="$HOME/Workspace/stamp-cruise-loop"      # ループ状態（ブランチ loop）
 STATE_DIR="$HOME/.local/state/stamp-cruise"       # 台帳・ガード記録（git 管理外、全 worktree 共通）
 APPROVAL_CONTEXT="pmo/approval"
+CLEANUPS=()   # 終了時の後始末。trap を上書きせず add_cleanup で積む
+run_cleanups() { local rc=$? c; for c in "${CLEANUPS[@]:-}"; do if [ -n "$c" ]; then eval "$c" || true; fi; done; exit "$rc"; }   # 終了コードを保つ
+trap run_cleanups EXIT
+add_cleanup() { CLEANUPS+=("$1"); }
 die() { echo "[$(basename "$0")] REFUSED: $*" >&2; exit "${2:-3}"; }
 
 require_pmo_checkout() {  # PMO の作業場所（メイン checkout・main ブランチ）から実行されていること
@@ -38,7 +42,7 @@ load_cred() {  # $1=service → ADMIN_USER / ADMIN_PASSWORD（値は出力しな
 with_sha_worktree() {  # $1=sha → 承認 SHA の一時 worktree を作って cd する（ローカル main の状態に依存しない）。終了時に消す
   local wt; wt=$(mktemp -d)/w
   git -C "$MAIN_CHECKOUT" worktree add -q --detach "$wt" "$1"
-  trap "git -C '$MAIN_CHECKOUT' worktree remove --force '$wt' 2>/dev/null || true" EXIT
+  add_cleanup "git -C '$MAIN_CHECKOUT' worktree remove --force '$wt' 2>/dev/null || true"
   cd "$wt"
 }
 

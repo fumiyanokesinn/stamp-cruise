@@ -40,7 +40,7 @@ subagent（`model: opus`）に、指摘の内容と現在のハーネスの該�
 
 ## 4. 実装・検証・レビュー
 
-1. ブランチ `harness/H-xxx`。メンバーに実装させ、自分の worktree に取り込む
+1. ブランチ `harness/H-xxx`。メンバーに実装させ、取り込む前に `scripts/harness/check-ownership.sh --harness harness/H-xxx <member-branch> <Ownership のパス>...` を通してから自分の worktree に取り込む
 2. `make verify`（`harness-selftest` を含む）を自分で再実行
 3. `orca-review`（`--type code --diff origin/main...HEAD --lenses logic,security,failure,harness-anthropic`）を `GATE: OK` まで
 4. `git push -u origin harness/H-xxx`、`gh pr create --base main`（本文: 指摘・根拠 URL・確かめ方・強制層に触れるか）
@@ -48,7 +48,7 @@ subagent（`model: opus`）に、指摘の内容と現在のハーネスの該�
 ## 5. 承認を依頼して終える
 
 - `state/harness-findings.md` の行を `status=ready_for_approval | pr=#n` にして `scripts/loop/commit.sh "harness H-xxx" state/harness-findings.md epics/H-xxx.md`
-- 強制層（`harness/enforcement-paths.txt`）に触れる場合は、`state/open-questions.md` に「H-xxx を適用してよいか」を推奨案つきで起票する（user の決定が必要）
+- 強制層（`harness/enforcement-paths.txt`）に触れる場合は、`state/open-questions.md` に「H-xxx（SHA 先頭 8 桁）を適用してよいか」を推奨案つきで起票する。user が答えたら PdM が `D-xxx (user, 日付): H-xxx <SHA 8 桁> を適用する` の形で記録し、PMO の approve.sh は D 行の照合と画面の確認ダイアログの両方を求める
 - PMO に知らせる: `orca orchestration send --to @worktree:<stamp-cruise のメイン worktree の id> --subject "harness H-xxx ready" --body "PR #n。強制層: あり/なし"`（id は `orca worktree list --json` で path が `~/Workspace/stamp-cruise` のもの）
 - マージ後の効果確認は次回以降の実行で行う: `status=done` の行について、決めた数値が改善したかを metrics で確かめ、改善しなければ新しい指摘として起票する
 

@@ -9,10 +9,10 @@ check_released_sha "$1"
 with_sha_worktree "$1"
 load_cred stamp-cruise-asc   # ADMIN_USER="<KeyID>:<IssuerID>"、ADMIN_PASSWORD=.p8 の base64
 key_id="${ADMIN_USER%%:*}"; issuer="${ADMIN_USER##*:}"
-tmp=$(mktemp -d); trap 'rm -rf "$tmp"; git -C "$MAIN_CHECKOUT" worktree prune' EXIT; chmod 700 "$tmp"
+tmp=$(mktemp -d); chmod 700 "$tmp"; add_cleanup "rm -rf '$tmp'"
 printf '%s' "$ADMIN_PASSWORD" | base64 -d > "$tmp/AuthKey.p8"
 make gen >/dev/null
-build=$(git rev-list --count HEAD)
+build=$(date -u +%Y%m%d%H%M)   # 単調増加（エピックのコミット数に依存しない）
 auth=(-allowProvisioningUpdates -authenticationKeyPath "$tmp/AuthKey.p8" -authenticationKeyID "$key_id" -authenticationKeyIssuerID "$issuer")
 xcodebuild archive -project ios/StampCruise.xcodeproj -scheme StampCruise -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$tmp/app.xcarchive" CURRENT_PROJECT_VERSION="$build" "${auth[@]}" -quiet

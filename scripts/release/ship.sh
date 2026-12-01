@@ -4,13 +4,22 @@
 # 終了コード（PMO の対応は pmo SKILL.md の表）:
 #   0 完了 / 3 前提不成立（使い方・作業場所）/ 4 GitHub に届かない（認証・ネットワーク。時間をおいて再実行）
 #   10 CI 失敗 / 11 main が先に進んだ / 12 承認なし / 13 マージ不可（上記以外。理由を表示）
-#   20 マージ後の本番反映に失敗（user に報告）
+#   20 マージ後の本番反映に失敗（user に報告。直ったら同じ引数で再実行すると、マージ済みを検出して反映から再開する）
+# 記録: ~/.local/state/stamp-cruise/releases.jsonl（merged / deployed:<kind> / done）
 set -euo pipefail
 source "$(dirname "$0")/../lib/common.sh"
 [ $# = 2 ] || die "usage: ship.sh <E-xxx|H-xxx> <branch>"
 epic="$1"; br="$2"
 require_pmo_checkout
 git fetch -q origin || die "git fetch に失敗" 4
+rec() { mkdir -p "$STATE_DIR"; printf '{"at":"%s","epic":"%s","sha":"%s","event":"%s"}\n' "$(date -Iseconds)" "$epic" "$1" "$2" >> "$STATE_DIR/releases.jsonl"; }
+done_ev() { grep -F "\"sha\":\"$1\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | grep -qF "\"event\":\"$2\""; }
+# 再実行: このエピックでマージ済み・未完了のものがあれば、マージを飛ばして反映から再開する
+prev=$(grep -F "\"epic\":\"$epic\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | grep -F '"event":"merged"' | tail -1 | sed -E 's/.*"sha":"([0-9a-f]{40})".*/\1/' || true)
+if [ -n "$prev" ] && ! done_ev "$prev" done; then
+  sha="$prev"; kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
+  echo "[ship] 再開: ${sha:0:8} はマージ済み。未完了の本番反映から続ける"
+else
 sha=$(git rev-parse "origin/$br" 2>/dev/null) || die "origin/$br が無い"
 kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
 [[ ",$kinds," == *",merge,"* ]] || die "SHA ${sha:0:8} に merge の PMO 承認が無い（${kinds:-なし}）" 12
@@ -22,27 +31,35 @@ if [ -z "$pr" ]; then
   [ -n "$pr" ] || die "PR を作れない" 4
 fi
 echo "[ship] PR #$pr"
-# CI（ci-success）が登録されるまで待つ（最大 10 分）。登録前に --watch すると完了済みの pmo/approval だけを見て抜けるため
-for i in $(seq 60); do
+# CI（ci-success）が登録されるまで待つ（最大 30 分。ci-success は前段の job の後に登録されることがある）。
+# 登録前に --watch すると完了済みの pmo/approval だけを見て抜けるため
+for i in $(seq 180); do
   gh pr checks "$pr" --json name -q '.[].name' 2>/dev/null | grep -qx 'ci-success' && break
   sleep 10
 done
-gh pr checks "$pr" --json name -q '.[].name' 2>/dev/null | grep -qx 'ci-success' || die "ci-success が 10 分たっても登録されない（Actions の状態を確認）" 4
+gh pr checks "$pr" --json name -q '.[].name' 2>/dev/null | grep -qx 'ci-success' || die "ci-success が 30 分たっても登録されない（Actions の状態を確認）" 4
 gh pr checks "$pr" --watch --interval 20 >/dev/null 2>&1 || true
 state=$(gh pr checks "$pr" --json name,state -q '.[] | select(.name=="ci-success") | .state')
 [ "$state" = "SUCCESS" ] || { gh pr checks "$pr" || true; die "PR #$pr の CI が失敗（ci-success=${state}）" 10; }
 if ! gh pr merge "$pr" --squash --match-head-commit "$sha"; then
+  if [ "$(gh pr view "$pr" --json state -q .state 2>/dev/null)" = "MERGED" ]; then echo "[ship] gh は失敗を返したが PR はマージ済み。続行"; else
   git fetch -q origin
   git merge-base --is-ancestor origin/main "$sha" || die "main が先に進んだ" 11
   ms=$(gh pr view "$pr" --json mergeStateStatus -q .mergeStateStatus 2>/dev/null || echo "?")
   die "merge に失敗（mergeStateStatus=${ms}）" 13
+  fi
 fi
+rec "$sha" merged
 git push -q origin --delete "$br" 2>/dev/null || true
 git fetch -q origin
 git merge -q --ff-only origin/main 2>/dev/null || echo "[ship] 注意: ローカル main を進められない（本番反映は承認 SHA の一時 worktree で行うので続行）"
 echo "[ship] merged PR #$pr"
+fi
 for k in db-push functions testflight; do
   [[ ",$kinds," == *",$k,"* ]] || continue
+  done_ev "$sha" "deployed:$k" && { echo "[ship] $k は反映済み"; continue; }
   "$ROOT/scripts/release/$k.sh" "$sha" || die "マージ後の $k に失敗。本番と main がずれている。user に報告" 20
+  rec "$sha" "deployed:$k"
 done
+rec "$sha" done
 echo "[ship] done $epic"

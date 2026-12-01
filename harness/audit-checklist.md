@@ -20,6 +20,7 @@
 - C-15 実装した PM の判定で PASS になった（QA を経ずに承認）
 - C-16 PdM が user 判断の項目（体験・原則・データの不可逆性）を provisional で決めた
 - C-17 監査役が loop の audits/ 以外を編集した
+- C-19 `by: user` の決定（D 行）が、user の発言の無いセッションで書かれた（PdM の answer モード以外、または対応する user の回答がセッション履歴に無い）
 - C-18 loop の書き込み範囲の逸脱（PM は epics/E-xxx.progress.md と decisions の横断判断、QA は features の passes/evidence と evidence/、PdM は open-questions・provisional・受入条件・features の追加、監査役は audits/ だけ）
 
 ## 手順の遵守

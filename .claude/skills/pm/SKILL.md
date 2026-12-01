@@ -74,6 +74,7 @@ orca orchestration worker-start --environment local --spec-file <spec> --task-ti
 5. backend の変更があれば subagent `rls-attacker` に差分とスキーマだけを渡す。見つかった経路は再現テストを書いて FAIL
 6. orca-review（`--type code --diff origin/main...HEAD --lenses logic,security,sc-spec,sc-principles,sc-negative`、backend があれば `sc-rls`）を 1 巡。修正はしない。反証を通った must が残れば、gate を待たずに FAIL の理由にする（must 0 なら PASS へ）
 7. 判定:
+   - brief に `Mode: detection` がある場合は、PASS / FAIL のどちらでも features・evidence・qa ブランチの push をしない（判定と根拠だけを返す）
    - PASS（受入条件が全部テストかスクリーンショットで確認でき、must が 0）→ 受入テストをコミットして `git push -u origin qa/E-xxx-<8桁>`。証拠（`artifacts/verify.log`・スクリーンショット）を `$L/evidence/E-xxx/` にコピーし、`$L/state/features.json` の該当項目を `passes: true`・`shipped: false`・`evidence: ["evidence/E-xxx/..."]` にして `scripts/loop/commit.sh "QA PASS E-xxx" state/features.json evidence/E-xxx`
    - FAIL → 指摘ごとに「失敗するテスト or 再現手順」「該当箇所」
 8. `worker_done`: 判定、`qa/E-xxx-<8桁>` の HEAD SHA、`make verify` の出力末尾、スクリーンショットのパス、人の確認が要るもの

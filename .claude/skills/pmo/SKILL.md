@@ -45,8 +45,9 @@ orca orchestration worker-list --environment local --json                      #
 ## 1. エピックを選ぶ
 
 - `status: todo` で deps が全部 done、needs の Q が全部決まっているものを上から選ぶ
+- owner が harness のエピック（`.github/`・`scripts/` などハーネスの変更）は PM に出さず、`state/harness-findings.md` に `source=pmo` で起票してハーネス PMO に回し、backlog は H 番号を書いて `blocked(H-xxx)` にする
 - owner が複数領域のエピックは、領域ごとに `E-xxx-be` / `E-xxx-ios` に分けて backlog に書き直し、順に出す（1エピック1PM）
-- **検出力の確認（E-003）**: Backend PM が作った仕込みブランチ 3 本それぞれについて、仕込みを伝えずに QA PM を起動する（brief は E-002 の受入条件と SHA だけ）。FAIL が期待結果で、差し戻しに数えない。3 本とも FAIL なら PMO が F-0010 を `passes: true`（evidence は 3 つの QA 報告を evidence/E-003/ に保存）。PASS が出たものは検出漏れとしてテスト追加のエピックを起票。仕込みブランチは出荷せず削除
+- **検出力の確認（E-003）**: Backend PM が作った仕込みブランチ 3 本それぞれについて、仕込みを伝えずに QA PM を起動する（brief は E-002-be の受入条件と仕込みブランチの SHA、それに `Mode: detection` の 1 行。QA には仕込みであることは伝えない）。FAIL が期待結果で、差し戻しに数えない。3 本とも FAIL なら PMO が F-0010 を `passes: true`（evidence は 3 つの QA 報告を evidence/E-003/ に保存）。PASS が出たものは検出漏れとしてテスト追加のエピックを起票。仕込みブランチは出荷せず削除
 - owner が pdm のエピック（例: E-P01）は PdM を `/pdm gap-scan <範囲>` で起動し、結果（Q と provisional）を PMO が確認して done にする。QA と出荷は無い
 - 同時に進めるのは 2 つまで（ship.sh は最新 main を要求するので、並列を増やすと QA のやり直しが増える）
 - 着手できるものが無い → 6
