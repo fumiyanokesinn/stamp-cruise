@@ -12,3 +12,4 @@ supabase/.temp/
 *.p8
 *.mobileprovision
 assets/source/**/*.tmp
+ios/signing.local

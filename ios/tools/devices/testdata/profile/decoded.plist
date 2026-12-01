@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- security cms -D の出力の形をまねた作り物。実物のプロファイルをコピーしない -->
+<plist version="1.0">
+<dict>
+	<key>CreationDate</key>
+	<date>2026-12-01T03:00:00Z</date>
+	<key>DeveloperCertificates</key>
+	<array>
+		<data>dGVzdC1jZXJ0aWZpY2F0ZQ==</data>
+	</array>
+	<key>ExpirationDate</key>
+	<date>2026-12-07T18:42:00Z</date>
+	<key>ProvisionedDevices</key>
+	<array>
+		<string>TEST-UDID-0011</string>
+		<string>TEST-UDID-0021</string>
+		<string>TEST-UDID-0033</string>
+	</array>
+	<key>TeamIdentifier</key>
+	<array>
+		<string>TESTTEAM01</string>
+	</array>
+</dict>
+</plist>
