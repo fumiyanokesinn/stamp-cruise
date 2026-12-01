@@ -44,10 +44,45 @@ final class HomeSessionTests: XCTestCase {
         XCTAssertEqual(session.phase, .empty(StubHomeGateway.today))
     }
 
+    func testEveryFailedStampIsAnnounced() async {
+        var announced: [String] = []
+        let session = makeSession(gateway: StubHomeGateway(failingStamps: 2)) { announced.append($0) }
+
+        await session.start()
+        await session.tap(slotKey)
+        await session.tap(slotKey)
+
+        XCTAssertEqual(announced, [HomeText.offline, HomeText.offline])
+    }
+
+    func testSuccessfulAndIgnoredTapsAreNotAnnounced() async {
+        var announced: [String] = []
+        let session = makeSession(gateway: StubHomeGateway(failingStamps: 1)) { announced.append($0) }
+        await session.start()
+        let other = SlotKey(routineId: UUID(), memberId: UUID())
+
+        await session.tap(slotKey)
+        await session.tap(other)
+        // 押印済みの丸。案内が残っていても読み直さない
+        await session.tap(other)
+
+        XCTAssertEqual(announced, [HomeText.offline])
+        XCTAssertEqual(session.store.slotState(other), .stamped)
+    }
+
     func testShowsLoadingBeforeSignInFinishes() {
         let session = HomeSession(store: HomeStore(gateway: StubHomeGateway())) {}
 
         XCTAssertEqual(session.phase, .loading)
+    }
+
+    private let slotKey = SlotKey(routineId: UUID(), memberId: UUID())
+
+    private func makeSession(
+        gateway: StubHomeGateway,
+        announce: @escaping @MainActor (String) -> Void
+    ) -> HomeSession {
+        HomeSession(store: HomeStore(gateway: gateway), announce: announce) {}
     }
 }
 
@@ -56,9 +91,11 @@ private actor StubHomeGateway: HomeGateway {
 
     private(set) var loadCount = 0
     private var failingLoads: Int
+    private var failingStamps: Int
 
-    init(failingLoads: Int = 0) {
+    init(failingLoads: Int = 0, failingStamps: Int = 0) {
         self.failingLoads = failingLoads
+        self.failingStamps = failingStamps
     }
 
     func loadHome() async throws -> HomeData {
@@ -70,5 +107,10 @@ private actor StubHomeGateway: HomeGateway {
         return HomeData(today: Self.today, members: [], routines: [], assignees: [], stamps: [])
     }
 
-    func stamp(_ key: SlotKey, date: FamilyDay, clientId: UUID) async throws {}
+    func stamp(_ key: SlotKey, date: FamilyDay, clientId: UUID) async throws {
+        if failingStamps > 0 {
+            failingStamps -= 1
+            throw HomeGatewayError.transport
+        }
+    }
 }

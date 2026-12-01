@@ -29,7 +29,9 @@ struct HomeScreen: View {
             if let today = session.store.today {
                 HomeDayView(today: today) {
                     ForEach(snapshot.rows, id: \.routineId) { row in
-                        RoutineRowView(row: row, store: session.store)
+                        RoutineRowView(row: row, store: session.store) { key in
+                            Task { await session.tap(key) }
+                        }
                     }
                 }
                 .safeAreaInset(edge: .bottom) {
@@ -41,11 +43,14 @@ struct HomeScreen: View {
         case .empty(let today):
             HomeDayView(today: today) {
                 Text(HomeText.empty)
-                    .foregroundStyle(Theme.secondaryText)
+                    .font(.system(.body, design: .rounded, weight: .semibold))
+                    .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 32)
                     .accessibilityIdentifier("home.emptyMessage")
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 28)
+                    .background(Theme.rowFill, in: .rect(cornerRadius: 18))
             }
         }
     }
@@ -106,9 +111,16 @@ private struct OfflineView: View {
                 Text(HomeText.retry)
                     .font(.system(.headline, design: .rounded, weight: .bold))
                     .foregroundStyle(.white)
-                    .frame(minWidth: 140, minHeight: 32)
+                    .padding(.horizontal, 24)
+                    .frame(minWidth: 180, minHeight: 48)
+                    .background(Theme.buttonFill, in: .capsule)
+                    .overlay {
+                        Capsule().strokeBorder(Theme.cyan, lineWidth: 1.5)
+                    }
+                    .contentShape(.capsule)
             }
-            .buttonStyle(.glass(.regular.tint(Theme.buttonTint)))
+            // パネルがガラスなので、ボタンは塗りだけにする（ガラスを重ねない）
+            .buttonStyle(.plain)
             .accessibilityIdentifier("home.retryButton")
         }
         .padding(28)
@@ -143,7 +155,12 @@ private struct StampNoticeView: View {
             .accessibilityIdentifier("home.stampNotice")
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
-            .glassPanel(cornerRadius: 20)
+            // 下のガラスのパネルに重なるので、不透明な塗りにする
+            .background(Theme.noticeFill, in: .rect(cornerRadius: 20))
+            .overlay {
+                RoundedRectangle(cornerRadius: 20)
+                    .strokeBorder(Theme.panelEdge, lineWidth: 1)
+            }
             .padding(.horizontal, 16)
             .padding(.bottom, 8)
     }
