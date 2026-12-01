@@ -17,17 +17,22 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1: MVP
 
-- E-010-be | owner: backend | status: todo | deps: E-002-be | needs: - | 認証と家族（サーバー）。家族作成・招待コード・参加 RPC・子どもメンバー
-- E-010-ios | owner: ios | status: todo | deps: E-002-ios, E-010-be の契約 | needs: - | 認証と家族（画面）。メール＋パスワード（D-020）
+- E-010-be | owner: backend | status: todo | deps: E-002-be | needs: - | 固定の家族と大人 2 アカウント（D-067）: 本番・ローカルの seed／作成手順、members と auth.users の対応、RLS。招待・家族作成の RPC は作らない
+- E-010-ios | owner: ios | status: todo | deps: E-002-ios, E-010-be の契約 | needs: - | 端末の持ち主の選択（D-067）: はじめての起動で「この iPhone はどちら？」、認証情報はビルド時にローカルファイルから、セッション保持
 - E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
 - E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: - (Q-001/002/005 → D-036/037/040) | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
-- E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: - (Q-004 → D-039) | 航行と宇宙マップ（目的地変更、進捗保持、到着）
-- E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: - (Q-003/004 → D-038/039) | 探索・抽選・救済・図鑑
+- E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: - (Q-004 → D-039) | 航行と宇宙マップ（3 惑星、目的地変更、進捗保持、到着演出）
+- E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: - (Q-003/004 → D-038/039) | 探索（5 ステップの演出）・抽選・救済・図鑑（18 種）
+- E-014 | owner: ios | status: todo | deps: E-012-ios, E-031 | needs: - | ホームの完成形（ラウンジ背景・ハミーの日常 3 種と反応 3 種・航行ホログラム・家族フィルター・ゴールドの主ボタン・下部タブ）
+- E-015 | owner: ios | status: todo | deps: E-010-ios, E-011, E-014 | needs: - | はじめての起動（タイトル → この iPhone はどちら？ → 最初のルーティン → ハミー紹介と練習スタンプ 1 E → 出航）と初使用の短い案内
+- E-016 | owner: ios | status: todo | deps: E-010-ios | needs: - | メニューと設定（家族の表示名・アイコン、ルーティン、BGM・効果音・振動の ON/OFF、アプリ情報、持ち主の切り替え）
+- E-033 | owner: asset | status: todo | deps: - | needs: - | BGM と効果音（無料素材。押印・全達成・到着・発見・UI 音とアンビエント BGM。ライセンスを記録）
+- E-034 | owner: backend+ios | status: todo | deps: E-013, E-022 | needs: - | 報酬（見た目だけ）: 累計スタンプ・全達成累計 → スタンプデザイン、惑星初到着・基本種コンプ → 水槽の飾り。家族共有・条件明示・性能差なし
 - E-030 | owner: asset | status: done | deps: - | needs: - (Q-006 欠番: D-017・design-mood.md) | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
 - E-030-trial | owner: asset | status: done（経路・台帳は成功、画像の合否は D-065 で E-031 へ） | deps: E-030, H-016 | needs: - | E-030 受入条件 12（B）: お試し生成 2 枚以内（D-102 (PdM provisional) E-030）と人の確認、H-001 への検査仕様の返却
 - E-031 | owner: asset | status: in_progress | deps: E-030 | needs: - | ハミーの 2D 素材（立ち絵と、うなずき・拍手・両手を上げるの差分）。見た目は human gate
-- E-032 | owner: asset | status: todo | deps: E-030 | needs: - | 生物 5 種（D-039 (PMO)）と背景（アクアリス星・ラウンジ・宇宙）の 2D 素材、架空の種名と説明文（D-027 (PdM provisional)）。design-mood.md とスライドに合わせる。見た目と文言は human gate
+- E-032 | owner: asset | status: todo | deps: E-031 | needs: - | 生物 18 種（3 惑星、D-066 (user)）と背景（3 惑星・ラウンジ・宇宙）と惑星の球体 3 つの 2D 素材、架空の種名と説明文（D-027 (PdM provisional)）。design-mood.md とスライドに合わせる。見た目と文言は human gate
 - E-022 | owner: ios | status: todo | deps: E-021, E-031, E-032 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
 - E-040 | owner: backend+ios | status: blocked(D-019: Developer Program 契約後) | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
 - E-041 | owner: ios | status: blocked(D-019: Developer Program 契約後) | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
