@@ -17,7 +17,10 @@ while IFS= read -r -d '' file; do
   count=$((count + 1))
 done < "$tmp/files"
 [ "$count" -gt 0 ] || { echo "gitleaks-worktree: 検査対象が 0 件です" >&2; exit 2; }
-config=()
-[ ! -f "$repo/.gitleaks.toml" ] || config=(-c "$repo/.gitleaks.toml")
-gitleaks dir --no-banner --redact "${config[@]}" -i "$repo" "$tmp/tree"
+# bash 3.2（macOS 標準）は set -u 下の空配列展開で落ちるので、呼び出しを分ける
+if [ -f "$repo/.gitleaks.toml" ]; then
+  gitleaks dir --no-banner --redact -c "$repo/.gitleaks.toml" -i "$repo" "$tmp/tree"
+else
+  gitleaks dir --no-banner --redact -i "$repo" "$tmp/tree"
+fi
 exit $?

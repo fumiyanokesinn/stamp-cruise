@@ -64,6 +64,11 @@ if command -v gitleaks >/dev/null 2>&1; then
   }
   p=ghp_; tok="${p}$(printf 'A1b2C3d4E5%.0s' 1 2 3)Zx9Q8w7E6r"
   expect_leaks 0 "鍵なし"
+  if [ -x /bin/bash ]; then
+    /bin/bash "$ROOT/scripts/verify/gitleaks-worktree.sh" "$leak_repo" >/dev/null 2>&1
+    leak_rc=$?
+    [ "$leak_rc" = 0 ] || { echo "  NG gitleaks: /bin/bash で鍵なし (rc=$leak_rc)"; fail=1; }
+  fi
   mkdir "$leak_repo/ignored"
   printf '%s\n' "$tok" > "$leak_repo/ignored/local.txt"
   expect_leaks 0 "ignore 済みの鍵"
