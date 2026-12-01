@@ -70,13 +70,16 @@ wait_file "$LD/t.holder" || { echo "  NG lock: holder が書かれない"; fail=
 out=$(VERIFY_LOCK_DIR="$LD" VERIFY_LOCK_TIMEOUT=2 python3 "$LOCK" t x -- true 2>/dev/null); rc=$?
 { [ "$rc" != 0 ] && [[ "$out" == *"RESULT x FAIL"* ]] && [[ "$out" == *timeout* ]] && [[ "$out" == *"pid=${hp} "* ]]; } || { echo "  NG lock: タイムアウトの出力 (rc=${rc}): ${out}"; fail=1; }
 kill "$hp" 2>/dev/null; wait "$hp" 2>/dev/null
-# ラッパーへの SIGTERM は孫まで届く
-VERIFY_LOCK_DIR="$LD" python3 "$LOCK" g x -- sh -c 'sleep 20 & echo $! > "$1"; wait' _ "$T/grandchild.pid" >/dev/null 2>&1 & gp=$!
-wait_file "$T/grandchild.pid" || { echo "  NG lock: SIGTERM 検査の孫が起動しない"; fail=1; }
-kill -TERM "$gp"; wait "$gp" 2>/dev/null
-gc=$(cat "$T/grandchild.pid" 2>/dev/null)
-for _ in $(seq 20); do kill -0 "$gc" 2>/dev/null || break; sleep 0.1; done
-if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then echo "  NG lock: SIGTERM 後に孫が残る"; fail=1; kill "$gc" 2>/dev/null; fi
+# ラッパーへの SIGTERM・SIGHUP は孫まで届く
+for sig in TERM HUP; do
+  pidfile="$T/grandchild-${sig}.pid"
+  VERIFY_LOCK_DIR="$LD" python3 "$LOCK" g x -- sh -c 'sleep 20 & echo $! > "$1"; wait' _ "$pidfile" >/dev/null 2>&1 & gp=$!
+  wait_file "$pidfile" || { echo "  NG lock: SIG${sig} 検査の孫が起動しない"; fail=1; }
+  kill -"$sig" "$gp"; wait "$gp" 2>/dev/null
+  gc=$(cat "$pidfile" 2>/dev/null)
+  for _ in $(seq 20); do kill -0 "$gc" 2>/dev/null || break; sleep 0.1; done
+  if [ -n "$gc" ] && kill -0 "$gc" 2>/dev/null; then echo "  NG lock: SIG${sig} 後に孫が残る"; fail=1; kill "$gc" 2>/dev/null; fi
+done
 # 配線: 実 db.sh 2 本をスタブ supabase で走らせ、status・reset・test が割り込まれない
 mkdir -p "$T/stub"
 cat > "$T/stub/supabase" <<'STUB'

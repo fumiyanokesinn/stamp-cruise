@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """共有ローカル資源を全 worktree 共通のロックで直列化する: with-lock.py <name> <area> -- <cmd> [args...]"""
+# 呼び出し元グループへの kill -9 は捕捉できず子に届かない（既知事項: ラッパーの SIGKILL と同じく、子が残ったままロックは解放される）
 import fcntl
 import os
 import signal
@@ -74,8 +75,10 @@ def main(argv):
         else:
             send_group(signum)
 
-    for signum in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(signum, forward)
+    for signum in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        # nohup で無視されている SIGHUP は無視のままにする
+        if signum != signal.SIGHUP or signal.getsignal(signum) != signal.SIG_IGN:
+            signal.signal(signum, forward)
 
     info = "pid={} worktree={} started={}".format(os.getpid(), os.getcwd(), time.strftime("%Y-%m-%dT%H:%M:%S%z"))
     tmp = "{}.{}.tmp".format(holder, os.getpid())
