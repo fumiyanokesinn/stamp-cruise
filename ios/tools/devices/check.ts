@@ -2,6 +2,7 @@
 // 画面に出すのはここで組み立てた行だけ。identifier と外部コマンドの出力は出さない。
 
 import { resolve } from "node:path";
+import { realRunner, type Runner } from "./lib/exec.ts";
 import { formatJst, isReinstallDue, resolveNow } from "./lib/expiry.ts";
 import { addReinstallGate, gateText } from "./lib/gates.ts";
 import { readState, signingPath, stateRoot } from "./lib/state.ts";
@@ -11,9 +12,9 @@ const GATES = "state/human-gates.md";
 type Env = Record<string, string | undefined>;
 
 export async function runCheck(
-  opts: { now: Date; env: Env; repoRoot: string },
+  opts: { now: Date; env: Env; repoRoot: string; runner?: Runner },
 ): Promise<{ added: string[]; existing: string[]; notDue: string[] }> {
-  const { now, env, repoRoot } = opts;
+  const { now, env, repoRoot, runner = realRunner() } = opts;
   // commit.sh は HOME から loop の場所を決めて push するので、渡された HOME が無ければ何もしない
   const home = env.HOME;
   if (!home) throw new Error("HOME がありません");
@@ -22,8 +23,9 @@ export async function runCheck(
   const notDue: string[] = [];
   for (const rec of Object.values(await readState(signingPath(env)))) {
     const expiresAt = new Date(rec.expiresAt);
-    if (isReinstallDue(expiresAt, now)) due.push({ model: rec.model, expiresAt });
-    else notDue.push(`${rec.model} ${formatJst(expiresAt)}`);
+    if (isReinstallDue(expiresAt, now)) {
+      due.push({ model: rec.model, expiresAt });
+    } else notDue.push(`${rec.model} ${formatJst(expiresAt)}`);
   }
 
   const added: string[] = [];
@@ -43,25 +45,35 @@ export async function runCheck(
   if (added.length === 0) return { added, existing, notDue };
 
   await Deno.writeTextFile(gatesPath, md);
-  await commit(repoRoot, loopDir, `reinstall reminder ${[...addedModels].join(",")}`, env);
+  await commit(
+    runner,
+    repoRoot,
+    loopDir,
+    `reinstall reminder ${[...addedModels].join(",")}`,
+    env,
+  );
   return { added, existing, notDue };
 }
 
-async function commit(repoRoot: string, loopDir: string, message: string, env: Env): Promise<void> {
-  const out = await new Deno.Command(resolve(repoRoot, "scripts/loop/commit.sh"), {
-    args: [message, GATES],
-    cwd: loopDir,
-    env: { HOME: env.HOME! },
-    stdin: "null",
-    stdout: "piped",
-    stderr: "piped",
-  }).output();
-  if (out.success) return;
+async function commit(
+  runner: Runner,
+  repoRoot: string,
+  loopDir: string,
+  message: string,
+  env: Env,
+): Promise<void> {
+  const { code, stdout, stderr } = await runner.run(
+    [resolve(repoRoot, "scripts/loop/commit.sh"), message, GATES],
+    { cwd: loopDir, env: { HOME: env.HOME! } },
+  );
+  if (code === 0) return;
   const logDir = `${stateRoot(env)}/devices/logs`;
   const log = `${logDir}/check-reinstall.log`;
   await Deno.mkdir(logDir, { recursive: true });
-  await Deno.writeFile(log, new Uint8Array([...out.stdout, ...out.stderr]));
-  throw new Error(`commit.sh が失敗しました（終了コード ${out.code}）。ログ: ${log}`);
+  await Deno.writeTextFile(log, stdout + stderr);
+  throw new Error(
+    `commit.sh が失敗しました（終了コード ${code}）。ログ: ${log}`,
+  );
 }
 
 if (import.meta.main) {
@@ -72,11 +84,15 @@ if (import.meta.main) {
       env,
       repoRoot: resolve(import.meta.dirname!, "../../.."),
     });
-    for (const text of result.added) console.log(`入れ直しを積みました: ${text}`);
+    for (const text of result.added) {
+      console.log(`入れ直しを積みました: ${text}`);
+    }
     for (const text of result.existing) console.log(`積み済み: ${text}`);
     for (const text of result.notDue) console.log(`期限まで: ${text}`);
   } catch (e) {
-    console.error(`入れ直しの確認に失敗しました: ${e instanceof Error ? e.message : e}`);
+    console.error(
+      `入れ直しの確認に失敗しました: ${e instanceof Error ? e.message : e}`,
+    );
     Deno.exit(1);
   }
 }

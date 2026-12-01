@@ -59,6 +59,12 @@ Deno.test("resolveNow: 読めない値はエラー", () => {
   for (const value of bad) {
     assert.throws(() => resolveNow(["--now", value], {}), /--now/, value);
   }
-  assert.throws(() => resolveNow(["--now"], { STAMPCRUISE_NOW: "2026-12-02T00:00:00Z" }), /--now/);
-  assert.throws(() => resolveNow([], { STAMPCRUISE_NOW: "tomorrow" }), /STAMPCRUISE_NOW/);
+  assert.throws(
+    () => resolveNow(["--now"], { STAMPCRUISE_NOW: "2026-12-02T00:00:00Z" }),
+    /--now/,
+  );
+  assert.throws(
+    () => resolveNow([], { STAMPCRUISE_NOW: "tomorrow" }),
+    /STAMPCRUISE_NOW/,
+  );
 });

@@ -22,8 +22,9 @@ Team ID・UDID・端末名・Apple ID は、リポジトリ・チャット・コ
   例: `DEVICES="iPhone 13" ios/tools/install-devices`
 - 画面には機種名と結果だけを出す。コマンドの出力は `~/.local/state/stamp-cruise/devices/logs/`
   （Team ID などを含むので共有しない）
+- 失敗の文（引数の誤りの使い方・Team ID の手順を含む）は stderr、それ以外は stdout に出す
 
-終了コード: 0 全台成功 / 2 Team ID なし / 3 使える iPhone なし / 4 ビルド失敗 / 5 1 台以上のインストール失敗 / 64 引数の誤り / 1 その他の失敗
+終了コード: 0 全台成功 / 2 Team ID なし / 3 使える iPhone なし・端末の一覧を取得できない / 4 ビルド失敗 / 5 1 台以上のインストール失敗 / 64 引数の誤り / 1 その他の失敗
 
 ## 7 日の期限
 
@@ -50,5 +51,8 @@ Team ID・UDID・端末名・Apple ID は、リポジトリ・チャット・コ
 ```bash
 ios/tools/test.sh
 ```
+
+型チェック（`deno check`）、書式の検査（`deno fmt --check`。`devices/testdata/` は対象外）、テストを順に動かす。
+書式は `deno fmt --no-config --ignore=ios/tools/devices/testdata ios/tools/devices` で直す。
 
 外部コマンドはスタブ（`devices/testdata/`）に差し替える。実機・Apple ID は使わない。

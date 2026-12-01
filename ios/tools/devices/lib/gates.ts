@@ -22,13 +22,23 @@ export function addReinstallGate(
 
   const next = lines.findIndex((l, i) => i > start && l.startsWith("## "));
   const end = next < 0 ? lines.length : next;
-  const body = lines.slice(start + 1, end).filter((l) => l.trim() !== "（なし）");
+  const body = lines.slice(start + 1, end).filter((l) =>
+    l.trim() !== "（なし）"
+  );
   while (body.length > 0 && body[0].trim() === "") body.shift();
   while (body.length > 0 && body[body.length - 1].trim() === "") body.pop();
 
   const today = formatJst(now).slice(0, 10);
-  const line = `- 入れ直し (${today}, E-005) | 実機への入れ直し | ${text}。Mac につないで \`make install-devices\``;
+  const line =
+    `- 入れ直し (${today}, E-005) | 実機への入れ直し | ${text}。Mac につないで \`make install-devices\``;
   // 末尾の "" は、次の見出しの前の空行（最後の節ならファイル末尾の改行）になる
-  const result = [...lines.slice(0, start + 1), "", ...body, line, "", ...lines.slice(end)];
+  const result = [
+    ...lines.slice(0, start + 1),
+    "",
+    ...body,
+    line,
+    "",
+    ...lines.slice(end),
+  ];
   return { md: result.join("\n"), added: true };
 }

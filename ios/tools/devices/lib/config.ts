@@ -9,7 +9,8 @@ export function loadTeamId(
   env: Record<string, string | undefined>,
   repoRoot: string,
 ): string | null {
-  const value = env[KEY] || readSigningLocal(join(repoRoot, "ios", "signing.local"));
+  const value = env[KEY] ||
+    readSigningLocal(join(repoRoot, "ios", "signing.local"));
   return value && /^[A-Z0-9]{10}$/.test(value) ? value : null;
 }
 
@@ -29,7 +30,8 @@ function readSigningLocal(path: string): string | null {
   return null;
 }
 
-export const TEAM_ID_HELP = `Team ID が見つかりません。次の手順で用意してください。
+export const TEAM_ID_HELP =
+  `Team ID が見つかりません。次の手順で用意してください。
 1. Xcode を開き、Settings… の Apple Accounts（古い版は Accounts）で Apple ID にログインする（無料の Apple ID でよい。Developer Program は不要）
 2. 同じ画面でチーム「(Personal Team)」を選び、Manage Certificates… の ＋ から Apple Development の証明書を作る
 3. Team ID を確かめる: キーチェーンアクセスで「Apple Development:」で始まる証明書を開き、「部署（OU）」の 10 文字を見る。ターミナルなら次を実行して、OU= の値を見る

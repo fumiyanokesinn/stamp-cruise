@@ -16,7 +16,11 @@ export type Candidate = {
 
 export type Excluded = { label: string; reason: string; raw: string };
 
-type Screened = { candidates: Candidate[]; excluded: Excluded[]; simulators: number };
+type Screened = {
+  candidates: Candidate[];
+  excluded: Excluded[];
+  simulators: number;
+};
 
 type Json = Record<string, unknown>;
 
@@ -57,7 +61,8 @@ export function screen(listJson: unknown, filter: string[] | null): Screened {
       continue;
     }
 
-    const label = textOf(hardware.marketingName) || textOf(hardware.deviceType) || "不明な端末";
+    const label = textOf(hardware.marketingName) ||
+      textOf(hardware.deviceType) || "不明な端末";
     const exclude = (reason: string, raw: unknown) => {
       result.excluded.push({ label, reason, raw: rawOf(raw) });
     };
@@ -88,8 +93,9 @@ export function screen(listJson: unknown, filter: string[] | null): Screened {
         name: textOf(properties.name),
         transport: transportType,
       };
-      if (filter === null || matches(candidate, filter)) result.candidates.push(candidate);
-      else exclude("DEVICES の対象外", label);
+      if (filter === null || matches(candidate, filter)) {
+        result.candidates.push(candidate);
+      } else exclude("DEVICES の対象外", label);
     }
   }
   return result;
@@ -98,14 +104,20 @@ export function screen(listJson: unknown, filter: string[] | null): Screened {
 // 機種名は大文字小文字を無視した完全一致。端末名・identifier・udid は完全一致
 function matches(c: Candidate, filter: string[]): boolean {
   return filter.some((v) =>
-    v.toLowerCase() === c.model.toLowerCase() || v === c.name || v === c.id || v === c.udid
+    v.toLowerCase() === c.model.toLowerCase() || v === c.name || v === c.id ||
+    v === c.udid
   );
 }
 
-export function applyLock(c: Candidate, lockJson: unknown | null): Excluded | null {
+export function applyLock(
+  c: Candidate,
+  lockJson: unknown | null,
+): Excluded | null {
   const passcodeRequired = objectOf(objectOf(lockJson).result).passcodeRequired;
   if (passcodeRequired === false) return null;
-  if (passcodeRequired === true) return { label: c.model, reason: "ロック中", raw: "true" };
+  if (passcodeRequired === true) {
+    return { label: c.model, reason: "ロック中", raw: "true" };
+  }
   const raw = lockJson === null ? "取得失敗" : rawOf(passcodeRequired);
   return { label: c.model, reason: "応答なし", raw };
 }
@@ -114,11 +126,16 @@ export async function discover(
   runner: Runner,
   env: Record<string, string | undefined>,
   filter: string[] | null,
-): Promise<{ selected: Candidate[]; excluded: Excluded[]; simulators: number }> {
+): Promise<
+  { selected: Candidate[]; excluded: Excluded[]; simulators: number }
+> {
   const dir = await mkdtemp(join(tmpdir(), "stampcruise-devices-"));
   try {
     // 呼び出しごとに別のファイルにする（前の端末の結果を読まないように）
-    const devicectl = async (args: string[], file: string): Promise<unknown> => {
+    const devicectl = async (
+      args: string[],
+      file: string,
+    ): Promise<unknown> => {
       const path = join(dir, file);
       const { code } = await runner.run([
         ...tool("devicectl", env),
@@ -127,7 +144,9 @@ export async function discover(
         path,
         "--quiet",
       ]);
-      if (code !== 0) throw new Error(`devicectl が終了コード ${code} で失敗しました`);
+      if (code !== 0) {
+        throw new Error(`devicectl が終了コード ${code} で失敗しました`);
+      }
       const text = await readFile(path, "utf8");
       try {
         return JSON.parse(text);
@@ -137,14 +156,25 @@ export async function discover(
       }
     };
 
-    const screened = screen(await devicectl(["list", "devices"], "list.json"), filter);
+    const screened = screen(
+      await devicectl(["list", "devices"], "list.json"),
+      filter,
+    );
     const selected: Candidate[] = [];
     const excluded = [...screened.excluded];
     for (const [index, candidate] of screened.candidates.entries()) {
       let lock: unknown | null;
       try {
         lock = await devicectl(
-          ["device", "info", "lockState", "--device", candidate.id, "--timeout", "10"],
+          [
+            "device",
+            "info",
+            "lockState",
+            "--device",
+            candidate.id,
+            "--timeout",
+            "10",
+          ],
           `lock-${index}.json`,
         );
       } catch {
@@ -170,13 +200,19 @@ export function labels(selected: Candidate[]): string[] {
   });
 }
 
-export function excludedLines(r: { excluded: Excluded[]; simulators: number }): string[] {
-  const lines = r.excluded.map((e) => `除外: ${e.label} — ${e.reason}（${e.raw}）`);
+export function excludedLines(
+  r: { excluded: Excluded[]; simulators: number },
+): string[] {
+  const lines = r.excluded.map((e) =>
+    `除外: ${e.label} — ${e.reason}（${e.raw}）`
+  );
   if (r.simulators > 0) lines.push(`シミュレーター ${r.simulators} 台は対象外`);
   return lines;
 }
 
 export function parseFilter(v: string | undefined): string[] | null {
-  const values = (v ?? "").split(",").map((s) => s.trim()).filter((s) => s !== "");
+  const values = (v ?? "").split(",").map((s) => s.trim()).filter((s) =>
+    s !== ""
+  );
   return values.length > 0 ? values : null;
 }
