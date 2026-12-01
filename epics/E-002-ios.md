@@ -30,6 +30,9 @@ Skill: /pm ios を最初に読み込み、その手順に従う
 12. 人の確認: 見た目の好みは未確認として報告する（押印演出が入る E-012 でまとめて human-gates に積むかは PMO が判断）
 
 ## 参照
+- RPC・テーブルの契約: decisions.md の D-200・D-201 (backend PM)。E-002-be は実装中（epic/E-002-be）。契約と実装が食い違ったら ask で PMO に返す。ローカルで RPC を呼ぶ受入は E-002-be が main に入ってから取り込んで確かめる
+- E-001 からの申し送り（UI テストがリテラル比較で StampCore の利用を判別しない）
+- シミュレーター・ローカル Supabase は共有（H-035・H-030）。落ちたら 1 回だけ再実行
 - ~/Workspace/stamp-cruise-loop/state/design-mood.md と main の docs/slides/ の画像（ホームの見た目の基準）
 - features.json: F-0009
 - RPC・テーブルの契約: decisions.md の E-002-be の契約（by: backend PM）
