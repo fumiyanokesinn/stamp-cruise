@@ -19,3 +19,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-01 | E-000 | Backend PM worker_done（epic/E-000 dac0ec4、verify-db PASS・functions SKIP・static FAIL は H-012、orca-review GATE OK 指摘 0、AC6 の curl は未実施）。QA は H-012 マージ後。手順のずれを H-014 に起票 | H-012 待ち
 - 2026-12-01 | E-001 | iOS PM の ask: app.sh の -quiet で単体テスト件数が出ず AC5 を verify 出力で判定できない → PMO 判断 B、H-013 起票。epic/E-001 eaaf706（verify PASS、GATE OK、visual-qa PASS） | H-013 待ち
 - 2026-12-01 | E-001 | iOS PM worker_done（epic/E-001 eaaf706、verify PASS、GATE OK、visual-qa PASS、AC5 は H-013 待ち）。人の確認（背景の黒寄り・シアンの弱さ・実機の Liquid Glass）は出荷時に human-gates へ。Codex sandbox で検証が全く動かない件を H-015（high）に起票 | H-012/H-013 待ち
+- 2026-12-01 | E-000 | G-001 解消（user が allowlist にローカル Supabase 宛て curl のパターンを追加。$API_URL を supabase status -o env から読む形・ローカル URL の変数定義行）。AC6 の signup curl 確認は実施可能 | QA で AC6 確認
