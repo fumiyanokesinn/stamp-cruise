@@ -43,3 +43,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-01 | E-000 | 出荷完了（PR #5、a8cea44）。F-0001/0002/0011〜0014 shipped。backend 枠に E-002-be を起動、E-030 PM に main 取り込みを指示 | E-002-be の契約 → E-002-ios 並行起動
 - 2026-12-01 | E-002-ios | E-002-be の契約 D-200・D-201 (backend PM) がコミットされ E-002-ios は起動可能になったが見送り: ios 枠は E-005 が使用中で、同時 3 本（E-002-be・E-005・E-030）も上限（user 指示 (1)）。E-030 が出荷されるか E-005 が終わり次第 E-002-ios を起動 | 空き待ち
 - 2026-12-01 | E-030 | PM が main（a8cea44）取り込み済み bd5a756 を push。PMO 確認: 8f38022 からの差分は supabase/ のみ（main と同一）、verify-static・verify-db PASS、deno test 74 PASS（シミュレーター競合を避けて e2e は 8f38022 時点の PMO の単独 PASS と PM の再実行 PASS で代える）。QA 起動（ctx_4f90c1617a22、D-050 を添付）。H-001 に verify-assets が呼ぶ検査を追記 | E-030 QA → ship、ship 後に ios 枠/同時枠が空けば E-002-ios
+- 2026-12-01 | G-001 | user が解消（allowlist にローカル宛て curl の 2 パターン）。ハーネス PMO の H-012 連絡が別端末にも誤配（H-039） | -
