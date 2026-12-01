@@ -1,0 +1,5 @@
+excluded:
+  - ios/Packages/*/.build
+  - ios/build
+  - ios/DerivedData
+  - DerivedData
