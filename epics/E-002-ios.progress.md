@@ -24,3 +24,4 @@
 - orca-review run 20261202-003010 起動（Claude 5 観点: logic,sc-spec,sc-ios,sc-principles,consistency）
 - orca-review r1: 5 観点 approve、must 0・imo 9。採否: 直す logic-1.1（日付の境目で SC001 が続く→ SC001 で load し直す。StampCore）、sc-ios-1.1〜1.4（ガラスの重なり 2 件・VoiceOver の通知・Dynamic Type）、consistency-1.2（単体テストの 127.0.0.1:9）。見送り sc-spec-1.1（seed のアイコン figure.flexibility が線画でない→PMO・E-002-be へ）、sc-ios-1.5（home.routineIcon は受入 1 の確認に要る。E-010 の a11y でラベル）、consistency-1.1（SignInError の区別は E-010 で使う）
 - follow-up: E-002-ios-1（SC001 で読み直す）、E-002-ios-3（review の ios 指摘 + visual-qa imo: パネルのシアン tint・empty のコントラスト + supabase-swift の emitLocalSessionAsInitialSession）
+- E-002-ios-1 follow-up: worker_done 936adfb（修正前 32 件中 5 failures → 修正後 0）→ check-ownership ok → merge。PM 実行 make verify-core PASS。logic-1.1 fixed
