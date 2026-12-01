@@ -1,0 +1,9 @@
+# E-005 再 QA @15bdc142 Team ID なし（STAMPCRUISE_TEAM_ID 未設定・ios/signing.local なし）で本物の入口を実行
+Team ID が見つかりません。次の手順で用意してください。
+1. Xcode を開き、Settings… の Apple Accounts（古い版は Accounts）で Apple ID にログインする（無料の Apple ID でよい。Developer Program は不要）
+2. 同じ画面でチーム「(Personal Team)」を選び、Manage Certificates… の ＋ から Apple Development の証明書を作る
+3. Team ID を確かめる: キーチェーンアクセスで「Apple Development:」で始まる証明書を開き、「部署（OU）」の 10 文字を見る。ターミナルなら次を実行して、OU= の値を見る
+   security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject
+4. Team ID を置く: 環境変数 STAMPCRUISE_TEAM_ID、または ios/signing.local に次の 1 行を書く（.gitignore 済みで git に入らない。チャット・コミットに貼らない）
+   STAMPCRUISE_TEAM_ID=<Team ID>
+exit=2

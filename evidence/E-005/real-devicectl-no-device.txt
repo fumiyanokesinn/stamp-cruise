@@ -1,5 +1,5 @@
-# E-005 QA 実機 devicectl での確認（ビルド系は /usr/bin/false、Team ID はダミー）
-exit=3
+# E-005 再 QA @15bdc142 実機 devicectl での確認（xcodegen・xcodebuild・security は /usr/bin/false、Team ID はダミー、状態は一時ディレクトリ）
 除外: iPhone 13 — ロック中（true）
 シミュレーター 2 台は対象外
 iPhone が見つかりません。ケーブルか同じ Wi-Fi でつなぎ、ロックを解除してください
+exit=3

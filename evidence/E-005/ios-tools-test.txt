@@ -1,15 +1,5 @@
 Checked 18 files
-Check ios/tools/acceptance/E-005_acceptance_test.ts
-Check ios/tools/devices/check_test.ts
-Check ios/tools/devices/install_test.ts
-Check ios/tools/devices/lib/config_test.ts
-Check ios/tools/devices/lib/exec_test.ts
-Check ios/tools/devices/lib/expiry_test.ts
-Check ios/tools/devices/lib/gates_test.ts
-Check ios/tools/devices/lib/profile_test.ts
-Check ios/tools/devices/lib/select_test.ts
-Check ios/tools/devices/lib/state_test.ts
-running 26 tests from ./ios/tools/acceptance/E-005_acceptance_test.ts
+running 29 tests from ./ios/tools/acceptance/E-005_acceptance_test.ts
 AC2: Team ID が無いとビルドせず設定手順を出して 0 以外 ...
 ------- output -------
 --- install-devices  → exit 2
@@ -24,7 +14,7 @@ Team ID が見つかりません。次の手順で用意してください。
    STAMPCRUISE_TEAM_ID=<Team ID>
 
 ----- output end -----
-AC2: Team ID が無いとビルドせず設定手順を出して 0 以外 ... ok (273ms)
+AC2: Team ID が無いとビルドせず設定手順を出して 0 以外 ... ok (233ms)
 AC2: 形式の違う Team ID も無いのと同じ扱い（ビルドしない） ...
 ------- output -------
 --- install-devices  → exit 2
@@ -39,7 +29,7 @@ Team ID が見つかりません。次の手順で用意してください。
    STAMPCRUISE_TEAM_ID=<Team ID>
 
 ----- output end -----
-AC2: 形式の違う Team ID も無いのと同じ扱い（ビルドしない） ... ok (269ms)
+AC2: 形式の違う Team ID も無いのと同じ扱い（ビルドしない） ... ok (227ms)
 AC3: 一覧が空ならビルドせず「iPhone が見つかりません」で 0 以外 ...
 ------- output -------
 --- install-devices  → exit 3
@@ -48,7 +38,7 @@ AC3: 一覧が空ならビルドせず「iPhone が見つかりません」で 0
 iPhone が見つかりません。ケーブルか同じ Wi-Fi でつなぎ、ロックを解除してください
 
 ----- output end -----
-AC3: 一覧が空ならビルドせず「iPhone が見つかりません」で 0 以外 ... ok (280ms)
+AC3: 一覧が空ならビルドせず「iPhone が見つかりません」で 0 以外 ... ok (240ms)
 AC3: 使えない端末しか無いときも同じ（ビルドしない） ...
 ------- output -------
 --- install-devices  → exit 3
@@ -59,7 +49,7 @@ AC3: 使えない端末しか無いときも同じ（ビルドしない） ...
 iPhone が見つかりません。ケーブルか同じ Wi-Fi でつなぎ、ロックを解除してください
 
 ----- output end -----
-AC3: 使えない端末しか無いときも同じ（ビルドしない） ... ok (321ms)
+AC3: 使えない端末しか無いときも同じ（ビルドしない） ... ok (270ms)
 AC4-1: 0 台（シミュレーターだけ）→ 選ばない ...
 ------- output -------
 --- install-devices  → exit 3
@@ -69,7 +59,7 @@ AC4-1: 0 台（シミュレーターだけ）→ 選ばない ...
 iPhone が見つかりません。ケーブルか同じ Wi-Fi でつなぎ、ロックを解除してください
 
 ----- output end -----
-AC4-1: 0 台（シミュレーターだけ）→ 選ばない ... ok (307ms)
+AC4-1: 0 台（シミュレーターだけ）→ 選ばない ... ok (256ms)
 AC4-2: ケーブル 1 台 → その 1 台を選んで入れる ...
 ------- output -------
 --- install-devices  → exit 0
@@ -81,7 +71,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC4-2: ケーブル 1 台 → その 1 台を選んで入れる ... ok (369ms)
+AC4-2: ケーブル 1 台 → その 1 台を選んで入れる ... ok (334ms)
 AC4-3: Wi-Fi 1 台 + 使えない 1 台 → Wi-Fi だけ選び、使えない方は理由 1 行 ...
 ------- output -------
 --- install-devices  → exit 0
@@ -94,7 +84,7 @@ iPhone 14: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC4-3: Wi-Fi 1 台 + 使えない 1 台 → Wi-Fi だけ選び、使えない方は理由 1 行 ... ok (366ms)
+AC4-3: Wi-Fi 1 台 + 使えない 1 台 → Wi-Fi だけ選び、使えない方は理由 1 行 ... ok (306ms)
 AC4-4: iPhone 以外（iPad・Apple Watch）を含む → iPhone だけ、ほかは理由 1 行ずつ ...
 ------- output -------
 --- install-devices  → exit 0
@@ -108,7 +98,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC4-4: iPhone 以外（iPad・Apple Watch）を含む → iPhone だけ、ほかは理由 1 行ずつ ... ok (360ms)
+AC4-4: iPhone 以外（iPad・Apple Watch）を含む → iPhone だけ、ほかは理由 1 行ずつ ... ok (321ms)
 AC4: ロック中・未ペアリング・デベロッパモード OFF は選ばず理由を出す ...
 ------- output -------
 --- install-devices  → exit 0
@@ -123,7 +113,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC4: ロック中・未ペアリング・デベロッパモード OFF は選ばず理由を出す ... ok (374ms)
+AC4: ロック中・未ペアリング・デベロッパモード OFF は選ばず理由を出す ... ok (322ms)
 AC4: DEVICES= で対象を絞れる（機種名） ...
 ------- output -------
 --- install-devices  → exit 0
@@ -136,7 +126,7 @@ iPhone 14: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC4: DEVICES= で対象を絞れる（機種名） ... ok (381ms)
+AC4: DEVICES= で対象を絞れる（機種名） ... ok (322ms)
 AC5: Personal Team の自動署名で Release を 1 回ビルドし、端末ごとに devicectl で入れる ...
 ------- output -------
 --- install-devices  → exit 0
@@ -150,7 +140,7 @@ iPhone 14: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC5: Personal Team の自動署名で Release を 1 回ビルドし、端末ごとに devicectl で入れる ... ok (442ms)
+AC5: Personal Team の自動署名で Release を 1 回ビルドし、端末ごとに devicectl で入れる ... ok (345ms)
 AC5: 1 台失敗 → 0 以外。成功した端末の結果と記録は残る ...
 ------- output -------
 --- install-devices  → exit 5
@@ -160,20 +150,20 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 期限まで: iPhone 13 2031-03-14 18:00
 端末の設定 → 一般 → VPN とデバイス管理 で開発元を信頼してから起動してください
 [stderr]
-iPhone 14: 失敗 — ロックを解除し、ケーブルか同じ Wi-Fi でつないでもう一度（ログ: /var/folders/tz/v0j00h113y15dwn1qq2xssz40000gn/T/e005-qa-b7bce3e1537daac9/state/devices/logs/20310307T090000-install-2.log）
+iPhone 14: 失敗 — ロックを解除し、ケーブルか同じ Wi-Fi でつないでもう一度（ログ: /var/folders/tz/v0j00h113y15dwn1qq2xssz40000gn/T/e005-qa-3bbd85ca8297dd4c/state/devices/logs/20310307T090000-install-2.log）
 
 ----- output end -----
-AC5: 1 台失敗 → 0 以外。成功した端末の結果と記録は残る ... ok (382ms)
+AC5: 1 台失敗 → 0 以外。成功した端末の結果と記録は残る ... ok (348ms)
 AC5: ビルド失敗 → 0 以外で、インストールしない ...
 ------- output -------
 --- install-devices  → exit 4
 [stdout]
 対象: iPhone 13
 [stderr]
-ビルドに失敗しました（ログ: /var/folders/tz/v0j00h113y15dwn1qq2xssz40000gn/T/e005-qa-e5a41f3e3d908679/state/devices/logs/20310307T090000-build.log）。Xcode で Apple ID にログインしているか、Team ID が合っているかを確かめてください
+ビルドに失敗しました（ログ: /var/folders/tz/v0j00h113y15dwn1qq2xssz40000gn/T/e005-qa-b9cc42ea12e10b19/state/devices/logs/20310307T090000-build.log）。Xcode で Apple ID にログインしているか、Team ID が合っているかを確かめてください
 
 ----- output end -----
-AC5: ビルド失敗 → 0 以外で、インストールしない ... ok (309ms)
+AC5: ビルド失敗 → 0 以外で、インストールしない ... ok (315ms)
 AC7: インストールのたびにプロファイルの ExpirationDate を端末ごとに git 管理外へ記録 ...
 ------- output -------
 --- install-devices  → exit 0
@@ -196,7 +186,7 @@ iPhone 13: 成功（署名の期限 2031-03-21 18:00）
 [stderr]
 
 ----- output end -----
-AC7: インストールのたびにプロファイルの ExpirationDate を端末ごとに git 管理外へ記録 ... ok (732ms)
+AC7: インストールのたびにプロファイルの ExpirationDate を端末ごとに git 管理外へ記録 ... ok (679ms)
 AC7: 判定（現在時刻を差し替え）: 前日の前（24 時間前の 1 秒前） → まだ ...
 ------- output -------
 --- install-devices  → exit 0
@@ -213,7 +203,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC7: 判定（現在時刻を差し替え）: 前日の前（24 時間前の 1 秒前） → まだ ... ok (433ms)
+AC7: 判定（現在時刻を差し替え）: 前日の前（24 時間前の 1 秒前） → まだ ... ok (366ms)
 AC7: 判定（現在時刻を差し替え）: ちょうど 24 時間前 → 入れ直し ...
 ------- output -------
 --- install-devices  → exit 0
@@ -230,7 +220,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC7: 判定（現在時刻を差し替え）: ちょうど 24 時間前 → 入れ直し ... ok (670ms)
+AC7: 判定（現在時刻を差し替え）: ちょうど 24 時間前 → 入れ直し ... ok (562ms)
 AC7: 判定（現在時刻を差し替え）: 24 時間前の 1 秒後 → 入れ直し ...
 ------- output -------
 --- install-devices  → exit 0
@@ -247,7 +237,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC7: 判定（現在時刻を差し替え）: 24 時間前の 1 秒後 → 入れ直し ... ok (1s)
+AC7: 判定（現在時刻を差し替え）: 24 時間前の 1 秒後 → 入れ直し ... ok (568ms)
 AC7: 判定（現在時刻を差し替え）: 期限切れ → 入れ直し ...
 ------- output -------
 --- install-devices  → exit 0
@@ -264,7 +254,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC7: 判定（現在時刻を差し替え）: 期限切れ → 入れ直し ... ok (1s)
+AC7: 判定（現在時刻を差し替え）: 期限切れ → 入れ直し ... ok (560ms)
 AC7: STAMPCRUISE_NOW でも現在時刻を差し替えられる ...
 ------- output -------
 --- install-devices  → exit 0
@@ -281,7 +271,7 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC7: STAMPCRUISE_NOW でも現在時刻を差し替えられる ... ok (1s)
+AC7: STAMPCRUISE_NOW でも現在時刻を差し替えられる ... ok (562ms)
 AC8: 2 回動いても同じ機種・同じ期限は 1 件だけ。commit.sh で origin に 1 コミット ...
 ------- output -------
 --- install-devices  → exit 0
@@ -318,7 +308,7 @@ index 62278ce..abb5c71 100644
  
 
 ----- output end -----
-AC8: 2 回動いても同じ機種・同じ期限は 1 件だけ。commit.sh で origin に 1 コミット ... ok (2s)
+AC8: 2 回動いても同じ機種・同じ期限は 1 件だけ。commit.sh で origin に 1 コミット ... ok (621ms)
 AC8: 2 機種が期限前日 → 機種ごとに 1 件。再実行で増えない ...
 ------- output -------
 --- install-devices  → exit 0
@@ -360,7 +350,7 @@ index 62278ce..df4eada 100644
  
 
 ----- output end -----
-AC8: 2 機種が期限前日 → 機種ごとに 1 件。再実行で増えない ... ok (2s)
+AC8: 2 機種が期限前日 → 機種ごとに 1 件。再実行で増えない ... ok (604ms)
 AC8: install-devices が期限前日の時刻で動くとその場で 1 件積む（2 回でも 1 件） ...
 ------- output -------
 --- install-devices  → exit 0
@@ -394,7 +384,7 @@ index 62278ce..abb5c71 100644
  
 
 ----- output end -----
-AC8: install-devices が期限前日の時刻で動くとその場で 1 件積む（2 回でも 1 件） ... ok (4s)
+AC8: install-devices が期限前日の時刻で動くとその場で 1 件積む（2 回でも 1 件） ... ok (644ms)
 AC8: 期限前（まだ）なら human-gates もコミットも変わらない ...
 ------- output -------
 --- install-devices  → exit 0
@@ -411,9 +401,9 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC8: 期限前（まだ）なら human-gates もコミットも変わらない ... ok (1s)
-本物の loop の human-gates にテストの期限が無い ... ok (399µs)
-AC1: ios/signing.local は .gitignore で git に入らない ... ok (16ms)
+AC8: 期限前（まだ）なら human-gates もコミットも変わらない ... ok (363ms)
+本物の loop の human-gates にテストの期限が無い ... ok (154µs)
+AC1: ios/signing.local は .gitignore で git に入らない ... ok (8ms)
 AC1: Team ID を git 管理外の ios/signing.local から読んでビルドに渡す（画面には出さない） ...
 ------- output -------
 --- install-devices  → exit 0
@@ -425,11 +415,62 @@ iPhone 13: 成功（署名の期限 2031-03-14 18:00）
 [stderr]
 
 ----- output end -----
-AC1: Team ID を git 管理外の ios/signing.local から読んでビルドに渡す（画面には出さない） ... ok (502ms)
+AC1: Team ID を git 管理外の ios/signing.local から読んでビルドに渡す（画面には出さない） ... ok (306ms)
+AC7: STAMPCRUISE_STATE_DIR 無しでは記録は HOME の下（リポジトリの外）で、リポジトリの写しに何も増えない ... ok (327ms)
+AC5: プロファイルに UDID が無い端末は入れずに失敗、ほかの端末は入る（0 以外） ...
+------- output -------
+--- install-devices  → exit 5
+[stdout]
+対象: iPhone 13、iPhone 14
+iPhone 13: 成功（署名の期限 2031-03-14 18:00）
+期限まで: iPhone 13 2031-03-14 18:00
+端末の設定 → 一般 → VPN とデバイス管理 で開発元を信頼してから起動してください
+[stderr]
+iPhone 14: 失敗 — プロファイルに未登録（ケーブルでつないで信頼・デベロッパモードを ON にしてからもう一度）
+
+----- output end -----
+AC5: プロファイルに UDID が無い端末は入れずに失敗、ほかの端末は入る（0 以外） ... ok (335ms)
+AC8: 今の本物の human-gates の写しに 2 回動かして 1 件だけ（待ち一覧の中、ほかの行は変わらない） ...
+------- output -------
+--- install-devices  → exit 0
+[stdout]
+対象: iPhone 13
+iPhone 13: 成功（署名の期限 2031-03-14 18:00）
+期限まで: iPhone 13 2031-03-14 18:00
+端末の設定 → 一般 → VPN とデバイス管理 で開発元を信頼してから起動してください
+[stderr]
+
+--- check-reinstall --now 2031-03-13T12:00:00Z → exit 0
+[stdout]
+入れ直しを積みました: 実機への入れ直し（iPhone 13、期限 2031-03-14 18:00）
+[stderr]
+
+--- check-reinstall --now 2031-03-14T00:00:00Z → exit 0
+[stdout]
+積み済み: 実機への入れ直し（iPhone 13、期限 2031-03-14 18:00）
+[stderr]
+
+--- 本物の写しへの差分
+diff --git a/state/human-gates.md b/state/human-gates.md
+index 5ca3c06..4974730 100644
+--- a/state/human-gates.md
++++ b/state/human-gates.md
+@@ -15,7 +15,7 @@
+ 
+ ## 待ち一覧
+ 
+-（なし）
++- 入れ直し (2031-03-13, E-005) | 実機への入れ直し | 実機への入れ直し（iPhone 13、期限 2031-03-14 18:00）。Mac につないで `make install-devices`
+ 
+ ## 解消済み
+ 
+
+----- output end -----
+AC8: 今の本物の human-gates の写しに 2 回動かして 1 件だけ（待ち一覧の中、ほかの行は変わらない） ... ok (598ms)
 running 11 tests from ./ios/tools/devices/check_test.ts
 runCheck: 2 回動かしても、期限の近い 1 台の 1 件とコミット 1 件だけが loop に増える ...
 ------- post-test output -------
---- 2 回実行した後の差分: git diff b3f00049 c1299f5c -- state/human-gates.md
+--- 2 回実行した後の差分: git diff 510912c4 a881c2f0 -- state/human-gates.md
 diff --git a/state/human-gates.md b/state/human-gates.md
 index 8c831e2..409649a 100644
 --- a/state/human-gates.md
@@ -444,95 +485,95 @@ index 8c831e2..409649a 100644
  ## 解消済み
  
 
---- 2 回目の実行だけの差分（c1299f5c → c1299f5c）:
+--- 2 回目の実行だけの差分（a881c2f0 → a881c2f0）:
 （差分なし）
 ----- post-test output end -----
-runCheck: 2 回動かしても、期限の近い 1 台の 1 件とコミット 1 件だけが loop に増える ... ok (551ms)
-runCheck: 2 台とも期限の 1 日前より前なら何も増えない ... ok (325ms)
-runCheck: 2 台とも過ぎていれば 2 件を 1 回のコミットで積む ... ok (502ms)
-runCheck: 記録が無ければ human-gates を読み書きしない ... ok (368ms)
-runCheck: HOME が無ければエラー ... ok (441µs)
-runCheck: commit.sh は渡した Runner で、loop を cwd・HOME を指定して呼ぶ ... ok (477ms)
-runCheck: Runner の終了コードが 0 でなければエラー。出力はログにだけ書く ... ok (549ms)
-check-reinstall: 終了コード 0 と、決まった行だけの出力 ... ok (844ms)
-check-reinstall: 壊れた記録は終了コード 1。中身を出さず、何も積まない ... ok (396ms)
-check-reinstall: human-gates を書けなければ終了コード 1 ... ok (381ms)
-check-reinstall: commit.sh の失敗は終了コード 1。出力は画面でなくログへ ... ok (825ms)
+runCheck: 2 回動かしても、期限の近い 1 台の 1 件とコミット 1 件だけが loop に増える ... ok (400ms)
+runCheck: 2 台とも期限の 1 日前より前なら何も増えない ... ok (201ms)
+runCheck: 2 台とも過ぎていれば 2 件を 1 回のコミットで積む ... ok (334ms)
+runCheck: 記録が無ければ human-gates を読み書きしない ... ok (175ms)
+runCheck: HOME が無ければエラー ... ok (326µs)
+runCheck: commit.sh は渡した Runner で、loop を cwd・HOME を指定して呼ぶ ... ok (178ms)
+runCheck: Runner の終了コードが 0 でなければエラー。出力はログにだけ書く ... ok (169ms)
+check-reinstall: 終了コード 0 と、決まった行だけの出力 ... ok (386ms)
+check-reinstall: 壊れた記録は終了コード 1。中身を出さず、何も積まない ... ok (227ms)
+check-reinstall: human-gates を書けなければ終了コード 1 ... ok (216ms)
+check-reinstall: commit.sh の失敗は終了コード 1。出力は画面でなくログへ ... ok (439ms)
 running 33 tests from ./ios/tools/devices/install_test.ts
-引数: --help は 0、それ以外は 64。どちらも外部コマンドを呼ばない ... ok (3ms)
+引数: --help は 0、それ以外は 64。どちらも外部コマンドを呼ばない ... ok (2ms)
 受入 2: Team ID が無ければ 2。手順を出し、何も呼ばない ... ok (2ms)
-Team ID は ios/signing.local からも読み、xcodebuild に渡すが画面に出さない ... ok (108ms)
-受入 3: 端末が無ければ 3。xcodegen・xcodebuild を呼ばない ... ok (14ms)
-端末の一覧が取れない（終了コードが 0 でない）は 3。0 台とは別の文で、内容はログにだけ書く ... ok (14ms)
-端末の一覧が取れない（JSON でない）は 3。0 台とは別の文で、内容はログにだけ書く ... ok (14ms)
-端末の一覧が取れない（outcome が success でない）は 3。0 台とは別の文で、内容はログにだけ書く ... ok (14ms)
-受入 4: list-empty.json DEVICES=（なし） の対象と除外 ... ok (14ms)
-受入 4: list-wired-1.json DEVICES=（なし） の対象と除外 ... ok (73ms)
-受入 4: list-wifi-1-unusable-1.json DEVICES=（なし） の対象と除外 ... ok (76ms)
-受入 4: list-non-iphone.json DEVICES=（なし） の対象と除外 ... ok (75ms)
-受入 4: list-wired-1.json DEVICES=iphone 13 の対象と除外 ... ok (74ms)
-受入 4: list-wired-1.json DEVICES=iPhone 14 の対象と除外 ... ok (14ms)
-受入 4: list-wifi-1-unusable-1.json DEVICES=Test Phone B の対象と除外 ... ok (75ms)
-DEVICES で 2 台から 1 台に絞る ... ok (94ms)
-受入 5: 2 台成功は 0。コマンドの引数・順番・cwd と、画面の行 ... ok (101ms)
-受入 7: 成功すると signing.json に機種名とプロファイルの期限が入る ... ok (97ms)
-開発元の信頼の行は、記録に無い端末が入ったときだけ最後に出す ... ok (195ms)
-受入 5: 1 台のインストール失敗は 5。残りは続け、成功した端末だけ記録する ... ok (95ms)
-全台のインストール失敗は 5。入れ直しの確認も記録もしない ... ok (97ms)
-受入 5: プロファイルに無い端末は未登録の行で、install を呼ばない ... ok (86ms)
-受入 5: xcodegen の失敗は 4。インストールも記録もしない ... ok (46ms)
-受入 5: xcodebuild の失敗は 4。インストールも記録もしない ... ok (53ms)
-受入 5: security の失敗は 4。インストールも記録もしない ... ok (66ms)
+Team ID は ios/signing.local からも読み、xcodebuild に渡すが画面に出さない ... ok (98ms)
+受入 3: 端末が無ければ 3。xcodegen・xcodebuild を呼ばない ... ok (12ms)
+端末の一覧が取れない（終了コードが 0 でない）は 3。0 台とは別の文で、内容はログにだけ書く ... ok (13ms)
+端末の一覧が取れない（JSON でない）は 3。0 台とは別の文で、内容はログにだけ書く ... ok (12ms)
+端末の一覧が取れない（outcome が success でない）は 3。0 台とは別の文で、内容はログにだけ書く ... ok (13ms)
+受入 4: list-empty.json DEVICES=（なし） の対象と除外 ... ok (12ms)
+受入 4: list-wired-1.json DEVICES=（なし） の対象と除外 ... ok (70ms)
+受入 4: list-wifi-1-unusable-1.json DEVICES=（なし） の対象と除外 ... ok (68ms)
+受入 4: list-non-iphone.json DEVICES=（なし） の対象と除外 ... ok (68ms)
+受入 4: list-wired-1.json DEVICES=iphone 13 の対象と除外 ... ok (67ms)
+受入 4: list-wired-1.json DEVICES=iPhone 14 の対象と除外 ... ok (13ms)
+受入 4: list-wifi-1-unusable-1.json DEVICES=Test Phone B の対象と除外 ... ok (71ms)
+DEVICES で 2 台から 1 台に絞る ... ok (74ms)
+受入 5: 2 台成功は 0。コマンドの引数・順番・cwd と、画面の行 ... ok (92ms)
+受入 7: 成功すると signing.json に機種名とプロファイルの期限が入る ... ok (94ms)
+開発元の信頼の行は、記録に無い端末が入ったときだけ最後に出す ... ok (182ms)
+受入 5: 1 台のインストール失敗は 5。残りは続け、成功した端末だけ記録する ... ok (92ms)
+全台のインストール失敗は 5。入れ直しの確認も記録もしない ... ok (91ms)
+受入 5: プロファイルに無い端末は未登録の行で、install を呼ばない ... ok (78ms)
+受入 5: xcodegen の失敗は 4。インストールも記録もしない ... ok (43ms)
+受入 5: xcodebuild の失敗は 4。インストールも記録もしない ... ok (52ms)
+受入 5: security の失敗は 4。インストールも記録もしない ... ok (62ms)
 起動できないコマンドは 4 ... ok (45ms)
-記録が壊れていれば端末ごとに失敗の行で 5。中身は出さない ... ok (97ms)
-loop の写しが無ければ確認の失敗の行だけで 0。本物の human-gates は変わらない ... ok (101ms)
-期限が近ければ、入れ直しの確認の行（積んだ・積み済み）を出す ... ok (384ms)
-install-devices は入れ直しの確認にも自分の Runner を渡す ... ok (137ms)
-commit.sh が失敗しても終了コードはインストールの結果で決める ... ok (288ms)
-install-devices（入口）: 終了コード 0・3・4・5・64 と、stdout・stderr の出力 ... ok (552ms)
-install-devices（入口）: STAMPCRUISE_NOW が読めなければ 1 で、何も呼ばない ... ok (62ms)
-test.sh（入口）: check・fmt・test を順に呼び、失敗の終了コードを返す ... ok (257ms)
+記録が壊れていれば端末ごとに失敗の行で 5。中身は出さない ... ok (94ms)
+loop の写しが無ければ確認の失敗の行だけで 0。本物の human-gates は変わらない ... ok (91ms)
+期限が近ければ、入れ直しの確認の行（積んだ・積み済み）を出す ... ok (200ms)
+install-devices は入れ直しの確認にも自分の Runner を渡す ... ok (125ms)
+commit.sh が失敗しても終了コードはインストールの結果で決める ... ok (107ms)
+install-devices（入口）: 終了コード 0・3・4・5・64 と、stdout・stderr の出力 ... ok (481ms)
+install-devices（入口）: STAMPCRUISE_NOW が読めなければ 1 で、何も呼ばない ... ok (55ms)
+test.sh（入口）: check・fmt・test を順に呼び、失敗の終了コードを返す ... ok (249ms)
 running 7 tests from ./ios/tools/devices/lib/config_test.ts
-loadTeamId: 環境変数があればその値（ファイルより優先） ... ok (1ms)
-loadTeamId: 環境変数がなければファイルの値（ほかの行は無視） ... ok (779µs)
+loadTeamId: 環境変数があればその値（ファイルより優先） ... ok (954µs)
+loadTeamId: 環境変数がなければファイルの値（ほかの行は無視） ... ok (591µs)
 loadTeamId: 前後の空白と引用符を除く ... ok (1ms)
 loadTeamId: どちらも無ければ null ... ok (1ms)
-loadTeamId: 形式違い（9 文字・11 文字・小文字・空）は null ... ok (3ms)
-loadTeamId: ファイルを shell として実行しない ... ok (599µs)
+loadTeamId: 形式違い（9 文字・11 文字・小文字・空）は null ... ok (2ms)
+loadTeamId: ファイルを shell として実行しない ... ok (487µs)
 TEAM_ID_HELP: 番号つきの手順と置き場所がある ... ok (54µs)
 running 8 tests from ./ios/tools/devices/lib/exec_test.ts
-realRunner: 終了コードと stdout・stderr を返す ... ok (7ms)
+realRunner: 終了コードと stdout・stderr を返す ... ok (5ms)
 realRunner: stdin を渡せる（パイプより大きくても詰まらない） ... ok (2ms)
-realRunner: stdin を読まずに終わるコマンドでも結果を返す ... ok (4ms)
+realRunner: stdin を読まずに終わるコマンドでも結果を返す ... ok (3ms)
 realRunner: cwd で実行する ... ok (1ms)
-realRunner: env は子プロセスの環境変数に上書きで足す ... ok (3ms)
-realRunner: 出力を画面に出さない ... ok (17ms)
-tool: 既定のコマンド ... ok (79µs)
-tool: 環境変数の 1 つの実行ファイルに置き換える ... ok (61µs)
+realRunner: env は子プロセスの環境変数に上書きで足す ... ok (2ms)
+realRunner: 出力を画面に出さない ... ok (15ms)
+tool: 既定のコマンド ... ok (71µs)
+tool: 環境変数の 1 つの実行ファイルに置き換える ... ok (35µs)
 running 10 tests from ./ios/tools/devices/lib/expiry_test.ts
-isReinstallDue: 期限の 24 時間と 1 分前は false ... ok (167µs)
-isReinstallDue: 期限の 24 時間前ちょうどは true ... ok (25µs)
-isReinstallDue: 期限の 24 時間前を 1 分過ぎたら true ... ok (12µs)
-isReinstallDue: 期限切れは true ... ok (11µs)
-formatJst: UTC の入力を JST で出す ... ok (63µs)
-formatJst: 日付・年の繰り上がりと 0 時台 ... ok (29µs)
-resolveNow: --now が STAMPCRUISE_NOW より優先 ... ok (87µs)
-resolveNow: --now が無ければ STAMPCRUISE_NOW ... ok (63µs)
-resolveNow: どちらも無ければ現在時刻 ... ok (42µs)
-resolveNow: 読めない値はエラー ... ok (300µs)
+isReinstallDue: 期限の 24 時間と 1 分前は false ... ok (156µs)
+isReinstallDue: 期限の 24 時間前ちょうどは true ... ok (14µs)
+isReinstallDue: 期限の 24 時間前を 1 分過ぎたら true ... ok (35µs)
+isReinstallDue: 期限切れは true ... ok (16µs)
+formatJst: UTC の入力を JST で出す ... ok (40µs)
+formatJst: 日付・年の繰り上がりと 0 時台 ... ok (40µs)
+resolveNow: --now が STAMPCRUISE_NOW より優先 ... ok (82µs)
+resolveNow: --now が無ければ STAMPCRUISE_NOW ... ok (59µs)
+resolveNow: どちらも無ければ現在時刻 ... ok (44µs)
+resolveNow: 読めない値はエラー ... ok (269µs)
 running 9 tests from ./ios/tools/devices/lib/gates_test.ts
-gateText: D-300 の文言 ... ok (149µs)
-addReinstallGate: （なし）だけの待ち一覧に D-300 の書式で足し、（なし）を消す ... ok (84µs)
-addReinstallGate: 既存の G 行（字下げの続きを含む）の後ろに足す ... ok (26µs)
-addReinstallGate: 空の節・最後の節でも空行を整える ... ok (24µs)
-addReinstallGate: 同じ機種・同じ期限で 2 回足しても 1 件 ... ok (64µs)
-addReinstallGate: 解消済みにある同じ文言は足し直さない ... ok (212µs)
-addReinstallGate: 期限や機種が違えば別の 1 件 ... ok (75µs)
-addReinstallGate: 解消済みの節には足さず、そこの（なし）も残す ... ok (29µs)
-addReinstallGate: 待ち一覧が無ければエラー ... ok (233µs)
+gateText: D-300 の文言 ... ok (151µs)
+addReinstallGate: （なし）だけの待ち一覧に D-300 の書式で足し、（なし）を消す ... ok (75µs)
+addReinstallGate: 既存の G 行（字下げの続きを含む）の後ろに足す ... ok (43µs)
+addReinstallGate: 空の節・最後の節でも空行を整える ... ok (29µs)
+addReinstallGate: 同じ機種・同じ期限で 2 回足しても 1 件 ... ok (57µs)
+addReinstallGate: 解消済みにある同じ文言は足し直さない ... ok (202µs)
+addReinstallGate: 期限や機種が違えば別の 1 件 ... ok (55µs)
+addReinstallGate: 解消済みの節には足さず、そこの（なし）も残す ... ok (23µs)
+addReinstallGate: 待ち一覧が無ければエラー ... ok (235µs)
 running 7 tests from ./ios/tools/devices/lib/profile_test.ts
-readProfile: 期限と登録済みの端末を読む（日付とバイナリを含む plist） ... ok (8ms)
-readProfile: security の失敗はエラー ... ok (251µs)
+readProfile: 期限と登録済みの端末を読む（日付とバイナリを含む plist） ... ok (7ms)
+readProfile: security の失敗はエラー ... ok (243µs)
 readProfile: plist でなければエラー ... ok (2ms)
 readProfile: ExpirationDate が無ければエラー ... ok (2ms)
 readProfile: ExpirationDate が日付でなければエラー ... ok (2ms)
@@ -540,32 +581,32 @@ readProfile: ProvisionedDevices が無ければエラー ... ok (5ms)
 readProfile: ProvisionedDevices が文字列の配列でなければエラー ... ok (5ms)
 running 22 tests from ./ios/tools/devices/lib/select_test.ts
 discover: list-empty.json の機種名と除外の行 ... ok (2ms)
-discover: list-wired-1.json の機種名と除外の行 ... ok (984µs)
-discover: list-wifi-1-unusable-1.json の機種名と除外の行 ... ok (1ms)
+discover: list-wired-1.json の機種名と除外の行 ... ok (858µs)
+discover: list-wifi-1-unusable-1.json の機種名と除外の行 ... ok (743µs)
 discover: list-non-iphone.json の機種名と除外の行 ... ok (1ms)
-screen: 候補は JSON の値を持つ ... ok (125µs)
-screen: 知らない値・欠けた値は生の値を理由に入れて除外する ... ok (83µs)
-screen: 成功でない・形が違う一覧は例外 ... ok (299µs)
-screen: DEVICES=iPhone 13 で絞る（機種名は大文字小文字を無視した完全一致） ... ok (68µs)
-screen: DEVICES は端末名・identifier・udid でも指定でき、出力には出ない ... ok (56µs)
-parseFilter: カンマ区切り。空なら null ... ok (36µs)
-applyLock: false だけ使える。true はロック中、ほかは応答なし ... ok (2ms)
-labels: 同じ機種が複数あれば通し番号 ... ok (37µs)
-discover: 引数どおりに呼び、lockState は許可リストを通った端末だけ ... ok (953µs)
-discover: 既定は xcrun devicectl。DEVICES の対象外には lockState を呼ばない ... ok (640µs)
-discover: ロック中は理由の行になる ... ok (716µs)
-discover: lockState の失敗（exit）は応答なし ... ok (1ms)
-discover: lockState の失敗（no-file）は応答なし ... ok (827µs)
-discover: lockState の失敗（broken）は応答なし ... ok (745µs)
-discover: lockState の失敗（throw）は応答なし ... ok (599µs)
-discover: 前の端末の lockState の結果を使い回さず、一時ファイルを消す ... ok (1ms)
-discover: list の失敗は例外。生の出力を含めず、一時ファイルを消す ... ok (1ms)
-excludedLines・labels の出力に端末名・udid・identifier が含まれない ... ok (30ms)
+screen: 候補は JSON の値を持つ ... ok (328µs)
+screen: 知らない値・欠けた値は生の値を理由に入れて除外する ... ok (158µs)
+screen: 成功でない・形が違う一覧は例外 ... ok (431µs)
+screen: DEVICES=iPhone 13 で絞る（機種名は大文字小文字を無視した完全一致） ... ok (71µs)
+screen: DEVICES は端末名・identifier・udid でも指定でき、出力には出ない ... ok (62µs)
+parseFilter: カンマ区切り。空なら null ... ok (83µs)
+applyLock: false だけ使える。true はロック中、ほかは応答なし ... ok (177µs)
+labels: 同じ機種が複数あれば通し番号 ... ok (32µs)
+discover: 引数どおりに呼び、lockState は許可リストを通った端末だけ ... ok (791µs)
+discover: 既定は xcrun devicectl。DEVICES の対象外には lockState を呼ばない ... ok (520µs)
+discover: ロック中は理由の行になる ... ok (704µs)
+discover: lockState の失敗（exit）は応答なし ... ok (651µs)
+discover: lockState の失敗（no-file）は応答なし ... ok (586µs)
+discover: lockState の失敗（broken）は応答なし ... ok (543µs)
+discover: lockState の失敗（throw）は応答なし ... ok (540µs)
+discover: 前の端末の lockState の結果を使い回さず、一時ファイルを消す ... ok (768µs)
+discover: list の失敗は例外。生の出力を含めず、一時ファイルを消す ... ok (964µs)
+excludedLines・labels の出力に端末名・udid・identifier が含まれない ... ok (23ms)
 running 4 tests from ./ios/tools/devices/lib/state_test.ts
-stateRoot / signingPath: 環境変数が優先、無ければ HOME の下 ... ok (376µs)
-readState: 無いファイルは空 ... ok (648µs)
+stateRoot / signingPath: 環境変数が優先、無ければ HOME の下 ... ok (347µs)
+readState: 無いファイルは空 ... ok (584µs)
 recordInstall: 記録 → 読み直し → 同じ id の上書き ... ok (3ms)
 readState: 壊れた記録はエラー。エラー文に中身を含めず、上書きもしない ... ok (1ms)
 
-ok | 137 passed | 0 failed (30s)
+ok | 140 passed | 0 failed (16s)
 
