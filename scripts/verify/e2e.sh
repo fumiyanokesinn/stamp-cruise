@@ -4,6 +4,7 @@ set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 [ -f "$ROOT/ios/project.yml" ] || skip e2e "ios/project.yml なし"
 "$ROOT/scripts/verify/gen.sh" >/dev/null || result e2e FAIL "xcodegen"
+with_lock sim e2e "$@"
 udid=$("$ROOT/scripts/verify/sim.sh") || result e2e FAIL "simulator 用意失敗"
 out="$ROOT/artifacts"; rm -rf "$out/e2e.xcresult" "$out/screenshots"; mkdir -p "$out/screenshots"
 cd "$ROOT/ios"
