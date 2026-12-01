@@ -121,4 +121,11 @@ hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
 # 監査チェックリストと org.md の役割が揃っているか（役割名の存在だけ）
 for r in PMO PdM Auditor "QA PM"; do grep -q "$r" "$ROOT/docs/org.md" || { echo "  NG org.md に $r が無い"; fail=1; }; done
+# user 待ちで全体を止めない（D-034）: 旧文言が戻らず、新しい決まりが残っているか
+PMO_SKILL="$ROOT/.claude/skills/pmo/SKILL.md"; PDM_SKILL="$ROOT/.claude/skills/pdm/SKILL.md"; ORG="$ROOT/docs/org.md"
+for s in "6 で user に聞く" "新しい発注を止めて 6" "推奨案つきで user に質問する"; do
+  ! grep -qF "$s" "$PMO_SKILL" "$PDM_SKILL" "$ORG" || { echo "  NG D-034: 旧文言が残っている: ${s}"; fail=1; }
+done
+for s in AskUserQuestion D-034; do grep -qF "$s" "$PMO_SKILL" || { echo "  NG pmo/SKILL.md に ${s} が無い"; fail=1; }; done
+grep -qF D-034 "$ORG" || { echo "  NG org.md に D-034 が無い"; fail=1; }
 [ $fail = 0 ] && echo "harness self-test: ok" || { echo "harness self-test: FAIL"; exit 1; }
