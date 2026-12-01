@@ -6,8 +6,9 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname!, "../../..");
-const INSTALL = `${ROOT}/ios/tools/install-devices`;
-const CHECK = `${ROOT}/ios/tools/check-reinstall`;
+// 入口は sandbox に写したリポジトリから動かす（手元の ios/signing.local を読まないように）
+const INSTALL = "ios/tools/install-devices";
+const CHECK = "ios/tools/check-reinstall";
 
 // 画面・human-gates に出てはいけない値（スタブがわざと stdout・stderr に出す）
 const TEAM = "QAT3AM0042";
@@ -197,6 +198,7 @@ class Sandbox {
     readonly state: string,
     readonly loop: string,
     readonly remote: string,
+    readonly repo: string,
   ) {}
 
   static async create(): Promise<Sandbox> {
@@ -206,6 +208,14 @@ class Sandbox {
     const state = `${dir}/state`;
     const loop = `${home}/Workspace/stamp-cruise-loop`;
     const remote = `${dir}/remote.git`;
+    // 入口・本体・commit.sh を写す（実行の root は写しになり、本物の ios/signing.local は読まれない）
+    const repo = `${dir}/repo`;
+    await Deno.mkdir(`${repo}/ios`, { recursive: true });
+    await Deno.mkdir(`${repo}/scripts`, { recursive: true });
+    for (const p of ["ios/tools", "scripts/loop", "scripts/lib"]) {
+      const r = await sh(["cp", "-R", `${ROOT}/${p}`, `${repo}/${p}`]);
+      if (r.code !== 0) throw new Error(`cp ${p}: ${r.stderr}`);
+    }
     await Deno.mkdir(bin, { recursive: true });
     await Deno.mkdir(`${loop}/state`, { recursive: true });
     await Deno.writeTextFile(`${bin}/stub.sh`, STUB, { mode: 0o755 });
@@ -235,7 +245,7 @@ class Sandbox {
     await git(loop, "commit", "-q", "-m", "init");
     await git(loop, "remote", "add", "origin", remote);
     await git(loop, "push", "-q", "-u", "origin", "loop");
-    return new Sandbox(dir, bin, home, state, loop, remote);
+    return new Sandbox(dir, bin, home, state, loop, remote, repo);
   }
 
   async setList(devs: Dev[]) {
@@ -282,7 +292,7 @@ class Sandbox {
     extra: Record<string, string> = {},
     args: string[] = [],
   ) {
-    const out = await new Deno.Command(entry, {
+    const out = await new Deno.Command(`${this.repo}/${entry}`, {
       args,
       env: this.env(extra),
       clearEnv: true,
@@ -796,4 +806,32 @@ Deno.test("本物の loop の human-gates にテストの期限が無い", async
     !md.includes("2031-03-"),
     "本物の human-gates にテストの値が入った",
   );
+});
+
+// ---------- AC1 / F-0400: Team ID の置き場所 ----------
+
+Deno.test("AC1: ios/signing.local は .gitignore で git に入らない", async () => {
+  const r = await sh([
+    "git",
+    "check-ignore",
+    "-q",
+    "--no-index",
+    "ios/signing.local",
+  ], { cwd: ROOT });
+  assert.equal(r.code, 0, "ios/signing.local が ignore されていない");
+});
+
+Deno.test("AC1: Team ID を git 管理外の ios/signing.local から読んでビルドに渡す（画面には出さない）", async () => {
+  await withSandbox(async (s) => {
+    await s.setList([IPHONE13]);
+    await Deno.writeTextFile(
+      `${s.repo}/ios/signing.local`,
+      `STAMPCRUISE_TEAM_ID=${TEAM}\n`,
+    );
+    const r = await s.run(INSTALL, { STAMPCRUISE_NOW: NOT_DUE });
+    assert.equal(r.code, 0);
+    const builds = await s.calls("xcodebuild");
+    assert.equal(builds.length, 1);
+    assert.ok(builds[0].includes(`DEVELOPMENT_TEAM=${TEAM}`));
+  });
 });
