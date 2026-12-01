@@ -12,10 +12,16 @@ source "$(dirname "$0")/../lib/common.sh"
 epic="$1"; br="$2"
 require_pmo_checkout
 git fetch -q origin || die "git fetch に失敗" 4
-rec() { mkdir -p "$STATE_DIR"; printf '{"at":"%s","epic":"%s","sha":"%s","event":"%s"}\n' "$(date -Iseconds)" "$epic" "$1" "$2" >> "$STATE_DIR/releases.jsonl"; }
+rec() { mkdir -p "$STATE_DIR"; printf '{"at":"%s","epic":"%s","branch":"%s","sha":"%s","event":"%s"}\n' "$(date -Iseconds)" "$epic" "$br" "$1" "$2" >> "$STATE_DIR/releases.jsonl"; }
 done_ev() { grep -F "\"sha\":\"$1\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | grep -qF "\"event\":\"$2\""; }
-# 再実行: このエピックでマージ済み・未完了のものがあれば、マージを飛ばして反映から再開する
-prev=$(grep -F "\"epic\":\"$epic\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | grep -F '"event":"merged"' | tail -1 | sed -E 's/.*"sha":"([0-9a-f]{40})".*/\1/' || true)
+# 再実行: 同じブランチでマージ済み・未完了のものがあれば、マージを飛ばして反映から再開する
+# （別のブランチ＝直した SHA で出し直した場合は、新しい SHA として最初から扱う）
+prev=$(grep -F "\"branch\":\"$br\"" "$STATE_DIR/releases.jsonl" 2>/dev/null | grep -F '"event":"merged"' | tail -1 | sed -E 's/.*"sha":"([0-9a-f]{40})".*/\1/' || true)
+# merge の実行中に止まって記録が無い場合: GitHub 上でこのブランチの PR がマージ済みなら、その head を記録してから再開する
+if [ -z "$prev" ]; then
+  mh=$(gh pr list --head "$br" --base main --state merged --json headRefOid -q '.[0].headRefOid' 2>/dev/null || true)
+  if [ -n "$mh" ]; then prev="$mh"; rec "$prev" merged; fi
+fi
 if [ -n "$prev" ] && ! done_ev "$prev" done; then
   sha="$prev"; kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
   echo "[ship] 再開: ${sha:0:8} はマージ済み。未完了の本番反映から続ける"

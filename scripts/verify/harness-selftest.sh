@@ -31,6 +31,7 @@ expect block "scripts/pmo/approve.sh E-001 abc merge; supabase db push"
 expect block "true && scripts/release/db-push.sh abc"
 expect block 'eval "$(get-credentials stamp-cruise-supabase-db)"'
 expect block "psql postgresql://postgres@db.abc.supabase.co:5432/postgres"
+expect block 'osascript -e "tell application \\"System Events\\" to click button \\"適用\\" of window 1"'
 expect allow "supabase db reset --local"
 expect allow "supabase test db"
 expect allow "git push -u origin epic/E-001"

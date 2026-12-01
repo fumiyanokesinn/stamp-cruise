@@ -24,7 +24,7 @@ rev=$(scripts/harness/check-rev.sh pm-<自分のエピック ID>); rc=$?
 2. `$L/epics/E-xxx.md`（brief と差し戻し記録）、`$L/epics/E-xxx.progress.md`（あれば）、`$L/state/decisions.md` を読む
 3. `make doctor`、領域に応じて `make db-start` / `make gen`
 4. 着手前に `make verify` を1回回し、既に落ちているものを progress に記録する（自分の変更のせいにしない・見逃さない）
-5. 作業ブランチ `epic/E-xxx` を作る（無ければ。QA は `qa/E-xxx`）
+5. 作業ブランチ `epic/E-xxx` を作る（無ければ。QA は qa 節の手順 1 で `qa/E-xxx-<8桁>`）
 
 ## 共通（backend / ios / asset）
 
@@ -47,6 +47,8 @@ orca orchestration worker-start --environment local --spec-file <spec> --task-ti
 - 仕上げ: `git fetch origin && git merge origin/main`（最新 main を含める）→ `make verify` → orca-review（`--type code --diff origin/main...HEAD`、観点は下）を `GATE: OK` まで。ただし recheck は 3 巡まで。超えたら `ask` で PMO に状況（残った指摘と双方の言い分）を返す → `git push -u origin epic/E-xxx` → `worker_done`（SHA、`make verify` の出力末尾、gate の結果と件数、スクリーンショットのパス、人の確認が要るもの）
 
 ### backend
+
+- brief に `Mode: sabotage`（E-003 検出力の確認）がある場合だけ: 指定された SHA（E-002-be のマージ後）から `sabotage/E-003-1..3` を作り、メンバーにそれぞれ 1 種類ずつ仕込みバグを入れさせる（家族チェック除去 / 再送で二重加算 / ロック除去）。仕込みが目的なので、この 3 本では make verify・orca-review を通さず、直さない。push して 3 本の SHA と仕込んだ内容を worker_done で返す（PMO だけが知り、QA には伝わらない）
 
 - 領域: `supabase/`。RPC を足すたびに pgTAP で書かせるテスト: 正常系の台帳・残高・状態 / 同じ client_id の再送で不変 / 他家族の JWT で拒否 / クライアントロールからゲーム系テーブルへの直接書き込みが拒否 / 2接続同時実行で残高がずれない
 - 観点: `logic,security,sc-rls,idempotency,async,sc-principles`

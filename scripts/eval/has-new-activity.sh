@@ -14,7 +14,8 @@ try:
 except Exception:
     sys.exit(0)
 t = since.timestamp(); H = pathlib.Path.home()
-SELF = ("/audit を実行", "/harness-eval を実行")
+# automation の指示は「/audit …手順は .claude/skills/audit/SKILL.md」の形。slash command がタグ形式で保存されても含まれる語で判定する
+SELF = ("skills/audit/SKILL.md", "skills/harness-eval/SKILL.md", "<command-name>/audit<", "<command-name>/harness-eval<", "/audit を実行", "/harness-eval を実行")
 def first_user(f):
     for line in open(f, errors="ignore"):
         try: e = json.loads(line)
@@ -23,14 +24,13 @@ def first_user(f):
             c = (e.get("message") or {}).get("content")
             if isinstance(c, str): return c
             if isinstance(c, list):
-                for x in c:
-                    if x.get("type") == "text": return x.get("text", "")
+                return " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
         p = e.get("payload") or {}
         if p.get("type") == "message" and p.get("role") == "user":
             return " ".join(x.get("text", "") for x in p.get("content", []) if isinstance(x, dict))
     return ""
 for f in glob.glob(str(H / ".claude/projects/*stamp-cruise*/*.jsonl")):
-    if os.path.getmtime(f) > t and not first_user(f).lstrip().startswith(SELF): sys.exit(0)
+    if os.path.getmtime(f) > t and not any(k in first_user(f) for k in SELF): sys.exit(0)
 for f in glob.glob(str(H / ".codex/sessions/*/*/*/*.jsonl")):
     if os.path.getmtime(f) > t and "stamp-cruise" in open(f, errors="ignore").read(4000): sys.exit(0)
 subprocess.run(["git", "-C", L, "fetch", "-q", "origin"], capture_output=True)

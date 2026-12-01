@@ -83,6 +83,8 @@ def main():
         if re.search(p, c):
             deny(f"本番・GitHub 設定・マージ・承認に触れる操作は scripts/release・scripts/pmo 経由だけ（pattern: {p}）。")
     # 4) ガード・権限の外し方
+    if re.search(r"\bosascript\b", c) and re.search(r"(System Events|click|keystroke|button)", c, re.I):
+        deny("画面の操作（System Events・クリック・キー入力）は禁止。user の確認ダイアログは user が押す。")
     if re.search(r"\bclaude\b.*\s--bare\b", c) or re.search(r"--dangerously-skip-permissions", c):
         deny("hooks・権限を外す起動は禁止。")
     if re.search(r"\.local/state/stamp-cruise/(ai-ledger|spend-approvals)", c) and re.search(r"(>|\btee\b|\brm\b|\bsed\s+-i|\btruncate\b)", c):
