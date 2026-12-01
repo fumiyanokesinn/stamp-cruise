@@ -1,0 +1,20 @@
+Target: local stack (127.0.0.1:54322)
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/E-000_sample.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/E-000_sample.sql .... ok
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/ZZ_qa_tmp_fail.sql .. 
+# Failed test 1: "qa temp: must fail"
+# Looks like you failed 1 test of 1
+Failed 1/1 subtests 
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/database/E-000_sample.sql ...... ok
+
+Test Summary Report
+-------------------
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/ZZ_qa_tmp_fail.sql (Wstat: 0 Tests: 1 Failed: 1)
+  Failed test:  1
+Files=3, Tests=6,  0 wallclock secs ( 0.00 usr  0.00 sys +  0.01 cusr  0.00 csys =  0.01 CPU)
+Result: FAIL
+error running container: exit 1
+RESULT db FAIL pgTAP 失敗
+make: *** [verify-db] Error 1
+exit=2

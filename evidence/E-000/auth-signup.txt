@@ -1,0 +1,28 @@
+# config.toml (SHA cb0e4c89)
+161:[auth]
+182:enable_signup = true
+225:[auth.email]
+233:enable_confirmations = false
+   225	[auth.email]
+   226	# Allow/disallow the email provider. When false, users can't sign up or sign in with email.
+   227	# To block new signups only, set enable_signup = false under [auth] instead.
+   228	enabled = true
+   229	# If enabled, a user will be required to confirm any email change on both the old, and new email
+   230	# addresses. If disabled, only the new email is required to confirm.
+   231	double_confirm_changes = true
+   232	# If enabled, users need to confirm their email address before signing in.
+   233	enable_confirmations = false
+   234	# If enabled, users will need to reauthenticate or have logged in recently to change their password.
+
+# running auth container env
+GOTRUE_DISABLE_SIGNUP=false
+GOTRUE_EXTERNAL_EMAIL_ENABLED=true
+GOTRUE_MAILER_AUTOCONFIRM=true
+GOTRUE_SMS_AUTOCONFIRM=true
+
+POST /auth/v1/signup (local http://127.0.0.1:54321, anon key)
+http_status=200
+has_access_token=true
+token_type=bearer
+user_email_confirmed_at_set=true
+user_confirmation_sent_at_set=false

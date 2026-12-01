@@ -1,0 +1,7 @@
+RESULT static PASS 
+RESULT db PASS 
+RESULT functions SKIP supabase/functions なし
+RESULT core SKIP StampCore なし
+RESULT app SKIP ios/project.yml なし
+RESULT e2e SKIP ios/project.yml なし
+RESULT assets SKIP assets/export/*.usdz なし

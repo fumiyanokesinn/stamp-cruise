@@ -1,0 +1,19 @@
+Target: local stack (127.0.0.1:54322)
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/E-000_sample.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/E-000_sample.sql .... ok
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/ZZ_qa_tmp_plan.sql .. 
+# Looks like you planned 2 tests but ran 1
+Failed 1/2 subtests 
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/database/E-000_sample.sql ...... ok
+
+Test Summary Report
+-------------------
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/ZZ_qa_tmp_plan.sql (Wstat: 0 Tests: 1 Failed: 0)
+  Parse errors: Bad plan.  You planned 2 tests but ran 1.
+Files=3, Tests=6,  0 wallclock secs ( 0.01 usr +  0.00 sys =  0.01 CPU)
+Result: FAIL
+error running container: exit 1
+RESULT db FAIL pgTAP 失敗
+make: *** [verify-db] Error 1
+exit=2

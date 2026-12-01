@@ -1,0 +1,10 @@
+Target: local stack (127.0.0.1:54322)
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/E-000_foundation.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/acceptance/E-000_foundation.sql .. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa/supabase/tests/database/E-000_sample.sql ........ ok
+All tests successful.
+Files=2, Tests=12,  0 wallclock secs ( 0.01 usr +  0.00 sys =  0.01 CPU)
+Result: PASS
+RESULT db PASS 
+exit=0
