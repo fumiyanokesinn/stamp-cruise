@@ -46,6 +46,7 @@ Deno.test("tool: 既定のコマンド", () => {
   assert.deepEqual(tool("devicectl", {}), ["xcrun", "devicectl"]);
   assert.deepEqual(tool("xcodebuild", {}), ["xcodebuild"]);
   assert.deepEqual(tool("security", {}), ["security"]);
+  assert.deepEqual(tool("xcodegen", {}), ["xcodegen"]);
 });
 
 Deno.test("tool: 環境変数の 1 つの実行ファイルに置き換える", () => {
@@ -53,8 +54,10 @@ Deno.test("tool: 環境変数の 1 つの実行ファイルに置き換える", 
     STAMPCRUISE_DEVICECTL: "/stub/device ctl",
     STAMPCRUISE_XCODEBUILD: "/stub/xcodebuild",
     STAMPCRUISE_SECURITY: "/stub/security",
+    STAMPCRUISE_XCODEGEN: "/stub/xcodegen",
   };
   assert.deepEqual(tool("devicectl", env), ["/stub/device ctl"]);
   assert.deepEqual(tool("xcodebuild", env), ["/stub/xcodebuild"]);
   assert.deepEqual(tool("security", env), ["/stub/security"]);
+  assert.deepEqual(tool("xcodegen", env), ["/stub/xcodegen"]);
 });
