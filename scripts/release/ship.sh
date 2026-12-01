@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 承認済みブランチを出荷する（PMO が実行）。PR → CI の登録と完了を待つ → 最新 main を含むか → squash merge → 承認された本番反映。
-# usage: scripts/release/ship.sh <E-xxx|H-xxx> <branch>
+# usage: scripts/release/ship.sh <E-xxx|H-xxx> <branch> [--supersedes <未完了の古いブランチ>]
+#   --supersedes: 本番反映が失敗（20）した出荷を、QA・承認済みの修正版で置き換えるときだけ使う。古い出荷は superseded として閉じる
 # 終了コード（PMO の対応は pmo SKILL.md の表）:
 #   0 完了 / 3 前提不成立（使い方・作業場所）/ 4 GitHub に届かない（認証・ネットワーク。時間をおいて再実行）
 #   10 CI 失敗 / 11 main が先に進んだ / 12 承認なし / 13 マージ不可（上記以外。理由を表示）
@@ -9,8 +10,9 @@
 # 記録: ~/.local/state/stamp-cruise/releases.jsonl（merged / deployed:<kind> / done）
 set -euo pipefail
 source "$(dirname "$0")/../lib/common.sh"
-[ $# = 2 ] || die "usage: ship.sh <E-xxx|H-xxx> <branch>"
-epic="$1"; br="$2"
+[ $# = 2 ] || [ $# = 4 ] || die "usage: ship.sh <E-xxx|H-xxx> <branch> [--supersedes <old-branch>]"
+epic="$1"; br="$2"; sup=""
+[ $# = 4 ] && { [ "$3" = "--supersedes" ] || die "3番目の引数は --supersedes"; sup="$4"; }
 require_pmo_checkout
 git fetch -q origin || die "git fetch に失敗" 4
 rec() { mkdir -p "$STATE_DIR"; printf '{"at":"%s","epic":"%s","branch":"%s","sha":"%s","event":"%s"}\n' "$(date -Iseconds)" "$epic" "$br" "$1" "$2" >> "$STATE_DIR/releases.jsonl"; }
@@ -31,10 +33,17 @@ try:
     for l in open(sys.argv[1]):
         r = json.loads(l); st.setdefault(r["sha"], {"branch": r.get("branch"), "ev": set()})["ev"].add(r["event"])
 except FileNotFoundError: pass
-print(" ".join(v["branch"] or k[:8] for k, v in st.items() if "merged" in v["ev"] and "done" not in v["ev"] and v["branch"] != sys.argv[2]))
+print(" ".join(v["branch"] or k[:8] for k, v in st.items() if "merged" in v["ev"] and not ({"done", "superseded"} & v["ev"]) and v["branch"] != sys.argv[2]))
 PY
 )
-[ -z "$pending" ] || die "本番反映が未完了の出荷がある（${pending}）。それを先に同じ引数で再実行して完了させる（20 なら user に報告）" 14
+if [ -n "$sup" ]; then
+  [[ " $pending " == *" $sup "* ]] || die "--supersedes の ${sup} は未完了の出荷ではない（未完了: ${pending:-なし}）"
+  osha=$(grep -F "\"branch\":\"$sup\"" "$STATE_DIR/releases.jsonl" | grep -F '"event":"merged"' | tail -1 | sed -E 's/.*"sha":"([0-9a-f]{40})".*/\1/')
+  br_save="$br"; br="$sup"; rec "$osha" superseded; br="$br_save"
+  echo "[ship] ${sup}（${osha:0:8}）の未完了の反映を、この出荷で置き換える"
+  pending=$(echo " $pending " | sed "s# $sup # #; s/^ *//; s/ *$//")
+fi
+[ -z "$pending" ] || die "本番反映が未完了の出荷がある（${pending}）。それを先に同じ引数で再実行して完了させる。原因がコードで修正版を出すなら --supersedes <そのブランチ>（20 が解決しなければ user に報告）" 14
 if [ -n "$prev" ] && ! done_ev "$prev" done; then
   sha="$prev"; kinds=$(approved_kinds "$sha") || die "承認の取得に失敗（gh 認証・ネットワーク）" 4
   echo "[ship] 再開: ${sha:0:8} はマージ済み。未完了の本番反映から続ける"

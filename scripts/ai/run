@@ -37,7 +37,8 @@ def main():
     a = ap.parse_args()
     cmd = a.cmd[1:] if a.cmd[:1] == ["--"] else a.cmd
     if not cmd: die("実行するコマンドが無い")
-    if a.estimate_usd <= 0: die("見積もりは正の値で（無料なら scripts/ai/run を通さなくてよい）")
+    import math
+    if not math.isfinite(a.estimate_usd) or a.estimate_usd <= 0: die("見積もりは正の有限の値で（無料なら scripts/ai/run を通さなくてよい）")
     # 予算は worktree の写しではなく、ハーネスの正本（origin/main を追う ~/Workspace/stamp-cruise-harness）から読む
     bp = pathlib.Path.home() / "Workspace/stamp-cruise-harness/config/ai-budget.json"
     if not bp.exists(): die("予算ファイル（ハーネスの正本）が無い。scripts/harness/sync.sh を実行")
@@ -73,7 +74,8 @@ def main():
     m = re.fullmatch(r"COST_USD=([0-9.]+)\s*", tail[0]) if tail else None
     # 実費が出ていればそれ。出ていなければ見積もり（失敗でも課金されている可能性があるので fail-closed）。
     # 課金が無かったと確実に分かる失敗（認証エラー等）だけ、各サービスのラッパーが COST_USD=0 を出して予約を取り消す
-    usd = float(m.group(1)) if m else a.estimate_usd   # 取り消しは明示（COST_USD=0）だけ。分からない失敗は見積もりのまま数える
+    usd = float(m.group(1)) if m else a.estimate_usd
+    if not math.isfinite(usd) or usd < 0: usd = a.estimate_usd   # 取り消しは明示（COST_USD=0）だけ。分からない失敗は見積もりのまま数える
     with LOCK.open("w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         with LEDGER.open("a") as f:
