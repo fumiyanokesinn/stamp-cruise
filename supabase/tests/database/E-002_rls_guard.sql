@@ -1,15 +1,17 @@
--- E-002-be: public の全テーブル・全関数の横断検査（権限の契約は D-200）
+-- E-002-be: public の全テーブル・全関数・全 policy と、security definer 関数の横断検査（権限の契約は D-200）
 -- テーブル名・関数名を書き並べず列挙するので、後から足したものも対象になる。
--- 失敗メッセージの have に、引っかかったテーブル・権限・関数が出る
+-- 失敗メッセージの have に、引っかかったテーブル・権限・関数・policy が出る
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(7);
 
 -- 許可リスト ------------------------------------------------------------------
 -- クライアントロール（anon・authenticated）の直接書き込みを許すテーブル名
 select set_config('t.writable_tables', array[]::text[]::text, true);
 -- anon の EXECUTE を許す関数（regprocedure の文字列表現。引数の型まで書く）
 select set_config('t.anon_functions', array[]::text[]::text, true);
+-- anon・public 向け、または using (true) を許す policy（'テーブル名.policy 名'）
+select set_config('t.open_policies', array[]::text[]::text, true);
 
 create temp view guard_tables as
   select c.oid, c.relname::text as name, c.relrowsecurity
@@ -78,6 +80,44 @@ select is(
   ),
   array[]::text[],
   'guard: anon cannot execute any public function'
+);
+
+-- security definer は呼び出し元の search_path で名前解決させない（private も対象）
+select is(
+  array(
+    select p.oid::regprocedure::text
+    from pg_catalog.pg_proc p
+    join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+    where n.nspname in ('public', 'private')
+      and p.prosecdef
+      and not exists (
+        select 1 from unnest(p.proconfig) as c (setting)
+        where c.setting like 'search\_path=%'
+      )
+      and not exists (
+        select 1 from pg_catalog.pg_depend d
+        where d.classid = 'pg_catalog.pg_proc'::regclass
+          and d.objid = p.oid
+          and d.deptype = 'e'
+      )
+    order by 1
+  ),
+  array[]::text[],
+  'guard: every security definer function in public and private sets search_path'
+);
+
+-- policy ---------------------------------------------------------------------
+select is(
+  array(
+    select format('%s.%s: roles=%s using=%s', tablename, policyname, roles, qual)
+    from pg_catalog.pg_policies
+    where schemaname = 'public'
+      and format('%s.%s', tablename, policyname) <> all (current_setting('t.open_policies')::text[])
+      and (roles && array['anon', 'public']::name[] or qual = 'true')
+    order by 1
+  ),
+  array[]::text[],
+  'guard: no public table policy targets anon or public, or uses using (true)'
 );
 
 select * from finish();
