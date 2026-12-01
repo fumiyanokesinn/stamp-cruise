@@ -1,0 +1,119 @@
+{
+  "info": {
+    "outcome": "success"
+  },
+  "result": {
+    "devices": [
+      {
+        "identifier": "00000000-0000-0000-0000-000000000031",
+        "hardwareProperties": {
+          "deviceType": "iPad",
+          "marketingName": "iPad Air",
+          "platform": "iPadOS",
+          "productType": "iPad99,1",
+          "reality": "physical",
+          "udid": "TEST-UDID-0031"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "localNetwork",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Tablet A",
+          "developerModeStatus": "enabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      },
+      {
+        "identifier": "00000000-0000-0000-0000-000000000032",
+        "hardwareProperties": {
+          "deviceType": "appleWatch",
+          "marketingName": "Apple Watch SE",
+          "platform": "watchOS",
+          "productType": "Watch99,1",
+          "reality": "physical",
+          "udid": "TEST-UDID-0032"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "localNetwork",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Watch A",
+          "developerModeStatus": "enabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      },
+      {
+        "identifier": "00000000-0000-0000-0000-000000000033",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 14",
+          "platform": "iOS",
+          "productType": "iPhone14,7",
+          "reality": "physical",
+          "udid": "TEST-UDID-0033"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "localNetwork",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Phone D",
+          "developerModeStatus": "enabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      },
+      {
+        "identifier": "00000000-0000-0000-0000-000000000034",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 12",
+          "platform": "iOS",
+          "productType": "iPhone13,2",
+          "reality": "physical",
+          "udid": "TEST-UDID-0034"
+        },
+        "connectionProperties": {
+          "pairingState": "unpaired",
+          "transportType": "localNetwork",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Phone E",
+          "developerModeStatus": "enabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      },
+      {
+        "identifier": "00000000-0000-0000-0000-000000000035",
+        "hardwareProperties": {
+          "deviceType": "iPhone",
+          "marketingName": "iPhone 15",
+          "platform": "iOS",
+          "productType": "iPhone15,4",
+          "reality": "physical",
+          "udid": "TEST-UDID-0035"
+        },
+        "connectionProperties": {
+          "pairingState": "paired",
+          "transportType": "localNetwork",
+          "tunnelState": "disconnected"
+        },
+        "deviceProperties": {
+          "name": "Test Phone F",
+          "developerModeStatus": "disabled",
+          "bootState": "booted"
+        },
+        "visibilityClass": "default"
+      }
+    ]
+  }
+}
