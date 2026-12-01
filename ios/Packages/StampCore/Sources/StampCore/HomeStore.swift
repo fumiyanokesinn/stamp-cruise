@@ -47,6 +47,10 @@ public final class HomeStore {
         do {
             let data = try await gateway.loadHome()
             let snapshot = HomeSnapshot.build(from: data)
+            // 前の日の client_id を新しい日に送ると client_id_conflict になる
+            if data.today != today {
+                pendingClientIds = [:]
+            }
             today = data.today
             stamped = Set(
                 data.stamps
@@ -60,7 +64,7 @@ public final class HomeStore {
     }
 
     public func tap(_ key: SlotKey) async {
-        guard let today, slotState(key) == .unstamped else { return }
+        guard let date = today, slotState(key) == .unstamped else { return }
         // 連打を防ぐため、最初の await より前に sending にする
         sending.insert(key)
         defer { sending.remove(key) }
@@ -68,8 +72,11 @@ public final class HomeStore {
         let clientId = pendingClientIds[key] ?? makeClientId()
         pendingClientIds[key] = clientId
         do {
-            try await gateway.stamp(key, date: today, clientId: clientId)
-            stamped.insert(key)
+            try await gateway.stamp(key, date: date, clientId: clientId)
+            // 送信中に日付が変わったら、前の日の成功は今日の丸に付けない（読み直した状態のまま）
+            if today == date {
+                stamped.insert(key)
+            }
             pendingClientIds[key] = nil
         } catch {
             // サーバーが応答して断ったときだけ client_id を捨てる。届いたか分からない失敗は同じ値で再送する
