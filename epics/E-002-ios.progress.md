@@ -29,3 +29,7 @@
 - orca-review r2: 5 観点 approve、must 0、新規 imo 2（logic-2.1 日付が変わった後の保留 client_id、logic-2.2 読み直し後に前日の押印成功が新しい日に入る）→ E-002-ios-1 に follow-up 2
 - E-002-ios-1 follow-up 2: worker_done 75c2aca（修正なし 6 failures → 0、37 tests）→ ownership ok → merge。PM 実行 verify-core PASS、verify-app PASS（27）。logic-2.1・2.2 fixed → recheck r3
 - orca-review r3: 5 観点 approve、must 0、新規 imo 2。sc-spec-3.1（D-302 の記述と HomeStore の日付の境目の実装の差）→ D-304 (ios PM) を記録して fixed、consistency-3.1（テストの日付の作り方の揃え）→ deferred（E-012）。gate NG（2 件の対応承認に r4 が要る）→ pm skill の上限 3 巡のため PMO に ask
+
+## 2026-12-02 orca-review 4 巡目（PMO 判断）
+
+- recheck 3 巡上限を超えるため ask → PMO 判断（msg_dd3fd0d1ee5b）: 4 巡目を sc-spec・consistency の 2 観点だけ許可。GATE: OK 後、E-002-be の main 取り込みを PMO の知らせで待つ
