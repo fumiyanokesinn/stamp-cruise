@@ -34,17 +34,17 @@ orca orchestration worker-list --environment local --json                      #
 ```
 
 - `$L/state/backlog.md`、`$L/state/journal.md` の末尾、`$L/state/open-questions.md`、`$L/audits/` の最新を読む
-- 監査の「重大」→ 新しい発注を止めて 6。「違反」→ 該当 PM への次の指示に再徹底を書く。ハーネスの欠陥 → backlog の先頭に `H-xxx` を起票
+- 監査の「重大」のうち 4 種（秘密情報の露出・承認の無い本番反映・予算超過・ガードの意図的な回避）→ 新しい発注を止め、6 で報告。それ以外の重大は PMO が調べて `H-xxx` を起票し、発注は止めない。「違反」→ 該当 PM への次の指示に再徹底を書く。ハーネスの欠陥 → backlog の先頭に `H-xxx` を起票
 - 報告なしで終わった worker（`exited` / `failed` で worker_done なし）→ 同じ Task を1回だけ再起動。2回目は 6
 - ハーネス PR の待ち: `$L/state/harness-findings.md` の `status=ready_for_approval` を処理する
   - PR の CI が green で、本文に根拠 URL と確かめ方があることを確認（無ければハーネス PMO に差し戻す: 行を `status=open` に戻し理由を書く）
   - 強制層に触れない → `scripts/pmo/approve.sh H-xxx <PR head sha> merge` → `scripts/release/ship.sh H-xxx harness/H-xxx`
-  - 強制層に触れる → user の決定（`state/decisions.md` の by: user）があれば `approve.sh H-xxx <sha> merge --user-approved D-xxx` → ship.sh。無ければ 6 で user に聞く
+  - 強制層に触れる → user の決定（`state/decisions.md` の by: user）があれば `approve.sh H-xxx <sha> merge --user-approved D-xxx` → ship.sh（D-034 の (a)。approve.sh の画面の確認は user の D 行があるときだけ実行する）。無ければ open-questions に「適用してよいか」の Q があるか確かめ（ハーネス PMO が起票する）、その H は待ちのまま飛ばして次の作業へ進む
   - マージ後: 行を `status=done | merged=<main に入った squash コミットの SHA>`（`source=pmo` の行は加えて `effect=n/a`）、`scripts/harness/sync.sh`、上の「版が変わったら」を実行。その H が backlog のエピック（owner: harness、`blocked(H-xxx)`）から起票されたものなら、そのエピックを `done` にする
 
 ## 1. エピックを選ぶ
 
-- `status: todo` で deps が全部 done、needs の Q が全部決まっているものを上から選ぶ
+- `status: todo` で deps が全部 done、needs の Q が全部決まっているものを上から選ぶ。needs の Q が未決なら PdM の推奨案で PMO が決める（D-034。記録は「質問（ask）を受けたら」）。needs の Q で止まるのは D-034 の (a)〜(d) に当たる Q だけ
 - owner が harness のエピック（`.github/`・`scripts/` などハーネスの変更）は PM に出さず、`state/harness-findings.md` に `source=pmo` で起票してハーネス PMO に回し、backlog は H 番号を書いて `blocked(H-xxx)` にする
 - owner が複数領域のエピックは、領域ごとに `E-xxx-be` / `E-xxx-ios` に分けて backlog に書き直し、順に出す（1エピック1PM）
 - **検出力の確認（E-003）**: Backend PM を `Mode: sabotage` の brief で起動し、仕込みブランチ 3 本（`sabotage/E-003-1..3`）を作らせる。その 3 本それぞれについて、仕込みを伝えずに QA PM を起動する（brief は E-002-be の受入条件と仕込みブランチの SHA、それに `Mode: detection` の 1 行。QA には仕込みであることは伝えない）。FAIL が期待結果で、差し戻しに数えない。3 本とも FAIL なら PMO が F-0010 を `passes: true`（evidence は 3 つの QA 報告を evidence/E-003/ に保存）。PASS が出たものは検出漏れとしてテスト追加のエピックを起票。仕込みブランチは出荷せず削除
@@ -62,7 +62,7 @@ orca orchestration worker-start --environment local --spec-file <scratchpad>/pdm
   --worktree current --agent claude --model claude-opus-5-5 --effort high --json
 ```
 
-   spec は「Role: pdm / Skill: /pdm epic E-xxx / 対象: ~/Workspace/stamp-cruise-loop/epics/E-xxx.md」。PdM が「blocked にすべき Q」を返したら backlog を `blocked(Q-xxx)` にして 1 へ
+   spec は「Role: pdm / Skill: /pdm epic E-xxx / 対象: ~/Workspace/stamp-cruise-loop/epics/E-xxx.md」。PdM が返した Q は推奨案で決めて（「質問（ask）を受けたら」）進める。「blocked にすべき Q」（D-034 の (a)〜(d)）があれば backlog を `blocked(Q-xxx)` にして 1 へ
 
 3. 担当 PM（backend / ios は Opus、asset は Sonnet）:
 
@@ -119,12 +119,17 @@ scripts/release/ship.sh E-xxx qa/E-xxx-<8桁>
 ## 質問（ask）を受けたら
 
 - 技術判断（ライブラリ・テストの書き方・構成）: PMO が決めて `reply`。横断的なら `$L/state/decisions.md` に `by: PMO` で記録
-- 仕様・体験・予算: PdM を `/pdm gap-scan <範囲>` で起動して推奨案つきの Q にさせ、該当エピックを blocked。PM には「blocked。止めて worker_done で現状を返せ」と `reply`
+- 仕様・体験: PdM を `/pdm gap-scan <範囲>` で起動して推奨案つきの Q を起票させ、PMO がその推奨案（理由が弱ければ別案）を採用して `D-xxx (PMO, D-034 による委任, 日付)` で `$L/state/decisions.md` に記録し、blocked にせず `reply`（受入条件への反映は `/pdm answer Q-xxx`）
+- 新しい契約・支払い（D-034 の (b)）、ほか (a)(c)(d) に当たるもの: Q は open-questions、手作業は human-gates に書き、その項目だけ blocked。PM には「blocked。止めて worker_done で現状を返せ」と `reply`
 - 有料 AI の 1 回上限超え: `$L/state/` と `~/.local/state/stamp-cruise/ai-ledger.jsonl` で月の残りを見て、足りれば `scripts/pmo/approve-spend.sh <usd> E-xxx <理由>` して ID を `reply`。足りなければ 6
 
 ## 6. 止まる（user に報告）
 
-短く: 進んだエピック / 決めてほしいこと（Q 番号と推奨案）/ human-gates の新規 / 止まった理由（`docs/org.md` の止まる条件のどれか）
+1. user への問い・確認依頼に AskUserQuestion（同期ダイアログ）を使わない。Q は `$L/state/open-questions.md`、手作業・確認は `$L/state/human-gates.md` に書き、その項目（エピック・H）だけを blocked / 待ちにする
+2. 進められる項目（承認・出荷・発注・worker の処理）が残っている間は止まらない
+3. 全体を止めて user に報告しターンを終えるのは `docs/org.md` の「全体が止まる条件」のときだけ。ほかの理由でここに来たら 1・2
+4. 報告は短く: 進んだエピック / 決めてほしいこと（Q 番号と推奨案）/ D-034 で採用した決定の一覧（質問ではなく報告）/ human-gates の新規 / 止まった理由（全体が止まる条件のどれか）
+5. user の回答は次に起こされたとき decisions.md・open-questions・human-gates から拾う
 
 ## やらないこと
 
