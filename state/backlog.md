@@ -19,11 +19,11 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 - E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: - | 認証と家族（プロトタイプは Supabase のメールアドレス＋パスワード、確認メールなし（D-019・D-020）、家族作成、招待コード、子どもメンバー。Sign in with Apple は Developer Program 契約後に E-052 で追加）
 - E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
-- E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: Q-001, Q-002, Q-005 | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
+- E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: - (Q-001/002/005 → D-036/037/040) | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
-- E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: Q-004 | 航行と宇宙マップ（目的地変更、進捗保持、到着）
-- E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: Q-003, Q-004 | 探索・抽選・救済・図鑑
-- E-030 | owner: asset | status: todo | deps: - | needs: Q-006 | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
+- E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: - (Q-004 → D-039) | 航行と宇宙マップ（目的地変更、進捗保持、到着）
+- E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: - (Q-003/004 → D-038/039) | 探索・抽選・救済・図鑑
+- E-030 | owner: asset | status: todo | deps: - | needs: - (Q-006 欠番: D-017・design-mood.md) | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
 - E-031 | owner: asset | status: todo | deps: E-030 | needs: - | ハミーの 2D 素材（立ち絵と、うなずき・拍手・両手を上げるの差分）。見た目は human gate
 - E-022 | owner: ios | status: todo | deps: E-021, E-031 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
 - E-040 | owner: backend+ios | status: blocked(D-019: Developer Program 契約後) | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
