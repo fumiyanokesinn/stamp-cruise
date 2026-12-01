@@ -45,10 +45,11 @@ const TOOLS = {
   devicectl: { variable: "STAMPCRUISE_DEVICECTL", command: ["xcrun", "devicectl"] },
   xcodebuild: { variable: "STAMPCRUISE_XCODEBUILD", command: ["xcodebuild"] },
   security: { variable: "STAMPCRUISE_SECURITY", command: ["security"] },
+  xcodegen: { variable: "STAMPCRUISE_XCODEGEN", command: ["xcodegen"] },
 };
 
 export function tool(
-  name: "devicectl" | "xcodebuild" | "security",
+  name: keyof typeof TOOLS,
   env: Record<string, string | undefined> = Deno.env.toObject(),
 ): string[] {
   const { variable, command } = TOOLS[name];
