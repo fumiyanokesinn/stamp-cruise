@@ -9,7 +9,7 @@ description: stamp-cruise の PMO（最上位 coordinator）としてバック�
 
 ```bash
 ORCA="orca"
-REPO="name:stamp-cruise"
+REPO="id:95d3e8a8-1a49-44f0-8cc7-39e22928cdb4"   # Orca に登録した stamp-cruise
 ```
 
 ## 0. 起動時（毎回）
