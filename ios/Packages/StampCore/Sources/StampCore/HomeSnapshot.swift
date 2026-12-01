@@ -14,6 +14,11 @@ public struct SlotKey: Sendable, Hashable {
 public struct HomeSlot: Sendable, Equatable {
     public let key: SlotKey
     public let memberName: String
+
+    public init(key: SlotKey, memberName: String) {
+        self.key = key
+        self.memberName = memberName
+    }
 }
 
 public struct HomeRow: Sendable, Equatable {
@@ -21,6 +26,13 @@ public struct HomeRow: Sendable, Equatable {
     public let title: String
     public let icon: String
     public let slots: [HomeSlot]
+
+    public init(routineId: UUID, title: String, icon: String, slots: [HomeSlot]) {
+        self.routineId = routineId
+        self.title = title
+        self.icon = icon
+        self.slots = slots
+    }
 }
 
 /// ホームの並び。押印状態は持たない（HomeStore が持つ）。
