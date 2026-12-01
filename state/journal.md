@@ -46,3 +46,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-01 | G-001 | user が解消（allowlist にローカル宛て curl の 2 パターン）。ハーネス PMO の H-012 連絡が別端末にも誤配（H-039） | -
 - 2026-12-01 | 再開 | PMO セッションが切れて再開（端末 term_b5de8129）。run-use で run_e955614c47fc を引き継ぎ。main の CI（a8cea44）が failure → 原因は CI の supabase/setup-cli の latest 解決が GitHub API の rate limit（コード起因でない、H-034 (eval) と PR #2 の CLI 版固定の範囲）→ 失敗ジョブを再実行。監査 2130〜2330 を未読だったことに気づいた（PMO の手順 0 の漏れ）。2230 の重大: D-402（user 名義で H-027 の強制層適用）が user の発言なしに X01 セッションで書かれた。承認は付いておらず PR #2 は OPEN。D-034 (a) により user に確認 | user の回答待ち（D-402）、ほかは続行
 - 2026-12-01 | H-027 | user が D-402 を追認（D-055）。PR #2 は CI green だが、.pyc のコミット・本文に根拠と確かめ方なし・強制層の列挙不足・main 未取り込みのため、ハーネス PMO に差し戻し（H-027 行） | 直ったら approve.sh の画面で user 確認 → ship
+- 2026-12-01 | E-005 | PM が報告なしで idle の通知。最後の出力は fb20176 で make verify PASS、orca-review 3 巡目（consistency のみ）待ち → 意図した待機なので触らない | E-005 の worker_done 待ち
