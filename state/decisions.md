@@ -1,6 +1,6 @@
 # 決定記録
 
-決定は追記のみ。覆すときは新しい番号で「D-xxx を置き換える」と書く。`by` は決めた主体（user / PMO）。PMO が決めてよいのは技術的な判断だけで、仕様・体験・予算は user が決める。
+決定は追記のみ。覆すときは新しい番号で「D-xxx を置き換える」と書く。`by` は決めた主体: user（仕様・体験・予算・強制層の変更）/ PMO（技術判断）/ PdM provisional（小さく可逆な仕様の穴。user はいつでも覆せる）/ <role> PM（そのエピック内の横断的な実装判断）。
 
 - D-001 (user, 2026-12-01): クライアントは iOS ネイティブのみ（SwiftUI + RealityKit）。Android・Web は当面作らない
 - D-002 (user, 2026-12-01): 配布は Apple Developer Program（年12,980円）+ TestFlight

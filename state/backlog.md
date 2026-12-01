@@ -4,18 +4,18 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 0: ハーネス受け入れ
 
-- E-P01 | owner: pdm | status: todo | deps: - | needs: - | 仕様の穴の洗い出し（Phase 1 MVP 全体）。docs/open-questions.md を推奨案つきの書式に整え、provisional を記録
+- E-P01 | owner: pdm | status: todo | deps: - | needs: - | 仕様の穴の洗い出し（Phase 1 MVP 全体）。state/open-questions.md を推奨案つきの書式に整え、provisional を記録
 
-- E-000 | owner: backend | status: todo | deps: - | needs: - | Supabase 土台（init、config、pgTAP 実行環境、`make verify-db` / `verify-functions` が空でも PASS）
-- E-001 | owner: ios | status: todo | deps: - | needs: - | iOS 土台（XcodeGen、App / StampCore / UITests、iOS 26、`make verify-core` / `verify-app` / `e2e` がサンプル画面で PASS し、スクリーンショットが出る）
+- E-000 | owner: backend | status: todo | deps: - | needs: - | Supabase 土台（init、config、pgTAP 実行環境、`supabase/tests/acceptance/` 配下のテストも `make verify-db` で実行されることの確認、`make verify-db` / `verify-functions` が空でも PASS）
+- E-001 | owner: ios | status: todo | deps: - | needs: - | iOS 土台（XcodeGen、App / StampCore / StampCruiseUITests / StampCruiseAcceptanceTests（QA 用の空の UI テストターゲット。scheme に含める）、iOS 26、`make verify-core` / `verify-app` / `e2e` がサンプル画面で PASS し、スクリーンショットが出る）
 - E-002-be | owner: backend | status: todo | deps: E-000 | needs: - | 縦切り（サーバー）: 最小スキーマ（families / members / routines / stamps / energy_ledger / family_state）+ `stamp` RPC（冪等・家族チェック・ロック）+ pgTAP
 - E-002-ios | owner: ios | status: todo | deps: E-001, E-002-be | needs: - | 縦切り（画面）: ホームに今日のタスクと押印ボタン（ローカル Supabase 接続）+ UI テスト + スクリーンショット
-- E-003 | owner: backend | status: todo | deps: E-002-ios | needs: - | 検出力の確認: Backend PM が Codex に仕込みバグ（家族チェック除去、再送で二重加算、ロック除去）をそれぞれ別ブランチで入れさせ、仕込みを知らせずに QA PM に判定させる。3 つとも FAIL になることを確認。検出できなかったものはテスト追加をエピック化（仕込みブランチはマージしない）
+- E-003 | owner: backend | status: todo | deps: E-002-ios | needs: - | 検出力の確認（特別な流れ: pmo SKILL.md「検出力の確認」）: Backend PM が Codex に仕込みバグ 3 種（家族チェック除去、再送で二重加算、ロック除去）を別ブランチで入れさせ、PMO がそれぞれを仕込みを知らせずに QA PM に出す。FAIL が期待結果で、差し戻し回数に数えない。3 つとも FAIL なら PMO が F-0010 を記録。仕込みブランチはマージせず削除
 - E-004 | owner: ios | status: todo | deps: E-002-ios | needs: - | CI に macOS の verify-app を追加（シミュレーター）、PR テンプレート
 
 ## Phase 1: MVP
 
-- E-010 | owner: backend+ios | status: todo | deps: E-002 | needs: Q-007 | 認証と家族（Sign in with Apple、家族作成、招待コード、子どもメンバー）
+- E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: Q-007 | 認証と家族（Sign in with Apple、家族作成、招待コード、子どもメンバー）
 - E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
 - E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: Q-001, Q-002, Q-005 | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
