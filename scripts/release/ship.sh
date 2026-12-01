@@ -4,7 +4,7 @@
 #   --supersedes: 本番反映が失敗（20）した出荷を、QA・承認済みの修正版で置き換えるときだけ使う。古い出荷は superseded として閉じる
 # 終了コード（PMO の対応は pmo SKILL.md の表）:
 #   0 完了 / 3 前提不成立（使い方・作業場所）/ 4 GitHub に届かない（認証・ネットワーク。時間をおいて再実行）
-#   10 CI 失敗 / 11 main が先に進んだ / 12 承認なし / 13 マージ不可（上記以外。理由を表示）
+#   10 CI 失敗（macOS ランナー未割当の cancelled は 1 回だけ再実行してから判定） / 11 main が先に進んだ / 12 承認なし / 13 マージ不可（上記以外。理由を表示）
 #   14 別の出荷の本番反映が未完了（それを先に完了させる）
 #   20 マージ後の本番反映に失敗（user に報告。直ったら同じ引数で再実行すると、マージ済みを検出して反映から再開する）
 # 記録: ~/.local/state/stamp-cruise/releases.jsonl（merged / deployed:<kind> / done）
@@ -68,20 +68,7 @@ if [ -z "$pr" ]; then
   [ -n "$pr" ] || die "PR を作れない" 4
 fi
 echo "[ship] PR #$pr"
-# CI（ci-success）が登録されるまで待つ（最大 30 分。ci-success は前段の job の後に登録されることがある）。
-# 登録前に --watch すると完了済みの pmo/approval だけを見て抜けるため
-for i in $(seq 180); do
-  gh pr checks "$pr" --json name -q '.[].name' 2>/dev/null | grep -qx 'ci-success' && break
-  sleep 10
-done
-gh pr checks "$pr" --json name -q '.[].name' 2>/dev/null | grep -qx 'ci-success' || die "ci-success が 30 分たっても登録されない（Actions の状態を確認）" 4
-gh pr checks "$pr" --watch --interval 20 >/dev/null 2>&1 || true
-state=$(gh pr checks "$pr" --json name,state -q '.[] | select(.name=="ci-success") | .state' 2>/dev/null) || die "CI の状態を取得できない（gh 認証・ネットワーク）" 4
-case "$state" in
-  SUCCESS) ;;
-  FAILURE|ERROR|CANCELLED|TIMED_OUT|ACTION_REQUIRED|STARTUP_FAILURE) gh pr checks "$pr" || true; die "PR #$pr の CI が失敗（ci-success=${state}）" 10 ;;
-  *) die "CI が完了していない・状態不明（ci-success=${state:-空}）。時間をおいて再実行" 4 ;;
-esac
+"$ROOT/scripts/release/ci-wait.sh" "$pr" "$sha" || exit $?
 if ! gh pr merge "$pr" --squash --match-head-commit "$sha"; then
   pst=$(gh pr view "$pr" --json state -q .state 2>/dev/null) || die "merge 後の PR 状態を取得できない（gh 認証・ネットワーク）。同じ引数で再実行すると、マージ済みなら記録して続行する" 4
   if [ "$pst" = "MERGED" ]; then echo "[ship] gh は失敗を返したが PR はマージ済み。続行"; else
