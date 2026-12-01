@@ -8,7 +8,6 @@ struct SignInPendingView: View {
             Text(AppIdentity.displayName)
                 .font(.system(.title2, design: .rounded, weight: .bold))
                 .foregroundStyle(.white)
-                .accessibilityIdentifier("sample.coreValue")
 
             Text(HomeText.signInPending)
                 .foregroundStyle(Theme.secondaryText)
