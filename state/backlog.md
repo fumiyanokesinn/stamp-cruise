@@ -15,7 +15,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1: MVP
 
-- E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: Q-007 | 認証と家族（Sign in with Apple、家族作成、招待コード、子どもメンバー）
+- E-010 | owner: backend+ios | status: todo | deps: E-002-ios | needs: - | 認証と家族（Sign in with Apple、家族作成、招待コード、子どもメンバー）
 - E-011 | owner: backend+ios | status: todo | deps: E-010 | needs: - | ルーティン編集（日次・曜日・月次・不定期、複数担当、並び替え）
 - E-012 | owner: backend+ios | status: todo | deps: E-011 | needs: Q-001, Q-002, Q-005 | 押印・取消・個人/家族全達成ボーナス・エネルギー台帳・押印演出（Liquid Glass + Core Haptics + SE）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
@@ -26,5 +26,5 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-022 | owner: ios | status: todo | deps: E-021, E-031 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
 - E-040 | owner: backend+ios | status: todo | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
 - E-041 | owner: ios | status: todo | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
-- E-050 | owner: backend | status: todo | deps: E-004 | needs: Q-007 | 本番環境（Supabase 本番プロジェクト、Apple 証明書・App Store Connect API キー、TestFlight 外部テスト）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）
+- E-050 | owner: backend | status: todo | deps: E-004 | needs: - | 本番環境（Supabase 本番プロジェクト、Apple 証明書・App Store Connect API キー、TestFlight 外部テスト）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）
 - E-051 | owner: backend | status: todo | deps: E-050 | needs: - | バックアップ（日次 db dump、週次写真コピー）
