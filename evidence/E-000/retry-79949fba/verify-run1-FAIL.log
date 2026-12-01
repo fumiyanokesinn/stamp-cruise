@@ -1,0 +1,7 @@
+RESULT static PASS 
+RESULT db PASS 
+RESULT functions SKIP supabase/functions なし
+RESULT core PASS 
+RESULT app FAIL xcodebuild test
+RESULT e2e FAIL UI テスト失敗
+RESULT assets SKIP assets/export/*.usdz なし

@@ -1,47 +1,43 @@
-# E-000 QA 報告
+# E-000 再 QA 報告
 
 判定: PASS
-qa/E-000-cb0e4c89 HEAD: 0dbb2494e3b51204db67e535da9f7bc1efe1de86（push 済み。受入テスト supabase/tests/acceptance/E-000_foundation.sql を含む。PM のサンプル acceptance/E-000_sample.sql を置き換え）
-対象 SHA: cb0e4c893ae65e762da0866d7404cbaec3181325（一致を確認）
+qa/E-000-79949fba HEAD: 1f65d1ebf74918ee6e768582a21acf4373d6542a（push 済み。前回 QA の受入テスト supabase/tests/acceptance/E-000_foundation.sql を cherry-pick。PM サンプル acceptance/E-000_sample.sql を置き換え）
+対象 SHA: 79949fba192127bc3ed3908bc3e9493d5d661ecc（一致を確認）。origin/main との差分は supabase/ のみ
 
-## make verify の出力末尾（HEAD 0dbb2494、artifacts/verify.log → evidence/E-000/verify.log）
+## make verify の出力末尾（HEAD 1f65d1eb、3 回目）
 RESULT static PASS
 RESULT db PASS
 RESULT functions SKIP supabase/functions なし
-RESULT core SKIP StampCore なし
-RESULT app SKIP ios/project.yml なし
-RESULT e2e SKIP ios/project.yml なし
+RESULT core PASS
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT e2e PASS 2 screenshots
 RESULT assets SKIP assets/export/*.usdz なし
 VERIFY: PASS (SKIP は上の一覧を参照)
 exit=0
-※ functions・core・app・e2e・assets は SKIP（PASS ではない）。受入条件 8 で許容された範囲
 
 ## 受入条件ごと
-1. make db-start → RESULT db-start PASS、exit 0（db-start.log）。ただし起動済みの共有スタックに対する実行で、cold start（supabase start から）は未確認。db reset で db・auth 等のコンテナは再作成され、auth の env は config どおり
-2. migrations 空（.gitkeep のみ）で make verify-db → RESULT db PASS、exit 0（verify-db-baseline.log）
-3. supabase/tests/database/E-000_sample.sql .. ok（verify-db-baseline.log / verify-db-qa.log）
-4. 対象 SHA では acceptance/E-000_sample.sql .. ok、QA 置き換え後は acceptance/E-000_foundation.sql .. ok（Tests=12 = 9 + 3）。db.sh は変更なし
-5. acceptance/ に select ok(false) の一時ファイル → RESULT db FAIL、exit 2。plan 不一致・SQL エラー・サブディレクトリ・壊れた migration でも FAIL。一時ファイルはコミットしていない（git status 空を確認）
-6. config.toml [auth] enable_signup = true、[auth.email] enabled = true、enable_confirmations = false。ローカル POST /auth/v1/signup（anon key）→ http 200、access_token あり、confirmation_sent_at なし（auth-signup.txt。トークン値は記録なし）。curl は hook で止まらなかった
-7. supabase/functions なしで make verify-functions → RESULT functions SKIP、exit 0（verify-functions.log）
-8. 上記 make verify のとおり
+1. supabase/config.toml・migrations/（.gitkeep のみ）・seed.sql・tests/ あり。make db-start → RESULT db-start PASS、exit 0（共有スタック起動済みに対する実行。cold start は未確認）
+2. make verify-db → RESULT db PASS、exit 0
+3. database/E-000_sample.sql .. ok
+4. 対象 SHA で acceptance/E-000_sample.sql .. ok、取り込み後 acceptance/E-000_foundation.sql .. ok。db.sh 無変更
+5. acceptance/E-000_tmp_fail.sql（select ok(false)）→ RESULT db FAIL pgTAP 失敗、exit 2。未コミット
+6. config.toml 182 enable_signup = true、228 [auth.email] enabled = true、233 enable_confirmations = false。ローカル signup → http 200、access_token あり、confirmation_sent_at なし。curl は hook で止まらなかった（G-001 解消済み）
+7. make verify-functions → RESULT functions SKIP、exit 0
+8. 上記。1・2 回目は app（1 回目）・e2e が signal kill で FAIL（retry-79949fba/）。原因は複数 worktree のシミュレーター取り合い（PMO 確認）。PMO が他の実行を止めた後の 3 回目で FAIL 行なし
 
 ## レビュー・攻撃役
-- orca-review run 20261201-225022、1 巡、観点 logic,security,sc-spec,sc-principles,sc-negative,sc-rls すべて approve、must 0、imo 6。QA 手順（1 巡・修正なし）により decide / gate は未実行
-- rls-attacker: 起動せず。差分にテーブル・RLS・RPC・Storage が無く対象なし（sc-rls 観点は差分を見て approve）
+- orca-review run 20261201-230915、1 巡、観点 logic,security,sc-spec,sc-principles,sc-negative,sc-rls（全員 Claude、D-051）すべて approve、must 0、imo 4。QA 手順により decide / gate は未実行
+- rls-attacker: 起動せず。差分にテーブル・RLS・RPC・Storage・関数が無く対象なし
 
 ## PMO に渡す imo
-- sc-negative-1.2: 受入条件 6（確認メールなし signup）を自動で見るテストが無い。config.toml が後で変わっても make verify は検出しない。pgTAP からは Auth 設定が見えないので、足すには検証スクリプトの変更（PMO 管轄）が要る
-- sc-rls-1.1: config.toml の auto_expose_new_tables が既定（true）で、public の新テーブルの RLS 有効化漏れを止める横断テストが無い。E-002-be で扱う事項
-- sc-spec-1.1: docs/architecture.md の Auth が「Sign in with Apple」のまま。D-019/D-020 と食い違い
-- logic-1.1 / sc-negative-1.1: QA 受入テスト 9 件のうち has_extension('extensions','pgtap')（同じトランザクションで create extension 直後）と pass() の 2 件は常に通る。残り 7 件も Supabase イメージが用意するものの存在確認。条件 3〜5 の判定は make verify-db の出力（失敗系の一時実行を含む）で行っており、判定は変わらない
-- sc-spec-1.2: レビュー役は HEAD での verify-db 証跡が無いと指摘したが、verify-db-qa.log と verify.log が HEAD 0dbb2494 での実行
+- logic-1.1: E-000_foundation.sql のコメント「migrations の履歴テーブル」に対し、判定は has_schema('supabase_migrations') だけ（schema_migrations テーブルや適用有無は見ていない）。判定は make verify-db の出力で行っており影響なし
+- sc-spec-1.1: 前回 QA の verify.log は ios 無しの時点の証跡 → 本 QA で E-001 取り込み後の HEAD で取り直し済み（解消）
+- sc-negative-1.1: CI の db ジョブが supabase/setup-cli@v1 の version: latest で CLI を固定していない。config.toml は CLI 3.4.0 の既定（pgdelta・deno_version 2・major_version 17）から作られており、CLI の新版で CI 側の挙動が変わりうる
+- sc-negative-1.2: 確認メールオフはローカル config.toml でのみ担保。本番プロジェクトへの反映経路は E-050 の範囲（前回 QA の imo と同旨）
 
 ## 手順どおりにならなかった箇所
-- 着手前の make verify（全体）は省略し、verify-db のみ baseline を取った。最終の make verify は 1 回だけ実行
-- orca-review start が e-001-qa の run 20261201-225012 と同じ秒で FileExistsError。1 回再実行して 20261201-225022 で起動。e-001 側の run は 5 観点とも回収済みで壊れていないことを確認
-- D-051 の --model claude-sonnet-5-5 --effort medium は orca-review CLI が受け付けず、--agent claude だけ指定
-- verify-db の他 worktree との衝突による再実行は無し
+- make verify を 3 回実行（1 回目 FAIL、1 回だけ再実行して FAIL、診断で make e2e 1 回、ask → PMO 判断 (a) で 3 回目）。verify-db の他 worktree との衝突は無し
+- 着手前の make verify（全体）は省略し、verify-db / verify-functions で baseline を取った
 
 ## 人の確認
 なし

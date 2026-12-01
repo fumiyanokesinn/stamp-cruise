@@ -1,0 +1,80 @@
+== static
+[90m11:13PM[0m [32mINF[0m [1m176 commits scanned.[0m
+[90m11:13PM[0m [32mINF[0m [1mscanned ~972085 bytes (972.09 KB) in 889ms[0m
+[90m11:13PM[0m [32mINF[0m [1mno leaks found[0m
+[90m11:13PM[0m [32mINF[0m [1mscanned ~214866 bytes (214.87 KB) in 82.1ms[0m
+[90m11:13PM[0m [32mINF[0m [1mno leaks found[0m
+harness self-test: ok
+RESULT static PASS 
+== db
+Target: local stack (127.0.0.1:54322)
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/acceptance/E-000_foundation.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/acceptance/E-000_foundation.sql .. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/database/E-000_sample.sql ........ ok
+All tests successful.
+Files=2, Tests=12,  0 wallclock secs ( 0.02 usr  0.01 sys +  0.01 cusr  0.00 csys =  0.04 CPU)
+Result: PASS
+RESULT db PASS 
+== functions
+RESULT functions SKIP supabase/functions なし
+== core
+Building for debugging...
+[1 / 5]
+Build complete! (0.43秒)
+Test Suite 'All tests' started at 2026-12-01 23:13:57.770.
+Test Suite 'StampCoreTests.xctest' started at 2026-12-01 23:13:57.771.
+Test Suite 'AppIdentityTests' started at 2026-12-01 23:13:57.771.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' started.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' passed (0.003 seconds).
+Test Suite 'AppIdentityTests' passed at 2026-12-01 23:13:57.774.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'StampCoreTests.xctest' passed at 2026-12-01 23:13:57.774.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'All tests' passed at 2026-12-01 23:13:57.774.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+RESULT core PASS 
+== app
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/artifacts/app.xcresult
+
+2026-12-01 23:14:12.106 xcodebuild[37811:60078113] [MT] IDETestOperationsObserverDebug: 8.104 elapsed -- Testing started completed.
+2026-12-01 23:14:12.106 xcodebuild[37811:60078113] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-01 23:14:12.106 xcodebuild[37811:60078113] [MT] IDETestOperationsObserverDebug: 8.104 sec, +8.104 sec -- end
+Testing started
+tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+== e2e
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/artifacts/e2e.xcresult
+
+2026-12-01 23:14:19.308 xcodebuild[38868:60081288] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-01 23:14:19.308 xcodebuild[38868:60081288] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-01 23:14:35.118 xcodebuild[38868:60081288] [MT] IDETestOperationsObserverDebug: 20.129 elapsed -- Testing started completed.
+2026-12-01 23:14:35.118 xcodebuild[38868:60081288] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-01 23:14:35.118 xcodebuild[38868:60081288] [MT] IDETestOperationsObserverDebug: 20.129 sec, +20.129 sec -- end
+Testing failed:
+	StampCruiseAcceptanceTests-Runner (39059) encountered an error (Test crashed with signal kill before establishing connection.)
+
+** TEST FAILED **
+
+Testing started
+screenshots: 1 files in artifacts/screenshots/
+RESULT e2e FAIL UI テスト失敗
+== assets
+RESULT assets SKIP assets/export/*.usdz なし
+
+== summary
+RESULT static PASS 
+RESULT db PASS 
+RESULT functions SKIP supabase/functions なし
+RESULT core PASS 
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT e2e FAIL UI テスト失敗
+RESULT assets SKIP assets/export/*.usdz なし
+VERIFY: FAIL
+make: *** [verify] Error 1

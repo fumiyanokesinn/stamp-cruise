@@ -1,0 +1,16 @@
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/artifacts/e2e.xcresult
+
+2026-12-01 23:15:34.482 xcodebuild[44382:60097039] [MT] IDETestOperationsObserverDebug: 23.552 elapsed -- Testing started completed.
+2026-12-01 23:15:34.482 xcodebuild[44382:60097039] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-01 23:15:34.482 xcodebuild[44382:60097039] [MT] IDETestOperationsObserverDebug: 23.552 sec, +23.552 sec -- end
+Testing failed:
+	StampCruiseUITests-Runner encountered an error (Test crashed with signal kill before establishing connection.)
+	StampCruiseAcceptanceTests-Runner (44882) encountered an error (Test crashed with signal kill before establishing connection.)
+
+** TEST FAILED **
+
+Testing started
+screenshots: 0 files in artifacts/screenshots/
+RESULT e2e FAIL UI テスト失敗
+make: *** [e2e] Error 1

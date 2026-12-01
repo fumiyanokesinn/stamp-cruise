@@ -1,0 +1,78 @@
+== static
+[90m11:18PM[0m [32mINF[0m [1m182 commits scanned.[0m
+[90m11:18PM[0m [32mINF[0m [1mscanned ~1085044 bytes (1.09 MB) in 135ms[0m
+[90m11:18PM[0m [32mINF[0m [1mno leaks found[0m
+[90m11:18PM[0m [32mINF[0m [1mscanned ~214866 bytes (214.87 KB) in 35.4ms[0m
+[90m11:18PM[0m [32mINF[0m [1mno leaks found[0m
+harness self-test: ok
+RESULT static PASS 
+== db
+Target: local stack (127.0.0.1:54322)
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/acceptance/E-000_foundation.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/acceptance/E-000_foundation.sql .. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/supabase/tests/database/E-000_sample.sql ........ ok
+All tests successful.
+Files=2, Tests=12,  0 wallclock secs ( 0.01 usr +  0.00 sys =  0.01 CPU)
+Result: PASS
+RESULT db PASS 
+== functions
+RESULT functions SKIP supabase/functions なし
+== core
+Building for debugging...
+[1 / 5]
+Build complete! (0.22秒)
+Test Suite 'All tests' started at 2026-12-01 23:18:23.033.
+Test Suite 'StampCoreTests.xctest' started at 2026-12-01 23:18:23.033.
+Test Suite 'AppIdentityTests' started at 2026-12-01 23:18:23.033.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' started.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' passed (0.000 seconds).
+Test Suite 'AppIdentityTests' passed at 2026-12-01 23:18:23.034.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'StampCoreTests.xctest' passed at 2026-12-01 23:18:23.034.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' passed at 2026-12-01 23:18:23.034.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+RESULT core PASS 
+== app
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/artifacts/app.xcresult
+
+2026-12-01 23:18:42.691 xcodebuild[87052:60187203] [MT] IDETestOperationsObserverDebug: 18.283 elapsed -- Testing started completed.
+2026-12-01 23:18:42.691 xcodebuild[87052:60187203] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-01 23:18:42.691 xcodebuild[87052:60187203] [MT] IDETestOperationsObserverDebug: 18.283 sec, +18.283 sec -- end
+Testing started
+tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+== e2e
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-000-qa2/artifacts/e2e.xcresult
+
+2026-12-01 23:19:04.828 xcodebuild[88921:60193579] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-01 23:19:04.828 xcodebuild[88921:60193579] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-01 23:19:16.674 xcodebuild[88921:60193579] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-01 23:19:16.674 xcodebuild[88921:60193579] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-01 23:19:22.095 xcodebuild[88921:60193579] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-01 23:19:22.095 xcodebuild[88921:60193579] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-01 23:19:27.724 xcodebuild[88921:60193579] [MT] IDETestOperationsObserverDebug: 40.352 elapsed -- Testing started completed.
+2026-12-01 23:19:27.724 xcodebuild[88921:60193579] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-01 23:19:27.724 xcodebuild[88921:60193579] [MT] IDETestOperationsObserverDebug: 40.352 sec, +40.352 sec -- end
+Testing started
+screenshots: 2 files in artifacts/screenshots/
+RESULT e2e PASS 2 screenshots
+== assets
+RESULT assets SKIP assets/export/*.usdz なし
+
+== summary
+RESULT static PASS 
+RESULT db PASS 
+RESULT functions SKIP supabase/functions なし
+RESULT core PASS 
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT e2e PASS 2 screenshots
+RESULT assets SKIP assets/export/*.usdz なし
+VERIFY: PASS (SKIP は上の一覧を参照)

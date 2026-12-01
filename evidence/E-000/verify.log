@@ -1,7 +1,10 @@
 RESULT static PASS 
 RESULT db PASS 
 RESULT functions SKIP supabase/functions なし
-RESULT core SKIP StampCore なし
-RESULT app SKIP ios/project.yml なし
-RESULT e2e SKIP ios/project.yml なし
+RESULT core PASS 
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT e2e PASS 2 screenshots
 RESULT assets SKIP assets/export/*.usdz なし
+VERIFY: PASS (SKIP は上の一覧を参照)
+exit=0
+# HEAD 1f65d1eb (qa/E-000-79949fba), 3 回目の make verify（PMO がシミュレーターの競合を止めた後）
