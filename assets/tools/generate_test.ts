@@ -10,11 +10,20 @@ const prompts = fileURLToPath(new URL("../prompts/", import.meta.url));
 const decoder = new TextDecoder();
 const allKinds = Object.keys(KINDS) as Kind[];
 
-type Sandbox = { base: string; home: string; root: string };
+// cache は子プロセスの deno のキャッシュ先。HOME の下に作らせないため base の外に置く。
+type Sandbox = { base: string; home: string; root: string; cache: string };
 
 async function sandbox(run: (box: Sandbox) => Promise<void>) {
   const base = await Deno.realPath(await Deno.makeTempDir());
-  const box = { base, home: join(base, "home"), root: join(base, "root") };
+  const temporary = Deno.env.get("DENO_DIR")
+    ? undefined
+    : await Deno.makeTempDir();
+  const box = {
+    base,
+    home: join(base, "home"),
+    root: join(base, "root"),
+    cache: temporary ?? Deno.env.get("DENO_DIR")!,
+  };
   try {
     const config = join(box.home, "Workspace/stamp-cruise-harness/config");
     await Deno.mkdir(config, { recursive: true });
@@ -34,6 +43,7 @@ async function sandbox(run: (box: Sandbox) => Promise<void>) {
     await run(box);
   } finally {
     await Deno.remove(base, { recursive: true });
+    if (temporary) await Deno.remove(temporary, { recursive: true });
   }
 }
 
@@ -120,7 +130,7 @@ async function generate(
       "--root",
       box.root,
     ],
-    env: { HOME: box.home },
+    env: { HOME: box.home, DENO_DIR: box.cache },
     stdout: "piped",
     stderr: "piped",
   }).output();
