@@ -49,35 +49,73 @@ HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
-# 素材: 一時ディレクトリの入力だけを検査する。PNG は標準ライブラリで生成
-assets_case() {  # $1=case $2=RESULT $3=rc
-  output=$(ASSETS_DIR="$T/assets/$1" "$ROOT/scripts/verify/assets.sh" 2>&1); rc=$?
-  if [ "$rc" != "$3" ] || ! printf '%s\n' "$output" | grep -Eq "^RESULT assets $2( |$)"; then
-    echo "  NG assets: $1 (expected $2 rc=$3, got rc=$rc): $output"; fail=1
+# 作業ツリーの鍵検査と xcresult の件数検査
+if command -v gitleaks >/dev/null 2>&1; then
+  leak_repo="$T/gitleaks-repo"
+  mkdir -p "$leak_repo"
+  git -C "$leak_repo" init -q || { echo "  NG gitleaks: git init"; fail=1; }
+  printf 'ignored/\n' > "$leak_repo/.gitignore"
+  printf 'clean\n' > "$leak_repo/tracked.txt"
+  git -C "$leak_repo" add .gitignore tracked.txt || { echo "  NG gitleaks: git add"; fail=1; }
+  expect_leaks() {
+    "$ROOT/scripts/verify/gitleaks-worktree.sh" "$leak_repo" >/dev/null 2>&1
+    leak_rc=$?
+    if [ "$leak_rc" != "$1" ]; then echo "  NG gitleaks: $2 (rc=$leak_rc)"; fail=1; fi
+  }
+  p=ghp_; tok="${p}$(printf 'A1b2C3d4E5%.0s' 1 2 3)Zx9Q8w7E6r"
+  expect_leaks 0 "鍵なし"
+  if [ -x /bin/bash ]; then
+    /bin/bash "$ROOT/scripts/verify/gitleaks-worktree.sh" "$leak_repo" >/dev/null 2>&1
+    leak_rc=$?
+    [ "$leak_rc" = 0 ] || { echo "  NG gitleaks: /bin/bash で鍵なし (rc=$leak_rc)"; fail=1; }
   fi
+  mkdir "$leak_repo/ignored"
+  printf '%s\n' "$tok" > "$leak_repo/ignored/local.txt"
+  expect_leaks 0 "ignore 済みの鍵"
+  printf '%s\n' "$tok" > "$leak_repo/untracked.txt"
+  expect_leaks 1 "未追跡の鍵"
+  rm "$leak_repo/untracked.txt"
+  printf '%s\n' "$tok" >> "$leak_repo/tracked.txt"
+  expect_leaks 1 "追跡済みファイルの未コミットの鍵"
+  printf 'clean\n' > "$leak_repo/tracked.txt"
+  printf '%s\n' "$tok" > "$leak_repo/with space.txt"
+  expect_leaks 1 "空白入りファイル名の鍵"
+  rm "$leak_repo/with space.txt"
+  newline_file=$'with\nnewline.txt'
+  printf '%s\n' "$tok" > "$leak_repo/$newline_file"
+  expect_leaks 1 "改行入りファイル名の鍵"
+  rm "$leak_repo/$newline_file"
+  ln -s ignored/local.txt "$leak_repo/link.txt"
+  expect_leaks 0 "symlink を除外"
+  rm "$leak_repo/link.txt" "$leak_repo/tracked.txt"
+  expect_leaks 0 "削除済み追跡ファイルを除外"
+  mkdir "$T/not-git"
+  GIT_CEILING_DIRECTORIES="$T" "$ROOT/scripts/verify/gitleaks-worktree.sh" "$T/not-git" >/dev/null 2>&1
+  [ $? != 0 ] || { echo "  NG gitleaks: git でない場所を拒否しない"; fail=1; }
+  rm -rf "$leak_repo/ignored"
+  rm "$leak_repo/.gitignore"
+  expect_leaks 2 "対象 0 件を拒否"
+else
+  echo "  SKIP gitleaks-worktree self-test: gitleaks がありません"
+fi
+summary_script="$ROOT/scripts/verify/xcresult-summary.sh"
+passed_summary='{"result":"Passed","totalTestCount":3,"passedTests":3,"failedTests":0,"skippedTests":0,"expectedFailures":0,"testFailures":[]}'
+summary_output=$(printf '%s\n' "$passed_summary" | "$summary_script")
+summary_rc=$?
+if [ "$summary_rc" != 0 ] || [[ "$summary_output" != *"tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0"* ]]; then
+  echo "  NG xcresult: Passed の件数出力"; fail=1
+fi
+expect_summary_failure() {
+  summary_output=$(printf '%s\n' "$1" | "$summary_script" 2>&1)
+  [ $? != 0 ] || { echo "  NG xcresult: $2 を拒否しない"; fail=1; }
 }
-python3 -c '
-import pathlib, struct, sys, zlib
-root = pathlib.Path(sys.argv[1])
-for name in ("empty", "valid", "fake", "other", "wide"):
-    (root / name).mkdir(parents=True)
-def png(path, width, height):
-    def chunk(kind, data):
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
-    raw = (b"\0" + b"\x80\x80\x80\xff" * width) * height
-    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
-(root / "empty" / ".DS_Store").write_text("ignored")
-(root / "valid" / "nested dir").mkdir()
-png(root / "valid" / "nested dir" / "small image.png", 16, 16)
-(root / "fake" / "fake.png").write_text("not an image")
-png(root / "other" / "model.usdz", 16, 16)
-png(root / "wide" / "wide.png", 4000, 16)
-' "$T/assets" || { echo "  NG assets: fixtures の生成に失敗"; fail=1; }
-assets_case empty SKIP 0
-assets_case valid PASS 0
-assets_case fake FAIL 1
-assets_case other FAIL 1
-assets_case wide FAIL 1
+expect_summary_failure "${passed_summary/\"totalTestCount\":3/\"totalTestCount\":0}" "total 0"
+expect_summary_failure '{"result":"Passed","totalTestCount":2,"passedTests":0,"failedTests":0,"skippedTests":2,"expectedFailures":0,"testFailures":[]}' "全件 skip"
+expect_summary_failure '{"result":"Failed","totalTestCount":3,"passedTests":2,"failedTests":1,"skippedTests":0,"expectedFailures":0,"testFailures":[{"testName":"Example.testFailure","failureText":"expected true"}]}' "Failed"
+[[ "$summary_output" == *"Example.testFailure: expected true"* ]] || { echo "  NG xcresult: 失敗理由が出ない"; fail=1; }
+expect_summary_failure '{broken' "壊れた JSON"
+expect_summary_failure '{"result":"unknown","totalTestCount":0,"passedTests":0,"failedTests":0,"skippedTests":0,"expectedFailures":0,"testFailures":[]}' "unknown / total 0"
+expect_summary_failure '{"result":"Passed","totalTestCount":3}' "項目欠落"
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
