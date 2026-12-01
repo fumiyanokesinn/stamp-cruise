@@ -28,3 +28,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-01 | E-030 | wave 1 取り込み（4920c16、deno test 18 PASS）。Codex 5 時間枠 91% → PMO 判断 A: 残り wave 2 の 2 本とレビュー役は Claude Sonnet で先行（切り替え条件 100% より手前で、枠切れ途中停止を避ける） | Asset PM 待ち
 - 2026-12-01 | E-030 | Codex のワークスペースがクレジット切れ（E-030-5 停止、Asset PM が Claude で 1 回目の再起動）。D-051 (PMO): 補充まで全メンバーを Claude に。G-002（user の補充）・H-019（検出できない）を起票 | Asset PM 待ち
 - 2026-12-01 | H-012/H-013(pmo) | PR #3（scripts/verify/ のみ、強制層なし、根拠 URL・確かめ方あり）を approve（A-002, 7876f331）→ ship.sh をバックグラウンドで実行。CI の core が実行中 | マージ後に E-000・E-001 の PM へ origin/main 取り込み → verify → QA
+- 2026-12-01 | H-012 | 承認後に PR #3 の HEAD が 1c4bbcd に進んだ（app.sh のみ 6 行、強制層なし）→ 旧 ship.sh を停止し、A-003 で再承認して ship.sh 再実行。ハーネス PMO が ready_for_approval 後に push した（承認後の push を止める決まりが無い） | ship.sh の完了待ち
