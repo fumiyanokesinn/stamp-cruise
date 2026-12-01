@@ -1,5 +1,8 @@
 # E-030-trial 進捗（asset PM）
 
+## PMO の判断（2026-12-02）
+(a): 追加生成なし、worker_done で返す。条件 12 は「パイプライン・台帳・sidecar の一致は達成、画像の合否は規則と雛形の見直し待ち」。四隅 alpha ≤ 8 を許す・creature 雛形に「発光は被写体の内側だけ」・background 雛形の場面を subject 1 つに限定は PMO が D-065 で E-031 に入れる。human-gates G-005 に積んだ。
+
 ## 状態（2026-12-02）
 生成 2 回で停止（上限）。creature は export が corner-opaque で FAIL、background は内容がずれ（visual-qa FAIL）。再生成せず PMO に ask。結果は evidence/E-030-trial/report.md。
 
