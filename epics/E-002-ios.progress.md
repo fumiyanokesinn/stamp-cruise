@@ -33,3 +33,5 @@
 ## 2026-12-02 orca-review 4 巡目（PMO 判断）
 
 - recheck 3 巡上限を超えるため ask → PMO 判断（msg_dd3fd0d1ee5b）: 4 巡目を sc-spec・consistency の 2 観点だけ許可。GATE: OK 後、E-002-be の main 取り込みを PMO の知らせで待つ
+- round 4（sc-spec・consistency）: 両観点 approve、must 0・imo 0。gate: 指摘 13 / 修正 9 / 見送り 4 / レビュー役承認 13 → GATE: OK（HEAD d799919）
+- 次: PMO から E-002-be の main 取り込みの知らせを待つ → merge origin/main → make verify → make e2e → push → worker_done
