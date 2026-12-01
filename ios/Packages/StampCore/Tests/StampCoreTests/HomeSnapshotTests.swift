@@ -19,6 +19,22 @@ final class HomeSnapshotTests: XCTestCase {
         )
     }
 
+    func testSortOrderWinsOverId() {
+        let last = Seed.id(3, 9)
+        let routines = Seed.routines + [Seed.routine(last, "先頭のやること", order: 0)]
+        let assignees = Seed.assignees + [AssigneeRecord(routineId: last, memberId: Seed.mama)]
+        let rows = HomeSnapshot.build(from: Seed.data(routines: routines, assignees: assignees)).rows
+
+        XCTAssertEqual(rows.map(\.routineId), [last, Seed.water, Seed.stretch, Seed.sleep, Seed.book])
+        XCTAssertEqual(
+            rows.first,
+            HomeRow(
+                routineId: last, title: "先頭のやること", icon: "icon-0",
+                slots: [HomeSlot(key: SlotKey(routineId: last, memberId: Seed.mama), memberName: "ママ")]
+            )
+        )
+    }
+
     func testMembersWithSameCreatedAtAreOrderedById() {
         let members = [
             Seed.member(Seed.child, "こども", createdAt: 100),
