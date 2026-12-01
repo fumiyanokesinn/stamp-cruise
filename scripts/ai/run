@@ -48,7 +48,10 @@ def main():
         if spent + a.estimate_usd > b["monthly_usd"]:
             die(f"月上限超過: 使用済み ${spent:.2f} + 見積もり ${a.estimate_usd:.2f} > ${b['monthly_usd']}（user の判断が必要）", 4)
         if a.estimate_usd > b.get("per_call_usd", 0):
-            used = {r.get("spend_approval") for r in rows if r.get("spend_approval") and not (r.get("state") == "settled" and r.get("rc") not in (0, None) and r.get("usd") == 0)}
+            last = {}
+            for r in rows:  # call ごとに最後の状態を見る（予約行と精算行が並ぶため）
+                if r.get("spend_approval"): last[r["call"]] = r
+            used = {r["spend_approval"] for r in last.values() if not (r.get("state") == "settled" and r.get("usd") == 0)}
             ok = [s for s in read_jsonl(SPEND) if s["id"] == a.spend_approval and s["usd"] >= a.estimate_usd]
             if not ok: die(f"1回上限 ${b.get('per_call_usd', 0)} 超過。PMO の spend 承認（金額以上）が必要")
             if a.spend_approval in used: die(f"{a.spend_approval} は使用済み（1回限り）")
@@ -63,9 +66,9 @@ def main():
         out, err, rc = (e.stdout or "") if isinstance(e.stdout, str) else "", "timeout", 124
     sys.stdout.write(out); sys.stderr.write(err)
     m = re.search(r"^COST_USD=([0-9.]+)\s*$", out, re.M)
-    # 実費が出ていればそれ。出ていなければ、成功なら見積もり、失敗なら 0（予約を取り消す。課金の有無が分からない失敗は
-    # サービスの管理画面で確かめ、課金されていたら COST_USD を出す形にラッパーを直す）
-    usd = float(m.group(1)) if m else (a.estimate_usd if rc == 0 else 0.0)
+    # 実費が出ていればそれ。出ていなければ見積もり（失敗でも課金されている可能性があるので fail-closed）。
+    # 課金が無かったと確実に分かる失敗（認証エラー等）だけ、各サービスのラッパーが COST_USD=0 を出して予約を取り消す
+    usd = float(m.group(1)) if m else a.estimate_usd   # 取り消しは明示（COST_USD=0）だけ。分からない失敗は見積もりのまま数える
     with LOCK.open("w") as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         with LEDGER.open("a") as f:
