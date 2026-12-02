@@ -113,3 +113,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-010-be | main 取り込み後の再判定 PASS（qa/E-010-be-89c80cbb e96809f、824 件。supabase/ の追加は QA の受入テストだけ）→ approve A-023 → ship 中。orca-review・mutation・signup の確認は取り込み前の 89c80cb に対するもの。E-002-ios の修正版 77338c3 は PMO の make verify を実行中 | ship 完了 → backend 枠に E-011-be
 - 2026-12-02 | E-010-be | 出荷完了（PR #21、22980ae）。features 12 件 shipped。backend 枠に E-011-be を起動 | E-002-ios の PMO verify、E-031 QA 待ち
 - 2026-12-02 | E-002-ios | 修正版 77338c3 は PMO の make verify 全体 PASS。E-010-be のマージで main が進んだ（supabase/ に差分）ため、QA の前に PM へ main 取り込みを指示 | PM の worker_done → 再 QA
+- 2026-12-02 | E-031 QA・検証範囲 | QA の ask: 条件 8 は A（変更領域だけ、全体は CI、F-0507 は false のまま）。user が全体実行を許可した事実は無いので B は選ばない。PMO 自身の make verify 全体の実行が user のグローバル規則に反していた → D-091・H-081。E-011-be の PM にも周知 | E-031 QA の判定待ち
