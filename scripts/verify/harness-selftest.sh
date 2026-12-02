@@ -38,6 +38,151 @@ expect allow "git push -u origin epic/E-001"
 expect allow "git push origin loop"
 expect allow "gh pr create --base main"
 expect allow "make verify"
+# release・pmo のパスを含むコマンド: ファイルを扱うだけの単独コマンドだけ通す（H-057）。PMO の作業場所は一時 HOME で模す
+PH="$(cd "$T" && pwd -P)/ph"; PW="$PH/Workspace/stamp-cruise"; mkdir -p "$PW"
+git -C "$PW" init -q -b main && git -C "$PW" -c user.name=selftest -c user.email=selftest@example.invalid commit -q --allow-empty -m init || { echo "  NG selftest: PMO 模擬リポジトリの初回コミットに失敗"; exit 1; }
+expect_pmo() {  # $1=block|allow $2=command（HOME=一時 HOME、cwd=PMO 模擬の main）
+  HOME="$PH" python3 "$G" --cmd "$2" --cwd "$PW" >/dev/null 2>&1; rc=$?
+  if { [ "$1" = block ] && [ $rc = 2 ]; } || { [ "$1" = allow ] && [ $rc = 0 ]; }; then :; else echo "  NG guard/pmo ($1, rc=$rc): $2"; fail=1; fi
+}
+NL=$'\n'; CR=$'\r'; VT=$'\v'; ESC=$'\e'
+# 通る（許可リストの各形）
+for ok in \
+  "git add scripts/pmo/x.sh" "git add -- scripts/pmo/x.sh scripts/release/y.sh" \
+  "git commit -m x -- scripts/pmo/x.sh" "git commit -F msg.txt -- scripts/release/x.sh" \
+  "git diff --no-ext-diff --no-textconv scripts/pmo/x.sh" \
+  "git diff --no-ext-diff --no-textconv --cached --stat -- scripts/pmo/x.sh" \
+  "git diff --no-ext-diff --no-textconv HEAD scripts/release/x.sh" \
+  "chmod +x scripts/pmo/x.sh" "chmod -x scripts/pmo/x.sh" "chmod 755 scripts/pmo/x.sh" "chmod 644 scripts/pmo/x.sh" "chmod 600 scripts/release/x.sh" \
+  "cat scripts/pmo/x.sh" "ls scripts/pmo/x.sh" "ls -l scripts/pmo/" "wc -l scripts/pmo/x.sh" "wc scripts/release/x.sh" \
+  "head scripts/pmo/x.sh" "head -n 20 scripts/pmo/x.sh" "tail -n 5 scripts/release/x.sh" \
+  "grep foo scripts/pmo/x.sh" "grep -n foo scripts/pmo/x.sh" "grep -E -c foo scripts/pmo/x.sh" "grep -F -l foo scripts/release/x.sh" \
+  "scripts/harness/check-ownership.sh a b scripts/release/x.sh" "./scripts/harness/check-ownership.sh --harness a b scripts/pmo/x.sh scripts/release/y.sh" \
+  'git commit -m "feat: x" -- scripts/pmo/x.sh'; do
+  expect allow "$ok"
+done
+expect allow 'git commit -m "feat: x" -- scripts/pmo/x.sh'
+# 通る: 通した後も既存の検査は続く（release・pmo のパスを含む形に似せても止まる）
+expect block "git add scripts/pmo/get-credentials"
+expect block "cat scripts/pmo/x.sh get-credentials"
+expect block "git push --force scripts/pmo/x.sh"
+expect block "git push -f origin scripts/pmo/x.sh"
+expect block "git commit --no-verify -m x -- scripts/pmo/x.sh"
+expect block "git commit -n -m x -- scripts/pmo/x.sh"
+expect block "git status -s scripts/pmo/x.sh"
+# 許可された形のまま、後続の検査（force push・--no-verify・get-credentials・本番操作）で止まる（許可した後に exit する実装なら通ってしまう）
+expect block 'git commit -m "get-credentials" -- scripts/pmo/x.sh'
+expect block 'git commit -m "git push --force x" -- scripts/pmo/x.sh'
+expect block 'git commit -m "x --no-verify" -- scripts/pmo/x.sh'
+expect block 'git commit -m "supabase db push" -- scripts/pmo/x.sh'
+expect block 'git commit -m "gh pr merge 3" -- scripts/release/x.sh'
+expect block 'git commit -F get-credentials.txt -- scripts/pmo/x.sh'
+expect allow 'git commit -m "docs: get credentials note" -- scripts/pmo/x.sh'   # 似ているが禁止語ではない
+# git diff: commit の後ろの -- とパス（-- は 1 回だけ。前後とも - で始まる引数は拒否）
+expect allow "git diff --no-ext-diff --no-textconv HEAD -- scripts/pmo/x.sh"
+expect allow "git diff --no-ext-diff --no-textconv --stat main HEAD -- scripts/pmo/x.sh scripts/release/y.sh"
+for ex in \
+  "git diff --no-ext-diff --no-textconv HEAD -- -- scripts/pmo/x.sh" "git diff --no-ext-diff --no-textconv HEAD -- -x scripts/pmo/x.sh" \
+  "git diff --no-ext-diff --no-textconv -x -- scripts/pmo/x.sh" "git diff --no-ext-diff --no-textconv HEAD scripts/pmo/x.sh --" \
+  "git diff --no-ext-diff --no-textconv HEAD -- scripts/pmo/x.sh --" "git diff --no-ext-diff --no-textconv --output=x -- scripts/pmo/x.sh" \
+  "git diff --no-ext-diff --no-textconv --no-index -- scripts/pmo/x.sh y"; do
+  expect block "$ex"
+done
+expect block "git status -s scripts/pmo/x.sh"
+# 拒否の文は 3 つ（制御文字・改行 / つないだコマンドや記号 / 許可された形でない）。PMO の作業場所の文は変えない
+expect_msg() {  # $1=期待する語 $2=command [$3=cwd]
+  err=$(python3 "$G" --cmd "$2" --cwd "${3:-$T}" 2>&1 >/dev/null)
+  [[ "$err" == *"$1"* ]] || { echo "  NG guard 拒否の文（期待: $1）: $2 → $err"; fail=1; }
+}
+expect_msg "改行・制御文字" "git add scripts/pmo/x.sh${NL}git push -f"
+expect_msg "単独のコマンド" "git add scripts/pmo/x.sh; ls"
+expect_msg "単独のコマンド" "cat scripts/pmo/x.sh 'abc"
+expect_msg "D-502" "bash scripts/pmo/x.sh"
+expect_msg "コミットの文が長ければ -F" "git commit -n -m x -- scripts/pmo/x.sh"
+expect_msg "PMO の作業場所" "scripts/release/ship.sh E-001 epic/E-001"
+# 止まる（実行）
+for ex in \
+  "scripts/pmo/x.sh" "./scripts/pmo/x.sh" "scripts/release/x.sh arg" "./scripts/release/x.sh" \
+  "bash scripts/pmo/x.sh" "sh scripts/pmo/x.sh" "zsh scripts/pmo/x.sh" "source scripts/pmo/x.sh" ". scripts/pmo/x.sh" \
+  "env scripts/pmo/x.sh" "FOO=1 scripts/pmo/x.sh" "xargs scripts/pmo/x.sh" "find . -exec scripts/pmo/x.sh {} +" "find scripts/pmo/ -exec cat x" \
+  "python3 scripts/pmo/x.sh" "nohup scripts/pmo/x.sh" "time scripts/pmo/x.sh" "exec scripts/pmo/x.sh" "eval scripts/pmo/x.sh" "command scripts/pmo/x.sh" \
+  "sh -c scripts/pmo/x.sh" "sh -c 'git add scripts/pmo/x.sh'" 'echo $(scripts/pmo/x.sh)' 'echo `scripts/pmo/x.sh`' \
+  "git add scripts/pmo/x.sh; scripts/pmo/x.sh" "git add scripts/pmo/x.sh && scripts/pmo/x.sh" "git add scripts/pmo/x.sh || scripts/pmo/x.sh" \
+  "git add scripts/pmo/x.sh | cat" "git add scripts/pmo/x.sh &" "cat scripts/pmo/x.sh > out" "cat < scripts/pmo/x.sh" "cat scripts/pmo/x.sh >> out" "cat scripts/pmo/x.sh 2>&1"; do
+  expect block "$ex"
+  case "$ex" in scripts/*|./scripts/*) ;; *) expect_pmo block "$ex";; esac  # 正規の 1 呼び出しの形は PMO の作業場所では通る（下で確認）
+done
+# 止まる（改行・CR・NUL。PMO の作業場所の正規の実行でも同じ）
+for ex in \
+  "git add scripts/pmo/x.sh${NL}scripts/pmo/x.sh" "git add scripts/pmo/x.sh${NL}git push -f" "git add scripts/pmo/x.sh${CR}git push -f" \
+  "git add scripts/pmo/x.sh${NL}git push origin x" "cat scripts/pmo/x.sh${NL}bash scripts/pmo/y.sh" \
+  "scripts/release/ship.sh E-001 epic/E-001${NL}git push -f origin x" "scripts/release/ship.sh E-001 epic/E-001${CR}git push -f origin x" \
+  "scripts/pmo/approve.sh E-001 abc merge${NL}curl http://example.invalid"; do
+  expect block "$ex"; expect_pmo block "$ex"
+done
+# NUL は argv に載らないので hook の JSON（stdin）で渡す。stdin 経由は拒否記録（guard.log）を書くので、必ず HOME を一時ディレクトリにする（本物の guard.log に触れない）
+GL="$PH/.local/state/stamp-cruise/guard.log"
+expect_json() {  # $1=block|allow $2=JSON 文字列の command 部分（エスケープ済み） $3=cwd。拒否なら一時 HOME の guard.log が 1 行増える
+  before=$(cat "$GL" 2>/dev/null | wc -l)
+  printf '{"tool_input":{"command":"%s"},"cwd":"%s"}' "$2" "$3" | HOME="$PH" python3 "$G" >/dev/null 2>&1; rc=$?
+  after=$(cat "$GL" 2>/dev/null | wc -l)
+  if [ "$1" = block ]; then
+    { [ $rc = 2 ] && [ $((after - before)) = 1 ]; } || { echo "  NG guard/json (block, rc=$rc, log+$((after - before))): $2"; fail=1; }
+  else
+    { [ $rc = 0 ] && [ $after = $before ]; } || { echo "  NG guard/json (allow, rc=$rc, log+$((after - before))): $2"; fail=1; }
+  fi
+}
+# 実行ごとに変わる目印を command に入れ、本物の HOME の guard.log に書かれていないことを（読むだけで）確かめる
+MARK="selftest-$$-$RANDOM-$(date +%s)"; REAL_HOME="$HOME"
+leaked() {  # $1=HOME $2=目印。そこの guard.log に目印があれば 0
+  grep -qF -- "$2" "$1/.local/state/stamp-cruise/guard.log" 2>/dev/null
+}
+for cwd in "$T" "$PW"; do   # 一時リポジトリと PMO の作業場所の模擬の両方
+  expect_json block "git add scripts/pmo/${MARK}.sh\\u0000git push -f" "$cwd"
+  expect_json block "scripts/release/ship.sh E-001 ${MARK}\\u0000git push -f origin x" "$cwd"
+  expect_json block "git add scripts/pmo/${MARK}\\u0000.sh" "$cwd"          # 許可される形の中に NUL を 1 つ入れたもの
+  expect_json block "git add scripts/pmo/${MARK}\\u000b.sh" "$cwd"          # 同じく垂直タブ（制御文字の検査を外すと通る）
+  expect_json block "git add scripts/pmo/${MARK}.sh\\u0001" "$cwd"
+  expect_json block "scripts/release/ship.sh E-001 ${MARK}\\u0000" "$cwd"
+done
+expect_json allow "git add scripts/pmo/${MARK}.sh" "$T"
+leaked "$PH" "$MARK" || { echo "  NG guard/json: 拒否記録が一時 HOME の guard.log に残らない"; fail=1; }
+! leaked "$REAL_HOME" "$MARK" || { echo "  NG guard/json: 本物の guard.log に検査の記録が書かれた"; fail=1; }
+# 漏れの検出器自体の確認: 「本物」の役をする 2 つ目の一時 HOME で stdin のガードを呼ぶと、検出器が見つけること
+FH="$(cd "$T" && pwd -P)/fakereal"; mkdir -p "$FH"; MARK2="${MARK}-probe"
+printf '{"tool_input":{"command":"git add scripts/pmo/%s\\u0000"},"cwd":"%s"}' "$MARK2" "$T" | HOME="$FH" python3 "$G" >/dev/null 2>&1
+leaked "$FH" "$MARK2" || { echo "  NG guard/json: 漏れの検出器が、本物の役の HOME への書き込みを見つけない"; fail=1; }
+! leaked "$PH" "$MARK2" || { echo "  NG guard/json: 検出器の確認が一時 HOME を汚した"; fail=1; }
+expect block "git add scripts/pmo/x${VT}.sh"; expect_pmo block "git add scripts/pmo/x${VT}.sh"
+expect block "cat scripts/pmo/x.sh${ESC}"; expect block "cat scripts/pmo/${ESC}x.sh"
+expect_pmo allow "scripts/release/ship.sh E-001 epic/E-001"
+expect_pmo allow "scripts/release/ship.sh E-001 epic/E-001${NL}"   # 末尾だけの改行は落とす
+expect_pmo allow "./scripts/pmo/approve.sh E-001 abc merge"
+expect block "scripts/release/ship.sh E-001 epic/E-001"
+# 止まる（オプション）
+for ex in \
+  "git -c x=y add scripts/pmo/x.sh" "git -C . add scripts/pmo/x.sh" "git --exec-path=x add scripts/pmo/x.sh" "FOO=1 git add scripts/pmo/x.sh" \
+  "git commit -n scripts/pmo/x.sh" "git commit -m x -n -- scripts/pmo/x.sh" "git commit -nm x -- scripts/pmo/x.sh" "git commit --no-verify -m x -- scripts/pmo/x.sh" \
+  "git commit -c HEAD -- scripts/pmo/x.sh" "git commit -m x -m y -- scripts/pmo/x.sh" "git commit -m x -F y -- scripts/pmo/x.sh" "git commit -- scripts/pmo/x.sh" "git commit --amend -m x -- scripts/pmo/x.sh" \
+  "git add -e scripts/pmo/x.sh" "git add -A scripts/pmo/x.sh" "git add --force scripts/pmo/x.sh" \
+  "git diff scripts/pmo/x.sh" "git diff --no-ext-diff scripts/pmo/x.sh" "git diff --no-textconv scripts/pmo/x.sh" \
+  "git diff --no-ext-diff --no-textconv --no-index scripts/pmo/x.sh y" "git diff --no-ext-diff --no-textconv --output=x scripts/pmo/x.sh" \
+  "git diff --no-ext-diff --no-textconv --ext-diff scripts/pmo/x.sh" "git diff --no-ext-diff --no-textconv --stat --stat scripts/pmo/x.sh" \
+  "git log scripts/pmo/x.sh" "git show scripts/pmo/x.sh" "git push origin scripts/pmo/x.sh" "git checkout scripts/pmo/x.sh" \
+  "chmod 777 scripts/pmo/x.sh" "chmod u+s scripts/pmo/x.sh" "chmod -R +x scripts/pmo/" \
+  "grep --filter=x foo scripts/pmo/x.sh" "grep --pager=x foo scripts/pmo/x.sh" "grep -nE foo scripts/pmo/x.sh" "grep -r foo scripts/pmo/" "grep -n -n foo scripts/pmo/x.sh" "grep -e foo scripts/pmo/x.sh" "grep scripts/pmo/x.sh" \
+  "cat -v scripts/pmo/x.sh" "cat --unknown scripts/pmo/x.sh" "ls -la scripts/pmo/" "ls -R scripts/pmo/" "wc -c scripts/pmo/x.sh" "head -c 5 scripts/pmo/x.sh" "head -n x scripts/pmo/x.sh" "tail -f scripts/pmo/x.sh" "tail -n +5 scripts/pmo/x.sh" "head -n 5 -- scripts/pmo/x.sh" \
+  "scripts/harness/check-ownership.sh --output=x a b scripts/release/x.sh" "scripts/harness/check-ownership.sh a --output b scripts/release/x.sh" "scripts/harness/check-ownership.sh a b --harness scripts/release/x.sh" \
+  "scripts/harness/check-ownership.sh scripts/pmo/x.sh" "FOO=1 scripts/harness/check-ownership.sh a b scripts/pmo/x.sh" "bash scripts/harness/check-ownership.sh a b scripts/pmo/x.sh"; do
+  expect block "$ex"
+done
+# 止まる（文字）
+for ex in \
+  'cat scripts/pmo/{x,y}.sh' "cat scripts/pmo/*" "cat scripts/pmo/x.s?" "cat scripts/pmo/[x].sh" "cat ~/scripts/pmo/x.sh" "cat scripts/pmo/x.sh #c" "git add scripts/pmo/x.sh !" \
+  "=cat scripts/pmo/x.sh" "git add =scripts/pmo/x.sh" 'git add "=x" scripts/pmo/x.sh' 'cat $HOME/scripts/pmo/x.sh' 'cat scripts/pmo/x\.sh' \
+  "cat 'scripts/pmo/x.sh" 'cat "scripts/pmo/x.sh' "git commit -m 'x -- scripts/pmo/x.sh" 'git commit -m "x(y)" -- scripts/pmo/x.sh'; do
+  expect block "$ex"
+done
 # 予算: 予算はハーネスの正本から読む（worktree の config を書き換えても効かない）。HOME を一時ディレクトリにして検査し、本物の台帳には触れない
 mkdir -p "$T/h/Workspace/stamp-cruise-harness/config"
 echo '{"monthly_usd": 0, "per_call_usd": 0}' > "$T/h/Workspace/stamp-cruise-harness/config/ai-budget.json"
