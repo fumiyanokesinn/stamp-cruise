@@ -144,3 +144,4 @@
   - 直す: logic-3.1・sc-spec-3.1・sc-ios-3.1（最大の文字で開かない画面）、logic-3.2・sc-spec-3.2（切れの判定なし）、logic-3.3・sc-spec-3.3（「もう一度」の太さ）、sc-ios-3.2（見出しの折り返し）、consistency-3.1（iconFont）、visual-qa の届くことの確認 → E-010-ios-4 に follow-up
   - 直さない: consistency-3.2（SHA256SUMS とフォントの一致を確かめるテスト。scripts/verify は ios PM の範囲外）
 - PMO に質問中: 4 巡目のレビュー（決まりは 3 巡まで）、home-offline の見出しとアイコン（E-014 で扱う案）
+- PMO の答え（msg_dbc7e6a07fd7、D-510）: 4 巡目は 1 回だけ、5 役とも Claude（起動前に確かめる）。must が出たら ask。最大の文字のテストは、直す前の画面で落ちることを確かめる（メンバー 4 に追加で頼んだ）。home-offline の見出しは E-014。visual-qa が must とした事実は完了報告に書く
