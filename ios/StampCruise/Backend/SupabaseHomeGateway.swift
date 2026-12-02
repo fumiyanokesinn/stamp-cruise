@@ -2,7 +2,7 @@ import Foundation
 import StampCore
 import Supabase
 
-/// StampCore の HomeGateway の Supabase 実装（D-200・D-302）。サインイン済みの client を受け取る。
+/// StampCore の HomeGateway の Supabase 実装（D-200・D-310）。サインイン済みの client を受け取る。
 struct SupabaseHomeGateway: HomeGateway {
     let client: SupabaseClient
 
@@ -75,49 +75,30 @@ struct SupabaseHomeGateway: HomeGateway {
 
         let family = try await fetchFamily(familyId)
 
-        let isoDate: String = try await client
-            .rpc("family_today", params: FamilyTodayParams(familyId: familyId))
+        let result: TodayResult = try await client
+            .rpc("get_today", params: GetTodayParams(familyId: familyId))
             .execute()
             .value
-        guard let today = FamilyDay(isoDate: isoDate) else {
+        guard let today = FamilyDay(isoDate: result.date) else {
             throw HomeGatewayError.server(code: nil)
         }
-
-        let routines: [RoutineRow] = try await client
-            .from("routines")
-            .select("id,title,icon,sort_order,archived_at")
-            .eq("family_id", value: familyId)
-            .execute()
-            .value
-        let assignees: [AssigneeRow] = try await client
-            .from("routine_assignees")
-            .select("routine_id,member_id")
-            .eq("family_id", value: familyId)
-            .execute()
-            .value
-        let stamps: [StampRow] = try await client
-            .from("stamps")
-            .select("routine_id,member_id,date")
-            .eq("family_id", value: familyId)
-            .eq("date", value: today.isoDate)
-            .execute()
-            .value
 
         return HomeData(
             today: today,
             members: members.filter { $0.familyId == familyId }.map(\.record),
-            routines: routines.map(\.record),
-            assignees: assignees.map(\.record),
-            stamps: stamps.map(\.record),
+            routines: [],
+            assignees: [],
+            stamps: [],
             timeZoneIdentifier: family.timezone,
-            dayStartHour: family.dayStartHour
+            dayStartHour: family.dayStartHour,
+            todayRows: result.rows
         )
     }
 }
 
 // MARK: - RPC の引数
 
-private struct FamilyTodayParams: Encodable {
+private struct GetTodayParams: Encodable {
     let familyId: UUID
 
     enum CodingKeys: String, CodingKey {
@@ -172,50 +153,7 @@ private struct FamilyRow: Decodable {
     }
 }
 
-private struct RoutineRow: Decodable {
-    let id: UUID
-    let title: String
-    let icon: String
-    let sortOrder: Int
-    let archivedAt: Date?
-
-    enum CodingKeys: String, CodingKey {
-        case id, title, icon
-        case sortOrder = "sort_order"
-        case archivedAt = "archived_at"
-    }
-
-    var record: RoutineRecord {
-        RoutineRecord(id: id, title: title, icon: icon, sortOrder: sortOrder, archivedAt: archivedAt)
-    }
-}
-
-private struct AssigneeRow: Decodable {
-    let routineId: UUID
-    let memberId: UUID
-
-    enum CodingKeys: String, CodingKey {
-        case routineId = "routine_id"
-        case memberId = "member_id"
-    }
-
-    var record: AssigneeRecord {
-        AssigneeRecord(routineId: routineId, memberId: memberId)
-    }
-}
-
-private struct StampRow: Decodable {
-    let routineId: UUID
-    let memberId: UUID
+private struct TodayResult: Decodable {
     let date: String
-
-    enum CodingKeys: String, CodingKey {
-        case date
-        case routineId = "routine_id"
-        case memberId = "member_id"
-    }
-
-    var record: StampRecord {
-        StampRecord(routineId: routineId, memberId: memberId, date: date)
-    }
+    let rows: [TodayRow]
 }

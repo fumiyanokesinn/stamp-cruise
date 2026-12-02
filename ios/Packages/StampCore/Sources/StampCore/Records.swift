@@ -55,6 +55,54 @@ public struct StampRecord: Sendable, Equatable {
     }
 }
 
+public enum HomeSection: String, Codable, Sendable {
+    case scheduled
+    case anytime
+}
+
+/// get_today の行。予定と並びはサーバーが決める。
+public struct TodayRow: Decodable, Sendable, Equatable {
+    public let routineId: UUID
+    public let title: String
+    public let icon: String
+    public let section: HomeSection
+    public let timeOfDay: String?
+    public let assignees: [TodayAssignee]
+
+    public init(
+        routineId: UUID, title: String, icon: String, assignees: [TodayAssignee],
+        section: HomeSection = .scheduled, timeOfDay: String? = nil
+    ) {
+        self.routineId = routineId
+        self.title = title
+        self.icon = icon
+        self.assignees = assignees
+        self.section = section
+        self.timeOfDay = timeOfDay
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case title, icon, section, assignees
+        case routineId = "routine_id"
+        case timeOfDay = "time_of_day"
+    }
+}
+
+public struct TodayAssignee: Decodable, Sendable, Equatable {
+    public let memberId: UUID
+    public let stampId: UUID?
+
+    public init(memberId: UUID, stampId: UUID? = nil) {
+        self.memberId = memberId
+        self.stampId = stampId
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case memberId = "member_id"
+        case stampId = "stamp_id"
+    }
+}
+
 public struct HomeData: Sendable, Equatable {
     public let today: FamilyDay
     public let members: [MemberRecord]
@@ -65,6 +113,7 @@ public struct HomeData: Sendable, Equatable {
     public let timeZoneIdentifier: String
     /// 家族の日付が変わる時（families.day_start_hour）
     public let dayStartHour: Int
+    public let todayRows: [TodayRow]?
 
     public init(
         today: FamilyDay,
@@ -73,7 +122,8 @@ public struct HomeData: Sendable, Equatable {
         assignees: [AssigneeRecord],
         stamps: [StampRecord],
         timeZoneIdentifier: String,
-        dayStartHour: Int
+        dayStartHour: Int,
+        todayRows: [TodayRow]? = nil
     ) {
         self.today = today
         self.members = members
@@ -82,5 +132,6 @@ public struct HomeData: Sendable, Equatable {
         self.stamps = stamps
         self.timeZoneIdentifier = timeZoneIdentifier
         self.dayStartHour = dayStartHour
+        self.todayRows = todayRows
     }
 }

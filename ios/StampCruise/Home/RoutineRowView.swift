@@ -36,18 +36,29 @@ struct RoutineRowView: View {
             : AnyLayout(HStackLayout(spacing: 10))
 
         return layout {
-            Image(systemName: row.icon)
+            Image(systemName: RoutineIconCatalog.icon(named: row.icon).name)
                 .font(Theme.iconFont(.title3))
                 .foregroundStyle(Theme.cyan)
                 .frame(width: iconWidth)
+                .accessibilityLabel(RoutineIconCatalog.icon(named: row.icon).accessibilityLabel)
                 .accessibilityIdentifier("home.routineIcon")
 
-            Text(row.title)
-                .font(Theme.font(.body))
-                .foregroundStyle(.white)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityIdentifier("home.routineTitle")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(row.title)
+                    .font(Theme.font(.body))
+                    .foregroundStyle(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("home.routineTitle")
+
+                if let timeOfDay = row.timeOfDay {
+                    Text(HomeText.routineTime(timeOfDay))
+                        .font(Theme.font(.subheadline))
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("home.routineTime")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

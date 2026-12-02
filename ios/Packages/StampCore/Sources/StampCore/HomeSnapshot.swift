@@ -26,12 +26,19 @@ public struct HomeRow: Sendable, Equatable {
     public let title: String
     public let icon: String
     public let slots: [HomeSlot]
+    public let section: HomeSection
+    public let timeOfDay: String?
 
-    public init(routineId: UUID, title: String, icon: String, slots: [HomeSlot]) {
+    public init(
+        routineId: UUID, title: String, icon: String, slots: [HomeSlot],
+        section: HomeSection = .scheduled, timeOfDay: String? = nil
+    ) {
         self.routineId = routineId
         self.title = title
         self.icon = icon
         self.slots = slots
+        self.section = section
+        self.timeOfDay = timeOfDay
     }
 }
 
@@ -39,11 +46,25 @@ public struct HomeRow: Sendable, Equatable {
 public struct HomeSnapshot: Sendable, Equatable {
     public let rows: [HomeRow]
 
-    /// 行はアーカイブされていないルーティンの (sortOrder, id) 順、丸はメンバーの (createdAt, id) 順。
+    /// todayRows があればサーバー順。それ以外は従来の (sortOrder, id) 順。
     /// 担当者 0 人の行は出さない。
     public static func build(from data: HomeData) -> HomeSnapshot {
         let members = data.members.sorted {
             ($0.createdAt, $0.id.uuidString.lowercased()) < ($1.createdAt, $1.id.uuidString.lowercased())
+        }
+        if let todayRows = data.todayRows {
+            let rows = todayRows.compactMap { row -> HomeRow? in
+                let assigned = Set(row.assignees.map(\.memberId))
+                let slots = members.filter { assigned.contains($0.id) }.map {
+                    HomeSlot(key: SlotKey(routineId: row.routineId, memberId: $0.id), memberName: $0.displayName)
+                }
+                guard !slots.isEmpty else { return nil }
+                return HomeRow(
+                    routineId: row.routineId, title: row.title, icon: row.icon, slots: slots,
+                    section: row.section, timeOfDay: row.timeOfDay
+                )
+            }
+            return HomeSnapshot(rows: rows)
         }
         let routines = data.routines
             .filter { $0.archivedAt == nil }
