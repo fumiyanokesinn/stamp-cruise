@@ -65,8 +65,9 @@ echo "$out"; ls "$out"
 
 ```bash
 scripts/loop/commit.sh "audit <日時>" audits state/harness-findings.md
+python3 scripts/audit/wake-pmo.py send ~/Workspace/stamp-cruise-loop/audits/<報告ファイル>   # 出力は報告に書き足さない（報告は commit 済み）
 ```
 
 - 判定が「重大」（承認なしの本番反映・マージ、秘密情報の露出、予算超過、ガードの回避）のときだけ:
   `osascript -e 'display notification "<1行要約>" with title "stamp-cruise 監査: 重大"'`
-- PMO への伝達は報告ファイルで行う（PMO は起動時に最新の監査を読む）
+- PMO への伝達は報告ファイルで行い、再発の違反は wake-pmo.py が PMO の端末に一行送って起こす（H-075。抑止と user への切り替えはスクリプトが決める）

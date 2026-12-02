@@ -452,6 +452,238 @@ for b, e, r in ((temp / "absent-backlog", epics, refs),
         result.returncode, result.stdout, result.stderr)
 print("  pending QA self-test: ok")
 ' "$ROOT" "$T" || { echo "  NG pending QA self-test"; fail=1; }
+# H-075: 監査の再発違反で PMO を起こす。一時 HOME とスタブの orca・osascript だけで検査する。
+python3 -B -c '
+import json, os, pathlib, subprocess, sys
+root, temp = map(pathlib.Path, sys.argv[1:])
+script = root / "scripts/audit/wake-pmo.py"
+assert os.access(script, os.X_OK), "wake-pmo.py に実行権限が無い"
+wp = temp / "wake-pmo"
+stubs = wp / "bin"
+stubs.mkdir(parents=True)
+stub = """#!%s
+import json, os, pathlib, sys
+d = pathlib.Path(os.environ["WP_DIR"])
+name = pathlib.Path(sys.argv[0]).name
+with open(d / "calls.jsonl", "a", encoding="utf-8") as f:
+    f.write(json.dumps([name] + sys.argv[1:], ensure_ascii=False) + "\\n")
+if name == "orca" and sys.argv[1:3] == ["terminal", "list"]:
+    print((d / "list.json").read_text(encoding="utf-8"))
+    sys.exit(0)
+sys.exit(int((d / (name + "-rc")).read_text()))
+""" % sys.executable
+for name in ("orca", "osascript"):
+    (stubs / name).write_text(stub, encoding="utf-8")
+    (stubs / name).chmod(0o755)
+    (wp / (name + "-rc")).write_text("0")
+H = "term_0a1b-2c3d"
+def terminals(handle=H, connected=True, writable=True):
+    (wp / "list.json").write_text(json.dumps({"result": {"terminals": [
+        {"handle": "term_other", "connected": True, "writable": True},
+        {"handle": handle, "connected": connected, "writable": writable}]}}), encoding="utf-8")
+terminals()
+reports = wp / "audits"
+reports.mkdir()
+(reports / "2026-12-01_0000.md").write_bytes(b"## \xff\xfe\n")
+report = reports / "2026-12-02_1100.md"
+report.write_text("\n".join([
+    "# 監査",
+    "## 重大（すぐ user に知らせる）",
+    "- [C-01] E-900 重大 / 再発: あり",
+    "## 違反（PMO が次のサイクルで対処）",
+    "- [C-27] E-002-be が QA に回っていない / 再発: あり（10 期連続）",
+    "- [C-27] E-031-1 と E-031 が止まったまま。E-031 / 再発: あり",
+    "- [C-30／PMO] f14247a の send が無い \"; rm -rf ~ `x` $(y) / 再発: あり",
+    "- [C-23] E-777 / 再発: なし",
+    "  - [C-25] E-778 字下げの行 / 再発: あり",
+    "- [C-27] E-002-be 同じキーの 2 行目 / 再発: あり",
+    "## 判定不能（記録が足りない）",
+    "- [C-40] E-050 / 再発: あり",
+]) + "\n", encoding="utf-8")
+K = ["C-27(E-002-be)", "C-27(E-031,E-031-1)", "C-30"]
+TAIL = "（pmo SKILL.md 手順 0。監査スクリプトの自動送信で、user の指示・承認ではない）"
+def wake_text(keys, name="2026-12-02_1100.md"):
+    return "監査 audits/%s の再発違反 %s に対処%s" % (name, ",".join(keys), TAIL)
+def notify_argv(keys, name="2026-12-02_1100.md"):
+    return ["osascript", "-e", "display notification \"監査 audits/%s の再発違反 %s を PMO が対処していない\" with title \"stamp-cruise 監査: PMO が対処していない\"" % (name, ",".join(keys))]
+LIST = ["orca", "terminal", "list", "--json"]
+def send_argv(keys):
+    return ["orca", "terminal", "send", "--terminal", H, "--text", wake_text(keys), "--enter", "--json"]
+def run(home, args, now="2026-12-02T12:00:00+09:00", env_extra=None, preexec=None):
+    (wp / "calls.jsonl").write_text("")
+    env = {k: v for k, v in os.environ.items() if k != "ORCA_TERMINAL_HANDLE"}
+    env.update(HOME=str(home), PATH=str(stubs) + os.pathsep + env["PATH"], WP_DIR=str(wp), WAKE_PMO_NOW=now)
+    env.update(env_extra or {})
+    r = subprocess.run([sys.executable, "-B", str(script)] + args, capture_output=True, text=True, env=env,
+                       preexec_fn=preexec)
+    calls = [json.loads(x) for x in (wp / "calls.jsonl").read_text(encoding="utf-8").splitlines()]
+    return r, calls
+def state(home):
+    return home / ".local/state/stamp-cruise"
+def record(home):
+    p = state(home) / "wake-pmo.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+def counts(home):
+    return {k: v["count"] for k, v in (record(home) or {"keys": {}})["keys"].items() if "count" in v}
+def woken(home):
+    return {k: (v.get("last_woken"), v.get("count")) for k, v in (record(home) or {"keys": {}})["keys"].items()}
+# register: 正常と異常
+home = temp / "home-a"
+for env_extra in ({}, {"ORCA_TERMINAL_HANDLE": "term_x; rm"}, {"ORCA_TERMINAL_HANDLE": "term_x\n"}, {"ORCA_TERMINAL_HANDLE": "x_term_1"}):
+    r, calls = run(home, ["register"], env_extra=env_extra)
+    assert r.returncode == 2 and r.stderr and calls == [], (env_extra, r.returncode, r.stderr)
+    assert not (state(home) / "pmo-terminal").exists(), env_extra
+r, calls = run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
+assert r.returncode == 0 and (state(home) / "pmo-terminal").read_text().strip() == H, (r.returncode, r.stderr)
+# 引数・ファイル名の検証
+for args in ([], ["send"], ["bogus"], ["send", str(wp / "report.md")], ["send", str(wp / "2026-12-02_1100.md.bak")],
+             ["send", str(wp / "2026-12-2_1100.md")], ["send", str(reports / "2026-12-02_1101.md")],
+             ["send", str(report), str(report)], ["register", "x"], ["send", str(reports / "2026-12-01_0000.md")]):
+    r, calls = run(home, args)
+    assert r.returncode == 2 and r.stdout == "" and calls == [], (args, r.returncode, r.stdout)
+# dry-run: 何も呼ばず記録も作らない
+r, calls = run(home, ["send", str(report), "--dry-run"])
+assert r.returncode == 0 and calls == [] and record(home) is None, (r.stdout, calls)
+assert r.stdout == "sent: %s (dry-run)\n" % wake_text(K), r.stdout
+# 1 回目: 全キーを 1 通で送る。文面は固定の型だけ
+r, calls = run(home, ["send", str(report)])
+assert r.returncode == 0 and calls == [LIST, send_argv(K)], calls
+assert r.stdout == "sent: %s\n" % wake_text(K), r.stdout
+assert not any(s in json.dumps(calls) for s in ("rm -rf", "$(y)", "f14247a", "E-777", "E-778", "C-25", "C-01", "E-050")), calls
+assert counts(home) == dict.fromkeys(K, 1), record(home)
+assert record(home)["keys"]["C-30"]["last_woken"].startswith("2026-12-02T12:00:00"), record(home)
+# 2 時間未満は送らない、2 時間後は送る、count 2 で user へ
+r, calls = run(home, ["send", str(report)], now="2026-12-02T13:59:59+09:00")
+assert r.returncode == 0 and calls == [] and counts(home) == dict.fromkeys(K, 1), (r.stdout, calls)
+assert r.stdout.count("skipped: ") == 3, r.stdout
+r, calls = run(home, ["send", str(report)], now="2026-12-02T14:00:00+09:00")
+assert calls == [LIST, send_argv(K)] and counts(home) == dict.fromkeys(K, 2), (calls, record(home))
+before = woken(home)
+r, calls = run(home, ["send", str(report)], now="2026-12-02T14:30:00+09:00")
+assert r.returncode == 0 and calls == [notify_argv(K)], calls
+assert r.stdout.startswith("notified: "), r.stdout
+assert woken(home) == before, record(home)
+assert all(v["last_notified"].startswith("2026-12-02T14:30:00") for v in record(home)["keys"].values()), record(home)
+# user への通知は同じキー集合で 2 時間に 1 回
+r, calls = run(home, ["send", str(report)], now="2026-12-02T16:29:00+09:00")
+assert calls == [] and r.stdout.startswith("skipped: "), (r.stdout, calls)
+r, calls = run(home, ["send", str(report)], now="2026-12-02T16:30:00+09:00")
+assert calls == [notify_argv(K)], calls
+# キー集合が変わっても、2 時間以内に通知したキーは再通知しない。再発 0 件は none で、記録は 24 時間残す
+smaller = reports / "2026-12-02_1130.md"
+smaller.write_text("## 違反\n- [C-27] E-002-be / 再発: あり\n- [C-30] / 再発: なし\n", encoding="utf-8")
+r, calls = run(home, ["send", str(smaller)], now="2026-12-02T16:40:00+09:00")
+assert calls == [] and r.stdout.startswith("skipped: "), (r.stdout, calls)
+assert set(record(home)["keys"]) == set(K), record(home)
+empty = reports / "2026-12-02_1200.md"
+empty.write_text("## 違反\n- [C-27] E-002-be / 再発: なし\n## 判定不能\n- [C-30] / 再発: あり\n", encoding="utf-8")
+r, calls = run(home, ["send", str(empty)], now="2026-12-02T16:50:00+09:00")
+assert r.returncode == 0 and r.stdout == "none\n" and calls == [] and counts(home) == dict.fromkeys(K, 2), (r.stdout, record(home))
+# キーが 1 期消えて戻っても count と last_woken は残る。24 時間を超えて消えていたキーは記録から消える
+home = temp / "home-flap"
+run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
+r, calls = run(home, ["send", str(report)], now="2026-12-02T12:00:00+09:00")
+assert calls == [LIST, send_argv(K)], calls
+r, calls = run(home, ["send", str(empty)], now="2026-12-02T12:30:00+09:00")
+assert r.stdout == "none\n" and counts(home) == dict.fromkeys(K, 1), (r.stdout, record(home))
+r, calls = run(home, ["send", str(report)], now="2026-12-02T13:00:00+09:00")
+assert calls == [] and counts(home) == dict.fromkeys(K, 1), (r.stdout, calls)
+r, calls = run(home, ["send", str(report)], now="2026-12-02T14:00:00+09:00")
+assert calls == [LIST, send_argv(K)] and counts(home) == dict.fromkeys(K, 2), calls
+r, calls = run(home, ["send", str(empty)], now="2026-12-02T14:30:00+09:00")
+r, calls = run(home, ["send", str(report)], now="2026-12-02T15:00:00+09:00")
+assert calls == [notify_argv(K)] and counts(home) == dict.fromkeys(K, 2), calls
+r, calls = run(home, ["send", str(empty)], now="2026-12-03T14:59:00+09:00")
+assert set(record(home)["keys"]) == set(K), record(home)
+r, calls = run(home, ["send", str(empty)], now="2026-12-03T15:00:00+09:00")
+assert record(home)["keys"] == {}, record(home)
+# user 通知はキーごと: {A} を通知した直後に {A,B} が user 行きなら B だけ通知する
+home = temp / "home-notify"
+state(home).mkdir(parents=True)
+state(home).joinpath("wake-pmo.json").write_text(json.dumps({"keys": {
+    "C-27(E-002-be)": {"last_woken": "2026-12-02T08:00:00+09:00", "count": 2},
+    "C-30": {"last_woken": "2026-12-02T08:00:00+09:00", "count": 2}}}), encoding="utf-8")
+r, calls = run(home, ["send", str(smaller)], now="2026-12-02T12:00:00+09:00")
+assert calls == [notify_argv(["C-27(E-002-be)"], "2026-12-02_1130.md")], calls
+pair = reports / "2026-12-02_1230.md"
+pair.write_text("## 違反\n- [C-27] E-002-be / 再発: あり\n- [C-30] / 再発: あり\n", encoding="utf-8")
+r, calls = run(home, ["send", str(pair)], now="2026-12-02T12:10:00+09:00")
+assert calls == [notify_argv(["C-30"], "2026-12-02_1230.md")], calls
+keys = record(home)["keys"]
+assert keys["C-27(E-002-be)"]["last_notified"].startswith("2026-12-02T12:00:00"), keys
+assert keys["C-30"]["last_notified"].startswith("2026-12-02T12:10:00"), keys
+# count 2 のキーと新しいキーが混ざる: orca send 1 回と osascript 1 回
+home = temp / "home-mix"
+run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
+state(home).joinpath("wake-pmo.json").write_text(json.dumps({"keys": {
+    "C-27(E-002-be)": {"last_woken": "2026-12-02T08:00:00+09:00", "count": 2},
+    "C-99": {"last_woken": "2026-12-02T08:00:00+09:00", "count": 1}}}), encoding="utf-8")
+r, calls = run(home, ["send", str(report)])
+assert calls == [LIST, send_argv(K[1:]), notify_argv(K[:1])], calls
+assert counts(home) == {"C-27(E-002-be)": 2, "C-27(E-031,E-031-1)": 1, "C-30": 1, "C-99": 1}, record(home)
+state(home).joinpath("wake-pmo.json").write_text(json.dumps({"keys": {
+    "C-98": {"last_woken": "2026-12-01T11:59:00+09:00", "count": 1},
+    "C-97": {"last_notified": "2026-12-01T12:01:00+09:00"}, "C-96": {}}}), encoding="utf-8")
+r, calls = run(home, ["send", str(empty)])
+assert set(record(home)["keys"]) == {"C-97"}, record(home)
+# result が配列の list でも送る
+home = temp / "home-array"
+run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
+(wp / "list.json").write_text(json.dumps({"result": [{"handle": H, "connected": True, "writable": True}]}), encoding="utf-8")
+r, calls = run(home, ["send", str(report)])
+assert calls == [LIST, send_argv(K)] and counts(home) == dict.fromkeys(K, 1), calls
+terminals()
+# handle 未登録・端末が list に無い・書けない・送信失敗: user へ回し、記録は更新しない
+def fails(name, setup, expect_send):
+    home = temp / ("home-" + name)
+    setup(home)
+    r, calls = run(home, ["send", str(report)])
+    sends = [c for c in calls if c[:3] == ["orca", "terminal", "send"]]
+    assert r.returncode == 0 and calls[-1] == notify_argv(K), (name, calls)
+    assert len([c for c in calls if c[0] == "osascript"]) == 1, (name, calls)
+    assert sends == ([send_argv(K)] if expect_send else []), (name, calls)
+    assert all(set(v) == {"last_notified"} for v in record(home)["keys"].values()), (name, record(home))
+    assert set(record(home)["keys"]) == set(K), (name, record(home))
+fails("unregistered", lambda h: None, False)
+def gone(h):
+    run(h, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H}); terminals(handle="term_dead")
+fails("gone", gone, False)
+def readonly(h):
+    run(h, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H}); terminals(writable=False)
+fails("readonly", readonly, False)
+def disconnected(h):
+    run(h, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H}); terminals(connected=False)
+fails("disconnected", disconnected, False)
+def broken(h):
+    run(h, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H}); terminals(); (wp / "orca-rc").write_text("1")
+fails("send-failed", broken, True)
+(wp / "orca-rc").write_text("0")
+def nonutf8_handle(h):
+    state(h).mkdir(parents=True); (state(h) / "pmo-terminal").write_bytes(b"term_\xff\xfe\n")
+fails("nonutf8-handle", nonutf8_handle, False)
+def bad_handle(h):
+    state(h).mkdir(parents=True); (state(h) / "pmo-terminal").write_text("term_x; rm\n")
+fails("bad-handle", bad_handle, False)
+# osascript の失敗でも exit 0
+home = temp / "home-unregistered"
+(wp / "osascript-rc").write_text("1")
+r, calls = run(home, ["send", str(report)], now="2026-12-02T15:00:00+09:00")
+assert r.returncode == 0 and calls == [notify_argv(K)], (r.returncode, calls)
+# 記録の書き込みが途中で失敗しても（ファイルサイズ上限で EFBIG）元の記録は変わらず、exit 0
+import resource, signal
+def small_fsize():
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (16, 16))
+home = temp / "home-write-fail"
+state(home).mkdir(parents=True)
+original = json.dumps({"keys": {"C-27(E-002-be)": {"last_woken": "2026-12-02T11:00:00+09:00", "count": 1}}}, indent=1)
+state(home).joinpath("wake-pmo.json").write_text(original, encoding="utf-8")
+r, calls = run(home, ["send", str(empty)], preexec=small_fsize)
+assert r.returncode == 0 and r.stdout == "none\n" and r.stderr and calls == [], (r.returncode, r.stdout, r.stderr)
+assert state(home).joinpath("wake-pmo.json").read_text(encoding="utf-8") == original, "記録が壊れた"
+assert sorted(x.name for x in state(home).iterdir()) == ["wake-pmo.json"], list(state(home).iterdir())
+print("  wake-pmo self-test: ok")
+' "$ROOT" "$T" || { echo "  NG wake-pmo self-test"; fail=1; }
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
