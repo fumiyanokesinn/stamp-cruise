@@ -65,7 +65,7 @@ const HEADER = [
 ];
 // 出どころ: E-030 acceptance の MUST（creature・background）と、E-032 受入条件 2（D-065 の 1 枚 1 場面、D-124 の構図など）。
 // 現行の雛形と 26 個の sidecar の prompt に実在する短い語句だけを置く
-export const MUST: Record<KindName, string[]> = {
+const MUST: Record<KindName, string[]> = {
   creature: [
     "実在の生物",
     "自然な骨格・目・口・比率",

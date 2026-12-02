@@ -1,7 +1,7 @@
 import { deepStrictEqual as equal, ok } from "node:assert";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkE032, MUST, NAMES } from "./e032_check.ts";
+import { checkE032, NAMES } from "./e032_check.ts";
 import { encodePng } from "./lib/png.ts";
 
 const cli = fileURLToPath(new URL("./e032_check.ts", import.meta.url));
@@ -721,14 +721,58 @@ Deno.test("sidecar-prompt: 1 枚 1 場面などの必須の語句の欠落は NG
   }
 });
 
-Deno.test("sidecar-prompt: MUST の全語句について、消すと NG になる", async () => {
-  for (const kind of Object.keys(MUST) as (keyof typeof MUST)[]) {
+// 受入条件 2 の根拠に合わせた固定リスト（e032_check.ts の MUST は import しない）
+const REQUIRED: Record<keyof typeof NAMES, string[]> = {
+  creature: [
+    // E-030 条件 10
+    "実在の生物",
+    "自然な骨格・目・口・比率",
+    "キャラクター化しない",
+    "既存作品に似せない",
+    "グロテスク",
+    "リアルすぎる質感",
+    "避ける",
+    // D-065
+    "発光は被写体の内側だけ",
+    // D-124
+    "不思議な適応",
+    "1 体だけ中央に置き",
+    "余白を取る",
+    "画像の中に文字・ロゴを入れない",
+  ],
+  background: [
+    "深いネイビー〜群青",
+    "真っ黒にはしない",
+    "シアン",
+    "ゴールド",
+    "紫",
+    "柔らかい発光",
+    // D-065
+    "場面・色味・明るさは上の 1 つだけに従い",
+    // D-124
+    "下 40%",
+    "画像の中に文字・ロゴを入れない",
+  ],
+  planet: [
+    "ガラス玉",
+    "発光は球体の内側だけ",
+    "既存作品に似せない",
+    "リング・衛星・ハミー・生物を入れない",
+    "背景は透過にする",
+    "画像の中に文字・ロゴを入れない",
+  ],
+};
+
+Deno.test("sidecar-prompt: 必ず検査される語句は、消すと NG になり message に入る", async () => {
+  for (const kind of Object.keys(REQUIRED) as (keyof typeof REQUIRED)[]) {
     const target = `${kind}/${NAMES[kind][0]}`;
-    for (const word of MUST[kind]) {
+    for (const word of REQUIRED[kind]) {
       const r = await expectRule(
         (f) =>
           editSidecar(f, target, (s) => {
-            s.prompt = (s.prompt as string).replaceAll(word, "");
+            const before = s.prompt as string;
+            s.prompt = before.replaceAll(word, "");
+            ok(before !== s.prompt, `fixture の prompt に「${word}」が無い`);
           }),
         "sidecar-prompt",
         target,
