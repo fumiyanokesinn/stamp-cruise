@@ -695,12 +695,14 @@ def ts(minutes):  # until からの相対分
     d = dt.datetime(2026, 12, 2, 10, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=minutes)
     return d.strftime("%Y-%m-%dT%H:%M:%SZ")
 n = [0]; err = []
-def run(claude=None, codex=None, last=None, now="2026-12-02T10:30:00Z"):
+stub = base / "stub"; stub.mkdir(parents=True)
+(stub / "python3").write_text("#!/bin/sh\nexit 127\n"); (stub / "python3").chmod(0o755)
+def run(claude=None, codex=None, last=None, now="2026-12-02T10:30:00Z", nolast=False, path=None):
     # claude: [(cwd 末尾名, 行のリスト | 生テキスト)]  codex: [(cwd 末尾名, 行のリスト)]
     n[0] += 1
     home = base / str(n[0])
     (home / "Workspace/stamp-cruise-loop/audits").mkdir(parents=True)
-    (home / "Workspace/stamp-cruise-loop/audits/last.json").write_text(last if last is not None else json.dumps({"until": UNTIL}))
+    if not nolast: (home / "Workspace/stamp-cruise-loop/audits/last.json").write_text(last if last is not None else json.dumps({"until": UNTIL}))
     def put(path, rows):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(rows if isinstance(rows, str) else "".join(json.dumps(r) + "\n" for r in rows))
@@ -712,6 +714,7 @@ def run(claude=None, codex=None, last=None, now="2026-12-02T10:30:00Z"):
         put(home / (".codex/sessions/2026/12/02/r%d.jsonl" % i),
             [{"type": "session_meta", "payload": {"cwd": name if name.startswith("/") else "/w/stamp-cruise/" + name}}] + rows)
     env = dict(os.environ, HOME=str(home), HAS_NEW_ACTIVITY_NOW=now)
+    if path: env["PATH"] = path + os.pathsep + env["PATH"]
     p = subprocess.run(["bash", str(script), "audits"], env=env, capture_output=True, text=True)
     err.append(p.stderr)
     return p.returncode
@@ -743,6 +746,11 @@ cases = [
     ("until-5 分ちょうど", run([asst("e-002-be", -5)]), 1),
     ("cwd 行が無い Claude 製品", run([("e-002-be", [{"type": "assistant", "timestamp": ts(5)}])]), 0),
     ("e-notes は製品でない", run([asst("e-notes")]), 1),
+    ("Claude の user 行だけ", run([("e-002-be", [{"type": "user", "cwd": "/w/stamp-cruise/e-002-be", "message": {"content": "hi"}, "timestamp": ts(5)}])]), 1),
+    ("Codex の event_msg だけ", run(codex=[("e-010-be", [{"type": "event_msg", "timestamp": ts(5), "payload": {"type": "agent_message"}}])]), 1),
+    ("2 件目の user にだけ Role: pdm", run([("stamp-cruise", [{"type": "user", "cwd": "/w/stamp-cruise", "message": {"content": "hello"}}, {"type": "user", "message": {"content": "Role: pdm"}}, {"type": "assistant", "timestamp": ts(5)}])]), 1),
+    ("last.json が無い", run([("e-002-be", meta)], nolast=True), 0),
+    ("python3 が起動できない", run([("e-002-be", meta)], path=str(stub)), 0),
     ("他リポの cwd の Claude", run([("e-002-be", [{"type": "assistant", "cwd": "/w/other/e-1", "timestamp": ts(5)}])]), 1),
     ("壊れた last.json", run([("e-002-be", meta)], last="{broken"), 0),
     ("until の無い last.json", run([("e-002-be", meta)], last="{}"), 0),
@@ -755,6 +763,7 @@ def reason(f):
 rs = [
     ("reason heartbeat", reason(lambda: run(now=ts(180))), "reason=heartbeat"),
     ("reason product", reason(lambda: run([asst("e-002-be")])), "reason=product file=s0.jsonl"),
+    ("reason python 起動不可", reason(lambda: run([("e-002-be", meta)], path=str(stub))), "reason=error rc=127"),
     ("reason error", reason(lambda: run(last=json.dumps({"until": 5}))), "reason=error ValueError"),
 ]
 cases += [(c, got, want) for c, got, want in rs]
