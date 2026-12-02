@@ -920,6 +920,203 @@ bad = [(c, got, want) for c, got, want in cases if got != want]
 assert not bad, bad
 print("  has-new-activity self-test: ok")
 ' "$ROOT" "$T" || { echo "  NG has-new-activity self-test"; fail=1; }
+# H-063: make-accounts.sh（偽の HOME・偽の get-credentials・合成の値だけ。本物の Keychain・HOME に触れない）
+h63_outer_fail=$fail; fail=0   # H-063 の検査だけの失敗を数える（最後に元へ足し戻す）
+h63_ng() {  # NG とスクリプトの出力（偽の値しか使わない検査なので出してよい）
+  echo "  NG H-063 $1"; sed "s/^/    stderr: /" "$H63/err" 2>/dev/null | head -5; head -3 "$H63/out" 2>/dev/null | sed "s/^/    stdout: /"; fail=1
+}
+H63=$(cd "$T" && pwd -P)/h63; H63B="$H63/bin"; H63M="$H63/Workspace/stamp-cruise"; H63S="$H63/.local/state/stamp-cruise"; H63O="$H63M/ios/accounts.local.json"
+H63X="$ROOT/scripts/pmo/make-accounts.sh"
+mkdir -p "$H63B" "$H63M/ios" "$H63M/config"
+cat > "$H63B/get-credentials" <<'FAKE'
+#!/usr/bin/env bash
+# 偽物: 呼ばれた回数を記録し、環境変数の合成値を eval できる形で返す
+echo "$1" >> "$H63_CALLS"
+[ "${H63_MISSING:-}" != "$1" ] || exit 1
+case "$1" in
+  stamp-cruise-adult1) u=$H63_A1U; p=$H63_A1P ;;
+  stamp-cruise-adult2) u=$H63_A2U; p=$H63_A2P ;;
+  stamp-cruise-supabase-publishable) u=publishable; p=$H63_KEY ;;
+  *) exit 1 ;;
+esac
+printf 'ADMIN_USER=%q\nADMIN_PASSWORD=%q\n' "$u" "$p"
+FAKE
+chmod +x "$H63B/get-credentials"
+# python3 の記録役: 引数を記録してから本物の python3 に渡す（値が引数に出ないことの検査）
+printf '#!/usr/bin/env bash\nprintf "%%s\\0" "$@" >> "$H63_ARGS"\n[ "${H63_PYFAIL:-}" != 1 ] || ulimit -f 0\nexec %q "$@"\n' "$(command -v python3)" > "$H63B/python3"
+# git の差し替え: H63_GITFAIL=1 のとき check-ignore だけ 128 で失敗させる（git の失敗と「対象外」を見分ける検査）
+printf '#!/usr/bin/env bash\nif [ "${H63_GITFAIL:-}" = 1 ]; then for a in "$@"; do [ "$a" != check-ignore ] || exit 128; done; fi\nexec %q "$@"\n' "$(command -v git)" > "$H63B/git"
+# mv の差し替え: H63_MVFAIL=1 のとき失敗させる（置き換えの失敗の検査）
+printf '#!/usr/bin/env bash\n[ "${H63_MVFAIL:-}" != 1 ] || exit 1\nexec /bin/mv "$@"\n' > "$H63B/mv"
+chmod +x "$H63B/python3" "$H63B/git" "$H63B/mv"
+# 検査の PATH は閉じる（偽の get-credentials が無ければ見つからない。本物に届かない）
+H63P="/usr/bin:/bin"; mkdir -p "$H63/empty"
+[ -z "$(PATH="$H63P" command -v get-credentials)" ] || { echo "  NG H-063 閉じた PATH から本物の get-credentials に届く"; fail=1; }
+cat > "$H63/chk.py" <<'PYCHK'
+import json, os, stat, sys
+mode, out, err, path = sys.argv[1:5]
+secrets = [os.environ[k] for k in ("H63_A1U", "H63_A1P", "H63_A2U", "H63_A2P", "H63_KEY")]
+text = open(out, encoding="utf-8", errors="replace").read() + open(err, encoding="utf-8", errors="replace").read()
+for v in secrets:
+    if not v.strip():
+        continue
+    for form in {v, v.strip(), json.dumps(v)[1:-1], json.dumps(v, ensure_ascii=False)[1:-1]}:
+        if form and form in text:
+            print("  値が出力に出た"); sys.exit(1)
+if mode == "leak":
+    sys.exit(0)
+raw = open(path, encoding="utf-8").read()
+if "パパ" not in raw or "ママ" not in raw:
+    print("  日本語が \\u 形式になっている"); sys.exit(1)
+d = json.loads(raw)
+want = {"supabase": {"url": "https://" + os.environ["H63_REF"] + ".supabase.co", "publishableKey": os.environ["H63_KEY"].strip()},
+        "adults": [{"slot": "adult1", "displayName": "パパ", "email": os.environ["H63_A1U"].strip(), "password": os.environ["H63_A1P"]},
+                   {"slot": "adult2", "displayName": "ママ", "email": os.environ["H63_A2U"].strip(), "password": os.environ["H63_A2P"]}]}
+if d != want or list(d) != ["supabase", "adults"] or list(d["adults"][0]) != ["slot", "displayName", "email", "password"]:
+    print("  JSON が D-306 (a) の形と違う"); sys.exit(1)
+if stat.S_IMODE(os.stat(path).st_mode) != 0o600:
+    print("  権限が 600 でない"); sys.exit(1)
+PYCHK
+h63_reset() {  # 初期状態: ブランチ main・.gitignore 済み・追跡なし・ファイル無し・呼び出し記録なし
+  rm -rf "$H63S"; mkdir -p "$H63S"
+  [ ! -d "$H63M/ios.off" ] || mv "$H63M/ios.off" "$H63M/ios"
+  git -C "$H63M" switch -q main 2>/dev/null
+  rm -f "$H63O"; : > "$H63/calls"
+  printf 'ios/accounts.local.json\n' > "$H63M/.gitignore"
+  rm -f "$H63M/config/release.env"; printf 'SUPABASE_PROJECT_REF="fakeref0123456789ab"\n' > "$H63M/config/release.env"
+  export H63_REF=fakeref0123456789ab H63_MISSING= H63_A1U='papa@example.invalid' H63_A2U='mama@example.invalid'
+  export H63_A1P=$'p"a\\ss $HOME `x` \'q\' 日本語 w x ' H63_A2P='m"a\\ma $(x) ${y} 語' H63_KEY='sb_publishable_FAKEKEY0001'; unset H63_ENVREF H63_GITFAIL H63_PYFAIL H63_MVFAIL H63_PATHB;: > "$H63/args"
+}
+h63_run() {  # 引数はそのまま渡す。cwd は ${H63_CWD}（既定: 偽の checkout）。出力は ${H63}/out と err。偽の HOME・PATH で実行
+  (cd "${H63_CWD:-$H63M}" && env HOME="$H63" PATH="${H63_PATHB:-$H63B}:$H63P" H63_CALLS="$H63/calls" H63_ARGS="$H63/args" H63_GITFAIL="${H63_GITFAIL:-}" H63_PYFAIL="${H63_PYFAIL:-}" H63_MVFAIL="${H63_MVFAIL:-}" ${H63_ENVREF:+"SUPABASE_PROJECT_REF=$H63_ENVREF"} "$H63X" "$@" >"$H63/out" 2>"$H63/err"); h63_rc=$?
+}
+h63_noread() { [ ! -s "$H63/calls" ] || { h63_ng "${1}: 認証情報を読みに行った"; }; }   # 偽の get-credentials が 1 度も呼ばれていない
+h63_nothing() {  # 失敗時: ファイルも一時ファイルも無い。値は出力に出ない
+  { [ ! -e "$H63O" ] && [ ! -L "$H63O" ] && [ -z "$(ls -A "$H63S")" ] && [ "$(ls -A "$H63M/ios")" = .keep ]; } || return 1
+  python3 -I "$H63/chk.py" leak "$H63/out" "$H63/err" "$H63O"
+}
+h63_expect_fail() {  # $1=名前 $2=期待する終了コード（空なら非 0 なら何でも）
+  { [ "$h63_rc" != 0 ] && { [ -z "${2:-}" ] || [ "$h63_rc" = "$2" ]; } && h63_nothing; } || { h63_ng "${1} (rc=${h63_rc})"; }
+}
+git -C "$H63M" init -q -b main && printf 'ios/accounts.local.json\n' > "$H63M/.gitignore" && : > "$H63M/ios/.keep" \
+  && git -C "$H63M" add -A && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m init || { echo "  NG H-063: 偽の checkout を作れない"; exit 1; }
+# 一時ファイルは STATE_DIR の下だけ（ios/ の中は .gitignore に当たらない）
+grep -E '^tmp=\$\(mktemp -d "\$STATE_DIR/' "$H63X" >/dev/null || { h63_ng "一時ディレクトリが STATE_DIR の下でない"; }
+# 正常
+h63_reset; h63_run
+{ [ "$h63_rc" = 0 ] && python3 -I "$H63/chk.py" full "$H63/out" "$H63/err" "$H63O" && [ -z "$(ls -A "$H63S")" ] && [ "$(sort "$H63/calls" | tr '\n' ' ')" = "stamp-cruise-adult1 stamp-cruise-adult2 stamp-cruise-supabase-publishable " ] \
+  && [ "$(cat "$H63/out")" = "作った: ios/accounts.local.json" ] && [ ! -s "$H63/err" ]; } || { h63_ng "正常（形・権限・出力・一時ファイル）(rc=${h63_rc})"; }
+# 値がコマンド引数に出ない（python3 の記録役が呼ばれ、記録した引数に偽の値が無い）
+{ [ -s "$H63/args" ] && python3 -I "$H63/chk.py" leak "$H63/args" /dev/null "$H63O"; } || { h63_ng "python3 の引数に値が出た、または記録役が呼ばれない"; }
+# メール 2 つと公開用キーは前後の空白を除いて書き、パスワードは変えない
+h63_reset; H63_A1U='  papa@example.invalid '; H63_A2U=$'\tmama@example.invalid  '; H63_KEY='  sb_publishable_FAKEKEY0001 '; H63_A2P='  pw with edge spaces  '; export H63_A1U H63_A2U H63_KEY H63_A2P; h63_run
+{ [ "$h63_rc" = 0 ] && python3 -I "$H63/chk.py" full "$H63/out" "$H63/err" "$H63O"; } || { h63_ng "前後の空白（メール・キーは除き、パスワードは保つ）(rc=${h63_rc})"; }
+# release.env に行が無いとき、呼び出し元の SUPABASE_PROJECT_REF を使わない。行があれば release.env が勝つ
+h63_reset; printf '# no ref\n' > "$H63M/config/release.env"; H63_ENVREF=envref0000000000000; h63_run; h63_expect_fail "環境変数の SUPABASE_PROJECT_REF が残る"
+h63_reset; H63_ENVREF=envref0000000000000; h63_run
+{ [ "$h63_rc" = 0 ] && python3 -I "$H63/chk.py" full "$H63/out" "$H63/err" "$H63O"; } || { h63_ng "release.env の SUPABASE_PROJECT_REF が環境変数に負ける (rc=${h63_rc})"; }
+# 公開用キーが anon の JWT なら通る（service_role の拒否が広すぎないこと）
+h63_jwt() { python3 -I -c 'import base64,json,sys;b=lambda d:base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode();print(b({"alg":"HS256"})+"."+b({"role":sys.argv[1]})+".sig")' "$1"; }
+h63_reset; H63_KEY=$(h63_jwt anon); export H63_KEY; h63_run
+{ [ "$h63_rc" = 0 ] && python3 -I "$H63/chk.py" full "$H63/out" "$H63/err" "$H63O"; } || { h63_ng "anon の JWT は通る (rc=${h63_rc})"; }
+# 3 件のどれが未登録でも失敗。既存のファイルは変わらない
+for svc in stamp-cruise-adult1 stamp-cruise-adult2 stamp-cruise-supabase-publishable; do
+  h63_reset; H63_MISSING=$svc; export H63_MISSING; h63_run; h63_expect_fail "未登録 ${svc}" 5
+  h63_reset; H63_MISSING=$svc; export H63_MISSING; printf 'SENTINEL\n' > "$H63O"; h63_run
+  { [ "$h63_rc" != 0 ] && [ "$(cat "$H63O")" = SENTINEL ] && [ -z "$(ls -A "$H63S")" ]; } || { h63_ng "未登録 ${svc} で既存のファイルが変わった/一時ファイルが残った"; }
+done
+# 検査で落ちる値（書く前に失敗。既存のファイルは変わらず、値は出ない）
+h63_bad() {  # $1=名前 $2..=VAR=値 の代入
+  local name=$1; shift; h63_reset; local kv; for kv in "$@"; do export "$kv"; done
+  printf 'SENTINEL\n' > "$H63O"; h63_run
+  { [ "$h63_rc" != 0 ] && [ "$(cat "$H63O")" = SENTINEL ] && [ -z "$(ls -A "$H63S")" ] && python3 -I "$H63/chk.py" leak "$H63/out" "$H63/err" "$H63O"; } || { h63_ng "${name} (rc=${h63_rc})"; }
+}
+h63_bad "同じメール" H63_A2U=papa@example.invalid
+h63_bad "大文字小文字だけ違うメール" H63_A2U=PAPA@Example.Invalid
+h63_bad "前後の空白だけ違うメール" "H63_A2U= papa@example.invalid "
+h63_bad "空の adult1 メール" H63_A1U=
+h63_bad "空の adult2 メール" H63_A2U=
+h63_bad "空白だけのメール" "H63_A1U=  "
+h63_bad "空の公開用キー" H63_KEY=
+h63_bad "空白だけの公開用キー" "H63_KEY=   "
+h63_bad "空白だけのパスワード" "H63_A2P=  "
+h63_bad "sb_secret_ のキー" H63_KEY=sb_secret_FAKE0123456789
+h63_bad "service_role の JWT" "H63_KEY=$(h63_jwt service_role)"
+h63_bad "許可外の形のキー" H63_KEY=fake-publishable-key-0001
+h63_bad "sb_publishable_ だけのキー" H63_KEY=sb_publishable_
+h63_bad "読めない JWT" H63_KEY=aaa.bbb.ccc
+h63_bad "role の無い JWT" "H63_KEY=$(h63_jwt anon | python3 -I -c 'import sys,base64,json;h,p,s=sys.stdin.read().strip().split(".");b=lambda d:base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode();print(h+"."+b({"iss":"x"})+"."+s)')"
+h63_reset; printf 'SUPABASE_PROJECT_REF=""\n' > "$H63M/config/release.env"; h63_run; h63_expect_fail "空の SUPABASE_PROJECT_REF"
+# 公開用キーの文字の種類（sb_publishable_ の後ろは英数字と - と _ だけ。JWT は 3 つとも空でない base64url の文字だけ）
+h63_bad "空白の混じる publishable キー" "H63_KEY=sb_publishable_ab cd"
+h63_bad "記号の混じる publishable キー" 'H63_KEY=sb_publishable_a$b!'
+h63_bad "空の区間がある JWT" "H63_KEY=aaa..ccc"
+h63_bad "区間に空白がある JWT" "H63_KEY=$(h63_jwt anon | sed 's/\.sig$/.s g/')"
+h63_bad "署名に記号がある JWT" "H63_KEY=$(h63_jwt anon)!"
+# 止まる文に直す先の登録名がある
+h63_reset; H63_A1U=; export H63_A1U; h63_run
+grep -q 'setup-keychain stamp-cruise-adult1' "$H63/err" || h63_ng "空のメールの文に adult1 の登録名が無い"
+h63_reset; H63_A2U=papa@example.invalid; export H63_A2U; h63_run
+{ grep -q 'stamp-cruise-adult1' "$H63/err" && grep -q 'stamp-cruise-adult2' "$H63/err"; } || h63_ng "同じメールの文に 2 つの登録名が無い"
+# 偽の get-credentials が無いとき、本物に届かず失敗する
+h63_reset; H63_PATHB="$H63/empty"; export H63_PATHB; h63_run; h63_expect_fail "偽の get-credentials が無い" 5
+unset H63_PATHB
+# 既存のファイルは新しい内容と権限 600 に置き換わる
+h63_reset; printf 'OLD\n' > "$H63O"; chmod 644 "$H63O"; h63_run
+{ [ "$h63_rc" = 0 ] && python3 -I "$H63/chk.py" full "$H63/out" "$H63/err" "$H63O" && ! grep -q OLD "$H63O"; } || h63_ng "既存のファイルの置き換え (rc=${h63_rc})"
+# 書き込みの失敗・置き換えの失敗・release.env が無い/読めない: 一時ファイルが残らず、既存のファイルは変わらない
+h63_fail_keep() {  # $1=名前 $2=期待する終了コード。事前に SENTINEL を置いてから呼ぶ
+  { [ "$h63_rc" = "$2" ] && [ "$(cat "$H63O")" = SENTINEL ] && [ -z "$(ls -A "$H63S")" ] && python3 -I "$H63/chk.py" leak "$H63/out" "$H63/err" "$H63O"; } || h63_ng "${1} (rc=${h63_rc})"
+}
+h63_reset; printf 'SENTINEL\n' > "$H63O"; H63_PYFAIL=1; export H63_PYFAIL; h63_run; h63_fail_keep "書き込みの失敗" 6
+h63_reset; printf 'SENTINEL\n' > "$H63O"; H63_MVFAIL=1; export H63_MVFAIL; h63_run; h63_fail_keep "置き換え（mv）の失敗" 6
+h63_reset; printf 'SENTINEL\n' > "$H63O"; rm -f "$H63M/config/release.env"; h63_run; h63_fail_keep "release.env が無い" 3; h63_noread "release.env が無い"
+grep -q 'REFUSED' "$H63/err" || h63_ng "release.env が無いとき REFUSED の形で止まらない"
+h63_reset; printf 'SENTINEL\n' > "$H63O"; chmod 000 "$H63M/config/release.env"; h63_run; h63_fail_keep "release.env が読めない" 3; h63_noread "release.env が読めない"
+h63_reset
+# PMO が打つ形（引数なしで 1 回）をガードが判定する。ガードの判定だけを調べ、実行はしない
+expect_pmo allow "scripts/pmo/make-accounts.sh"; expect_pmo allow "./scripts/pmo/make-accounts.sh"
+expect block "scripts/pmo/make-accounts.sh"; expect block "./scripts/pmo/make-accounts.sh"
+# 書き先の検査: 偽の get-credentials が 1 度も呼ばれない
+h63_reset; : > "$H63M/.gitignore"; h63_run; h63_expect_fail "ignore されていない" 3; h63_noread "ignore されていない"
+grep -q '.gitignore に足して' "$H63/err" || { h63_ng "ignore なしの文に次にすることが無い"; }
+h63_reset; H63_GITFAIL=1; export H63_GITFAIL; h63_run; h63_expect_fail "check-ignore の git 失敗" 3; h63_noread "check-ignore の git 失敗"
+grep -q 'check-ignore が失敗' "$H63/err" && ! grep -q '.gitignore に入っていない' "$H63/err" || { h63_ng "git の失敗と ignore なしを同じ文にした"; }
+unset H63_GITFAIL
+h63_reset; printf 'x\n' > "$H63O"; git -C "$H63M" add -f ios/accounts.local.json && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m tracked2
+: > "$H63M/.gitignore"; h63_run
+{ [ "$h63_rc" = 3 ] && [ ! -s "$H63/calls" ] && grep -q '追跡されている' "$H63/err" && grep -q 'git rm --cached' "$H63/err"; } || { h63_ng "追跡済み（ignore なしでも追跡の文）(rc=${h63_rc})"; }
+git -C "$H63M" rm -q --cached ios/accounts.local.json && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m untrack2
+h63_reset; printf 'x\n' > "$H63O"; git -C "$H63M" add -f ios/accounts.local.json && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m tracked
+h63_run; { [ "$h63_rc" = 3 ] && [ "$(cat "$H63O")" = x ] && [ ! -s "$H63/calls" ]; } || { h63_ng "追跡済み (rc=${h63_rc})"; }
+git -C "$H63M" rm -q --cached ios/accounts.local.json && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m untrack
+h63_reset; printf 'TARGET\n' > "$H63/target"; ln -s "$H63/target" "$H63O"; h63_run
+{ [ "$h63_rc" = 3 ] && [ -L "$H63O" ] && [ "$(cat "$H63/target")" = TARGET ] && [ ! -s "$H63/calls" ]; } || { h63_ng "シンボリックリンク (rc=${h63_rc})"; }
+h63_reset; mv "$H63M/ios" "$H63M/ios.off"; h63_run; { [ "$h63_rc" = 3 ] && [ ! -s "$H63/calls" ]; } || { h63_ng "ios/ が無い (rc=${h63_rc}) $(head -c 300 "$H63/err")"; }
+h63_reset
+# 実行場所: main 以外のブランチ・別の場所・引数あり
+git -C "$H63M" switch -q -c other; h63_run; h63_expect_fail "main 以外のブランチ" 3; h63_noread "main 以外のブランチ"
+h63_reset; H63_CWD=$ROOT h63_run; h63_expect_fail "別の場所からの実行" 3; h63_noread "別の場所からの実行"
+h63_reset; h63_run extra; h63_expect_fail "引数あり" 2; h63_noread "引数あり"
+unset H63_REF H63_MISSING H63_A1U H63_A2U H63_A1P H63_A2P H63_KEY H63_CWD H63_ENVREF H63_GITFAIL
+# 関数が定義より前に呼ばれていないこと（未定義の呼び出しは command not found になるだけで、検査が何も確かめないまま通るため）
+undef_hits=$(python3 -I -c '
+import re, sys
+L = open(sys.argv[1], encoding="utf-8").read().split("\n")
+defs = {}
+for i, l in enumerate(L, 1):
+    m = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\(\)\s*\{", l)
+    if m and m.group(1) not in defs:
+        defs[m.group(1)] = i
+for n, d in defs.items():
+    for i, l in enumerate(L[:d - 1], 1):
+        code = l.split("  #")[0]
+        if not code.lstrip().startswith("#") and re.search(r"(^|[;&|({]\s*|^\s+)" + re.escape(n) + r"(\s|;|$|\))", code):
+            print(n + " は " + str(d) + " 行で定義、" + str(i) + " 行で先に呼ばれている"); break
+' "$ROOT/scripts/verify/harness-selftest.sh")
+[ -z "$undef_hits" ] || { echo "  NG H-063 lint: ${undef_hits}"; fail=1; }
+[ "$fail" = 0 ] && echo "  make-accounts self-test: ok"
+fail=$(( h63_outer_fail || fail ))
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
