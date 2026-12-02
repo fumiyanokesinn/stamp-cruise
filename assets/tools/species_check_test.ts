@@ -223,3 +223,45 @@ Deno.test("CLI: 終了コード 0 / 1 / 2", async () => {
     await Deno.remove(dir, { recursive: true });
   }
 });
+
+Deno.test("種ごとの割り当て: clione が通常・comb-jelly がレア（spec 05）", async () => {
+  const data = await loadReal();
+  const by = (m: string) =>
+    data.bubbleleaf.find((s) => s.asset === `creature-bubbleleaf-${m}`)!;
+  equal(
+    [
+      ["pufferfish", 12, "common"],
+      ["flyingfish", 13, "common"],
+      ["clione", 14, "common"],
+      ["shell", 15, "common"],
+      ["comb-jelly", 16, "rare"],
+      ["man-o-war", 17, "rare"],
+      ["siphonophore", 18, "super_rare"],
+    ],
+    [
+      "pufferfish",
+      "flyingfish",
+      "clione",
+      "shell",
+      "comb-jelly",
+      "man-o-war",
+      "siphonophore",
+    ]
+      .map((m) => [m, by(m).number, by(m).rarity]),
+  );
+  // 逆の割り当て（clione がレア、comb-jelly が通常）。件数・順序は正しいまま asset だけ入れ替える
+  await expectRule("asset", (d) => {
+    const a = d.bubbleleaf[2].asset;
+    d.bubbleleaf[2].asset = d.bubbleleaf[4].asset;
+    d.bubbleleaf[4].asset = a;
+  });
+  // 旧割り当て（comb-jelly 15 通常・clione 16 レア）をそのまま書いても NG
+  await expectRule("asset", (d) => {
+    const [pf, ff, cl, sh, cj, mw, sp] = d.bubbleleaf;
+    d.bubbleleaf = [pf, ff, sh, cj, cl, mw, sp];
+    d.bubbleleaf.forEach((s, i) => s.number = 12 + i);
+    d.bubbleleaf.forEach((s, i) =>
+      s.rarity = i < 4 ? "common" : i < 6 ? "rare" : "super_rare"
+    );
+  });
+});
