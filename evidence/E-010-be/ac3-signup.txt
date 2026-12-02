@@ -1,6 +1,6 @@
 E-010-be QA 条件 3（F-0623）: ローカル共有スタックでのサインアップ拒否とサインイン（2026-12-02 12:59 JST 頃）
 前提: db ロックの中で QA worktree（enable_signup = false）から make db-stop → make db-start → supabase db reset。
-auth コンテナ: StartedAt 2026-12-02T03:58:45Z→ e-031-asset の db reset で再作成され StartedAt 2026-12-02T03:58:45Z。env GOTRUE_DISABLE_SIGNUP=true。再実行の curl の前後で StartedAt 03:58:45Z・GOTRUE_DISABLE_SIGNUP=true は同じ（実測）
+auth コンテナ: QA の db-start で StartedAt 2026-12-02T03:58:25Z（GOTRUE_DISABLE_SIGNUP=true）→ e-031-asset の db reset で再作成され StartedAt 2026-12-02T03:58:45Z。env GOTRUE_DISABLE_SIGNUP=true。再実行の curl の前後で StartedAt 03:58:45Z・GOTRUE_DISABLE_SIGNUP=true は同じ（実測）
 
 1 回目の signup の curl は HTTP 503 {"message":"name resolution failed"}（e-031-asset の db reset で auth 再作成中）→ 1 回だけ再実行:
 $ curl -X POST "$API_URL/auth/v1/signup" -H "apikey: $ANON_KEY" -d '{"email":"qa-e010-signup-probe@example.com",...}'
