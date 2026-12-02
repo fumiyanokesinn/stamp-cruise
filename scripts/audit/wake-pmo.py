@@ -17,6 +17,7 @@ import subprocess
 import sys
 
 WINDOW = dt.timedelta(hours=2)
+KEEP = dt.timedelta(hours=24)  # 報告から消えたキーを記録に残す期間（出たり消えたりで抑止をすり抜けない）
 MAX_WAKES = 2
 HANDLE_RE = re.compile(r"term_[0-9A-Za-z-]+", re.ASCII)
 REPORT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}\.md", re.ASCII)
@@ -85,12 +86,20 @@ def load_record(path):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"keys": {}, "notify": {}}
-    if not isinstance(data, dict):
-        return {"keys": {}, "notify": {}}
-    keys = data.get("keys") if isinstance(data.get("keys"), dict) else {}
-    notify = data.get("notify") if isinstance(data.get("notify"), dict) else {}
-    return {"keys": keys, "notify": notify}
+        return {}
+    keys = data.get("keys") if isinstance(data, dict) else None
+    return {k: v for k, v in keys.items() if isinstance(v, dict)} if isinstance(keys, dict) else {}
+
+
+def latest(entry):
+    """記録の last_woken・last_notified のうち新しい方（どちらも無い・壊れていれば None）。"""
+    times = []
+    for f in ("last_woken", "last_notified"):
+        try:
+            times.append(parse_time(entry[f]))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            pass
+    return max(times) if times else None
 
 
 def elapsed_ok(raw, t):
@@ -106,15 +115,17 @@ def elapsed_ok(raw, t):
 def run(argv):
     try:
         return subprocess.run(argv, capture_output=True, text=True, timeout=60)
-    except (OSError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError):
         return None
 
 
 def pmo_handle():
     try:
         handle = (state_dir() / "pmo-terminal").read_text(encoding="utf-8").strip()
-    except OSError:
+    except FileNotFoundError:
         return None, "handle 未登録"
+    except (OSError, ValueError):
+        return None, "handle が読めない"
     if not HANDLE_RE.fullmatch(handle):
         return None, "handle の形式が不正"
     return handle, None
@@ -150,8 +161,11 @@ def send(args):
     t = now()
     keys = recurring_keys(text)
     record_path = state_dir() / "wake-pmo.json"
-    record = load_record(record_path)
-    entries = {k: v for k, v in record["keys"].items() if k in keys and isinstance(v, dict)}
+    entries = {}
+    for k, v in load_record(record_path).items():
+        last = latest(v)
+        if k in keys or (last is not None and t - last < KEEP):
+            entries[k] = v
     lines, to_pmo, to_user = [], [], []
     for k in keys:
         e = entries.get(k, {})
@@ -181,33 +195,34 @@ def send(args):
                 if ok:
                     lines.append(f"sent: {msg}")
                     for k in to_pmo:
-                        prev = entries.get(k, {})
+                        prev = entries.setdefault(k, {})
                         c = prev.get("count") if isinstance(prev.get("count"), int) else 0
-                        entries[k] = {"last_woken": t.isoformat(), "count": c + 1}
+                        prev.update(last_woken=t.isoformat(), count=c + 1)
                 else:
                     lines.append("skipped: PMO へ送れない（送信失敗）")
             if not ok:
                 to_user = to_user + to_pmo
-    notify = record["notify"]
+    recent = [k for k in to_user if not elapsed_ok(entries.get(k, {}).get("last_notified"), t)]
+    if recent:
+        lines.append(f"skipped: user 通知 {','.join(recent)} (2 時間以内に通知済み)")
+    to_user = [k for k in to_user if k not in recent]
     if to_user:
-        keyset = sorted(to_user)
         msg2 = f"監査 audits/{name} の再発違反 {','.join(to_user)} を PMO が対処していない"
-        if notify.get("keys") == keyset and not elapsed_ok(notify.get("last_notified"), t):
-            lines.append(f"skipped: user 通知 {','.join(to_user)} (2 時間以内に通知済み)")
-        elif dry:
+        if dry:
             lines.append(f"notified: {msg2} (dry-run)")
         else:
             script = f'display notification "{msg2}" with title "{NOTIFY_TITLE}"'
             r = run(["osascript", "-e", script])
             if r is not None and r.returncode == 0:
                 lines.append(f"notified: {msg2}")
-                notify = {"keys": keyset, "last_notified": t.isoformat()}
+                for k in to_user:
+                    entries.setdefault(k, {})["last_notified"] = t.isoformat()
             else:
                 lines.append(f"skipped: user 通知に失敗 {','.join(to_user)}")
     if not dry:
         try:
             state_dir().mkdir(parents=True, exist_ok=True)
-            record_path.write_text(json.dumps({"keys": entries, "notify": notify}, ensure_ascii=False, indent=1) + "\n",
+            record_path.write_text(json.dumps({"keys": entries}, ensure_ascii=False, indent=1) + "\n",
                                    encoding="utf-8")
         except OSError as e:
             print(f"wake-pmo: 記録を書けない: {e}", file=sys.stderr)

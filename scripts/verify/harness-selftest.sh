@@ -523,7 +523,9 @@ def record(home):
     p = state(home) / "wake-pmo.json"
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
 def counts(home):
-    return {k: v["count"] for k, v in (record(home) or {"keys": {}})["keys"].items()}
+    return {k: v["count"] for k, v in (record(home) or {"keys": {}})["keys"].items() if "count" in v}
+def woken(home):
+    return {k: (v.get("last_woken"), v.get("count")) for k, v in (record(home) or {"keys": {}})["keys"].items()}
 # register: 正常と異常
 home = temp / "home-a"
 for env_extra in ({}, {"ORCA_TERMINAL_HANDLE": "term_x; rm"}, {"ORCA_TERMINAL_HANDLE": "term_x\n"}, {"ORCA_TERMINAL_HANDLE": "x_term_1"}):
@@ -555,26 +557,60 @@ assert r.returncode == 0 and calls == [] and counts(home) == dict.fromkeys(K, 1)
 assert r.stdout.count("skipped: ") == 3, r.stdout
 r, calls = run(home, ["send", str(report)], now="2026-12-02T14:00:00+09:00")
 assert calls == [LIST, send_argv(K)] and counts(home) == dict.fromkeys(K, 2), (calls, record(home))
-before = record(home)["keys"]
+before = woken(home)
 r, calls = run(home, ["send", str(report)], now="2026-12-02T14:30:00+09:00")
 assert r.returncode == 0 and calls == [notify_argv(K)], calls
 assert r.stdout.startswith("notified: "), r.stdout
-assert record(home)["keys"] == before, record(home)
+assert woken(home) == before, record(home)
+assert all(v["last_notified"].startswith("2026-12-02T14:30:00") for v in record(home)["keys"].values()), record(home)
 # user への通知は同じキー集合で 2 時間に 1 回
 r, calls = run(home, ["send", str(report)], now="2026-12-02T16:29:00+09:00")
 assert calls == [] and r.stdout.startswith("skipped: "), (r.stdout, calls)
 r, calls = run(home, ["send", str(report)], now="2026-12-02T16:30:00+09:00")
 assert calls == [notify_argv(K)], calls
-# 報告に無くなったキーは記録から消える。再発 0 件は none
+# キー集合が変わっても、2 時間以内に通知したキーは再通知しない。再発 0 件は none で、記録は 24 時間残す
 smaller = reports / "2026-12-02_1130.md"
 smaller.write_text("## 違反\n- [C-27] E-002-be / 再発: あり\n- [C-30] / 再発: なし\n", encoding="utf-8")
 r, calls = run(home, ["send", str(smaller)], now="2026-12-02T16:40:00+09:00")
-assert calls == [notify_argv(K[:1], "2026-12-02_1130.md")], calls
-assert list(record(home)["keys"]) == ["C-27(E-002-be)"], record(home)
+assert calls == [] and r.stdout.startswith("skipped: "), (r.stdout, calls)
+assert set(record(home)["keys"]) == set(K), record(home)
 empty = reports / "2026-12-02_1200.md"
 empty.write_text("## 違反\n- [C-27] E-002-be / 再発: なし\n## 判定不能\n- [C-30] / 再発: あり\n", encoding="utf-8")
 r, calls = run(home, ["send", str(empty)], now="2026-12-02T16:50:00+09:00")
-assert r.returncode == 0 and r.stdout == "none\n" and calls == [] and record(home)["keys"] == {}, (r.stdout, record(home))
+assert r.returncode == 0 and r.stdout == "none\n" and calls == [] and counts(home) == dict.fromkeys(K, 2), (r.stdout, record(home))
+# キーが 1 期消えて戻っても count と last_woken は残る。24 時間を超えて消えていたキーは記録から消える
+home = temp / "home-flap"
+run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
+r, calls = run(home, ["send", str(report)], now="2026-12-02T12:00:00+09:00")
+assert calls == [LIST, send_argv(K)], calls
+r, calls = run(home, ["send", str(empty)], now="2026-12-02T12:30:00+09:00")
+assert r.stdout == "none\n" and counts(home) == dict.fromkeys(K, 1), (r.stdout, record(home))
+r, calls = run(home, ["send", str(report)], now="2026-12-02T13:00:00+09:00")
+assert calls == [] and counts(home) == dict.fromkeys(K, 1), (r.stdout, calls)
+r, calls = run(home, ["send", str(report)], now="2026-12-02T14:00:00+09:00")
+assert calls == [LIST, send_argv(K)] and counts(home) == dict.fromkeys(K, 2), calls
+r, calls = run(home, ["send", str(empty)], now="2026-12-02T14:30:00+09:00")
+r, calls = run(home, ["send", str(report)], now="2026-12-02T15:00:00+09:00")
+assert calls == [notify_argv(K)] and counts(home) == dict.fromkeys(K, 2), calls
+r, calls = run(home, ["send", str(empty)], now="2026-12-03T14:59:00+09:00")
+assert set(record(home)["keys"]) == set(K), record(home)
+r, calls = run(home, ["send", str(empty)], now="2026-12-03T15:00:00+09:00")
+assert record(home)["keys"] == {}, record(home)
+# user 通知はキーごと: {A} を通知した直後に {A,B} が user 行きなら B だけ通知する
+home = temp / "home-notify"
+state(home).mkdir(parents=True)
+state(home).joinpath("wake-pmo.json").write_text(json.dumps({"keys": {
+    "C-27(E-002-be)": {"last_woken": "2026-12-02T08:00:00+09:00", "count": 2},
+    "C-30": {"last_woken": "2026-12-02T08:00:00+09:00", "count": 2}}}), encoding="utf-8")
+r, calls = run(home, ["send", str(smaller)], now="2026-12-02T12:00:00+09:00")
+assert calls == [notify_argv(["C-27(E-002-be)"], "2026-12-02_1130.md")], calls
+pair = reports / "2026-12-02_1230.md"
+pair.write_text("## 違反\n- [C-27] E-002-be / 再発: あり\n- [C-30] / 再発: あり\n", encoding="utf-8")
+r, calls = run(home, ["send", str(pair)], now="2026-12-02T12:10:00+09:00")
+assert calls == [notify_argv(["C-30"], "2026-12-02_1230.md")], calls
+keys = record(home)["keys"]
+assert keys["C-27(E-002-be)"]["last_notified"].startswith("2026-12-02T12:00:00"), keys
+assert keys["C-30"]["last_notified"].startswith("2026-12-02T12:10:00"), keys
 # count 2 のキーと新しいキーが混ざる: orca send 1 回と osascript 1 回
 home = temp / "home-mix"
 run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
@@ -583,7 +619,12 @@ state(home).joinpath("wake-pmo.json").write_text(json.dumps({"keys": {
     "C-99": {"last_woken": "2026-12-02T08:00:00+09:00", "count": 1}}}), encoding="utf-8")
 r, calls = run(home, ["send", str(report)])
 assert calls == [LIST, send_argv(K[1:]), notify_argv(K[:1])], calls
-assert counts(home) == {"C-27(E-002-be)": 2, "C-27(E-031,E-031-1)": 1, "C-30": 1}, record(home)
+assert counts(home) == {"C-27(E-002-be)": 2, "C-27(E-031,E-031-1)": 1, "C-30": 1, "C-99": 1}, record(home)
+state(home).joinpath("wake-pmo.json").write_text(json.dumps({"keys": {
+    "C-98": {"last_woken": "2026-12-01T11:59:00+09:00", "count": 1},
+    "C-97": {"last_notified": "2026-12-01T12:01:00+09:00"}, "C-96": {}}}), encoding="utf-8")
+r, calls = run(home, ["send", str(empty)])
+assert set(record(home)["keys"]) == {"C-97"}, record(home)
 # result が配列の list でも送る
 home = temp / "home-array"
 run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
@@ -600,7 +641,8 @@ def fails(name, setup, expect_send):
     assert r.returncode == 0 and calls[-1] == notify_argv(K), (name, calls)
     assert len([c for c in calls if c[0] == "osascript"]) == 1, (name, calls)
     assert sends == ([send_argv(K)] if expect_send else []), (name, calls)
-    assert counts(home) == {}, (name, record(home))
+    assert all(set(v) == {"last_notified"} for v in record(home)["keys"].values()), (name, record(home))
+    assert set(record(home)["keys"]) == set(K), (name, record(home))
 fails("unregistered", lambda h: None, False)
 def gone(h):
     run(h, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H}); terminals(handle="term_dead")
@@ -615,6 +657,9 @@ def broken(h):
     run(h, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H}); terminals(); (wp / "orca-rc").write_text("1")
 fails("send-failed", broken, True)
 (wp / "orca-rc").write_text("0")
+def nonutf8_handle(h):
+    state(h).mkdir(parents=True); (state(h) / "pmo-terminal").write_bytes(b"term_\xff\xfe\n")
+fails("nonutf8-handle", nonutf8_handle, False)
 def bad_handle(h):
     state(h).mkdir(parents=True); (state(h) / "pmo-terminal").write_text("term_x; rm\n")
 fails("bad-handle", bad_handle, False)
