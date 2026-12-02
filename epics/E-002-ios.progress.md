@@ -56,3 +56,11 @@
 - visual-qa（d6f40c3 の verify スクリーンショット 4 枚、基準: spec 設計原則・01、design-mood、完成図 03 ホーム）: must 0。imo: 早めに寝るのチップ幅のずれ・行の高さ（完成図は 1 行に丸 3 つ）、オフライン時に日付見出しが消える。人の確認: パネルの色が完成図より明るい、Liquid Glass の重なり、フォント（完成図は丸ゴ）、通常押印の色（spec はシアンのホログラム、完成図はゴールドの星）→ E-014 で扱う
 - db ロックを持って make verify-db（PASS、Tests=429）→ make e2e（PASS 5 screenshots）→ 続けて reset なしで make e2e（PASS 5 screenshots、AC10 の再実行）
 - push: origin/epic/E-002-ios = d6f40c3。gate: 指摘 16 / 修正 9 / 見送り 7 / レビュー役承認 14、GATE: NG（6.1・6.2 の承認待ちだけ、PMO が見送りを承認）。worker_done 送信
+
+## 2026-12-02 差し戻し 1 回目（QA qa/E-002-ios-d6f40c3f 90af9d8、D-087、task_4bcacc16b47e）
+
+- (1) seed のストレッチのアイコンが塗り (2) 開いたまま日付をまたぐと前日に押印済みの丸を今日の分として押せない（HomeStore.swift:66）
+- 横断判断 D-305 (ios PM) を記録（アイコン arrow.left.and.right、E-002_seed.sql:48 の期待値も合わせる、HomeStore.refresh・nextDayStart・now 注入、前面復帰と変わり目の見張り）
+- メンバー（Claude。Codex は使用率 41%・ok だが、iOS はシミュレーターと SPM 取得が要り Codex sandbox はネットワークなし）
+  - E-002-ios-5 seed アイコン（ctx_ef017c79b0e8）: supabase/seed.sql:53、tests/database/E-002_seed.sql:48、新規 E-002-ios_seed_icons.sql
+  - E-002-ios-6 日付の変わり目（ctx_b4e0897658b8）: StampCore、App Home・SupabaseHomeGateway、StampCruiseTests
