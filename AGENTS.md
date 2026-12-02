@@ -11,7 +11,7 @@
 
 ## 役割
 
-- Orca の Task spec を受け取った worker は、spec の Role 行に従う（PM・PdM・QA は該当スキル、メンバーは spec の指示だけ）
+- Orca の Task spec を受け取った worker は、spec の Role 行に従う（PM・PdM は該当スキル、メンバーは spec の指示だけ）
 - Role 行が無い Codex worker はメンバー（実装担当）。spec の Ownership に書かれたパスだけを編集する
 
 ## 決まり（全員）
@@ -29,16 +29,16 @@
 make doctor   # 必要ツール
 make gen      # XcodeGen
 make db-start # ローカル Supabase（Docker）
-make verify   # 合格判定の唯一の定義: static db functions core app e2e assets（未作成の領域は SKIP と表示。SKIP を PASS と報告しない）
-make verify-<static|db|functions|core|app|assets> / make e2e   # 領域ごと
+make check A="<変更した領域: db core app assets>"   # 合格判定: 秘密情報の検査 + 組み立て。テストは回さない
 ```
 
 ## 完了の定義
 
-- 受入条件ごとに、実装が間違っていたら落ちるテストがある
-- 報告に、実行したコマンドと出力の末尾（`artifacts/verify.log`）、UI ならスクリーンショットのパスを貼る。「通った」だけの報告はしない
-- RPC を足したら: 冪等（同じ client_id の再送）・他家族からの拒否・同時実行の pgTAP テスト
-- 人にしか確認できないもの（手応え・発熱・見た目の好み・実ログイン・実通知・TestFlight）は「未確認」と書く
+試作品の間は、テストを書かない・回さない（user の決定。既存のテストは消さず、直しもしない）。
+
+- `make check A="<変更した領域>"` が PASS（出力の末尾を報告に貼る）
+- 画面を変えたら、シミュレーターで 1 回動かしてスクリーンショットを 1 枚以上
+- 動かしていないものは「未確認」と書く
 
 ## 規約
 

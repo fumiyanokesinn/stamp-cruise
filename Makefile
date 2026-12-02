@@ -2,7 +2,7 @@ SHELL := /bin/bash
 .DEFAULT_GOAL := help
 V := scripts/verify
 
-.PHONY: help doctor gen db-start db-stop verify verify-static verify-db verify-functions verify-core verify-app verify-assets e2e
+.PHONY: check help doctor gen db-start db-stop verify verify-static verify-db verify-functions verify-core verify-app verify-assets e2e
 
 help: ## コマンド一覧
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -19,7 +19,10 @@ db-start: ## ローカル Supabase 起動
 db-stop: ## ローカル Supabase 停止
 	@cd supabase && supabase stop
 
-verify: ## 合格判定（全領域）
+check: ## 試作品の合格判定（秘密情報 + 組み立て。例: make check A="db app"）
+	@$(V)/check.sh $(A)
+
+verify: ## 全テスト（試作品では使わない）
 	@$(V)/all.sh
 
 verify-static: ## swiftlint + gitleaks + ハーネス自己検査
