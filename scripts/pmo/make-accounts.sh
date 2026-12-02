@@ -11,13 +11,15 @@ umask 077
 REL="ios/accounts.local.json"
 OUT="$MAIN_CHECKOUT/$REL"
 [ -d "$MAIN_CHECKOUT/ios" ] || die "ios/ が無い（${MAIN_CHECKOUT}）"
-# Keychain を読む前に、書き先が git 管理外であることを確かめる（--no-index は付けない）
-git -C "$MAIN_CHECKOUT" check-ignore -q "$REL" || die "$REL が .gitignore に入っていない。何も読まず・書かずに止める"
-if git -C "$MAIN_CHECKOUT" ls-files --error-unmatch "$REL" >/dev/null 2>&1; then die "$REL が追跡されている"; fi
-[ ! -L "$OUT" ] || die "$REL がシンボリックリンク"
+# Keychain を読む前に、書き先が git 管理外であることを確かめる（--no-index は付けない）。追跡済みを先に見る（追跡済みは check-ignore が 1 を返すため）
+if git -C "$MAIN_CHECKOUT" ls-files --error-unmatch "$REL" >/dev/null 2>&1; then die "$REL が追跡されている。git rm --cached で追跡から外してからやり直す"; fi
+ig=0; git -C "$MAIN_CHECKOUT" check-ignore -q "$REL" || ig=$?
+[ "$ig" != 1 ] || die "$REL が .gitignore に入っていない。.gitignore に足してからやり直す（何も読まず・書かずに止めた）"
+[ "$ig" = 0 ] || die "git check-ignore が失敗した（終了コード ${ig}）。MAIN_CHECKOUT の git の状態を確かめてからやり直す"
+[ ! -L "$OUT" ] || die "$REL がシンボリックリンク。消してからやり直す"
 { [ ! -e "$OUT" ] || [ -f "$OUT" ]; } || die "$REL が通常のファイルでない"
 
-ref=$(cd "$MAIN_CHECKOUT" && release_env && printf '%s' "${SUPABASE_PROJECT_REF:-}")
+ref=$(cd "$MAIN_CHECKOUT" && unset SUPABASE_PROJECT_REF && release_env &&printf '%s' "${SUPABASE_PROJECT_REF:-}")
 [ -n "$ref" ] || die "SUPABASE_PROJECT_REF が空（config/release.env）"
 [[ "$ref" =~ ^[A-Za-z0-9-]+$ ]] || die "SUPABASE_PROJECT_REF の形が不正"
 url="https://${ref}.supabase.co"
@@ -56,21 +58,24 @@ try:
         fail("2 人のメールが同じ")
     k = key.strip()
     if k.startswith("sb_secret_"):
-        fail("公開用キーが秘密のキー")
-    segs = k.split(".")
-    if len(segs) == 3:
-        try:
-            payload = json.loads(base64.urlsafe_b64decode(segs[1] + "=" * (-len(segs[1]) % 4)))
-            role = payload.get("role") if isinstance(payload, dict) else None
-        except Exception:
-            role = None
-        if role == "service_role":
-            fail("公開用キーが service_role のキー")
+        fail("公開用キーが秘密のキー。Keychain の stamp-cruise-supabase-publishable に公開用（publishable か anon）のキーを入れ直す")
+    # 許可する形だけ通す: sb_publishable_ + 空でない後ろ、または role が anon の JWT
+    ok = k.startswith("sb_publishable_") and len(k) > len("sb_publishable_")
+    if not ok:
+        segs = k.split(".")
+        if len(segs) == 3:
+            try:
+                payload = json.loads(base64.urlsafe_b64decode(segs[1] + "=" * (-len(segs[1]) % 4)))
+                ok = isinstance(payload, dict) and payload.get("role") == "anon"
+            except Exception:
+                ok = False
+    if not ok:
+        fail("公開用キーの形が許可外。Keychain の stamp-cruise-supabase-publishable に公開用（publishable か anon）のキーを入れ直す")
     data = {
-        "supabase": {"url": url, "publishableKey": key},
+        "supabase": {"url": url, "publishableKey": k},
         "adults": [
-            {"slot": "adult1", "displayName": "パパ", "email": e1, "password": p1},
-            {"slot": "adult2", "displayName": "ママ", "email": e2, "password": p2},
+            {"slot": "adult1", "displayName": "パパ", "email": e1.strip(), "password": p1},
+            {"slot": "adult2", "displayName": "ママ", "email": e2.strip(), "password": p2},
         ],
     }
     body = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
