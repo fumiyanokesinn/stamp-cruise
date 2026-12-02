@@ -44,6 +44,10 @@ extension UnitPoint {
     }
 }
 
+extension CGRect {
+    var center: CGPoint { CGPoint(x: midX, y: midY) }
+}
+
 /// ゆっくり回る金色の光の筋
 struct LightRays: View {
     let time: Double
@@ -165,13 +169,18 @@ struct RarityLabel: View {
     /// 星が順にともる間の大きさ。0〜1
     let stars: [Double]
     var text = 1.0
+    /// 星の中心（画面全体の座標）。星から散る光の場所に使う
+    var onStarMoved: (Int, CGPoint) -> Void = { _, _ in }
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(Array(stars.enumerated()), id: \.offset) { _, scale in
+            ForEach(Array(stars.enumerated()), id: \.offset) { index, scale in
                 Image(systemName: "star.fill")
                     .font(Theme.iconFont(.headline))
                     .scaleEffect(scale)
+                    .onGeometryChange(for: CGPoint.self) { proxy in
+                        proxy.frame(in: .global).center
+                    } action: { onStarMoved(index, $0) }
             }
             Text(rarity.label)
                 .font(Theme.font(.headline))

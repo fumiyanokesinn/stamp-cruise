@@ -28,14 +28,22 @@ struct DiscoveryCover: View {
     @State private var didAnnounce = false
     @State private var normalHaptic = 0
     @State private var strongHaptic = 0
+    @State private var field = LightField()
+    @State private var spots = LightSpots()
 
     var body: some View {
         TimelineView(.animation(paused: reduceMotion || !stage.isMoving)) { timeline in
             scene(at: timeline.date)
         }
-        .background { ExploreStyle.navy.ignoresSafeArea() }
+        .overlay { LightLayer(field: field) }
+        .background {
+            ExploreStyle.navy
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { spots.screen = $0 }
+                .ignoresSafeArea()
+        }
         .onAppear { follow(store.phase) }
         .onChange(of: store.phase) { _, phase in follow(phase) }
+        .task(id: stage.isApproaching) { await gatherWhileWaiting() }
         .task(id: stage.revealingItem?.id) { await runReveal() }
         .sensoryFeedback(.impact(weight: .medium), trigger: normalHaptic)
         .sensoryFeedback(.impact(weight: .heavy), trigger: strongHaptic)
@@ -62,6 +70,8 @@ struct DiscoveryCover: View {
             if let item = stage.item, let frame {
                 FoundScreen(
                     item: item, frame: frame, time: time,
+                    onCreatureMoved: { spots.creature = $0 },
+                    onStarMoved: { spots.stars[$0] = $1 },
                     seeAquarium: {
                         store.closeForAquarium()
                         openAquarium()
@@ -109,16 +119,20 @@ struct DiscoveryCover: View {
             break
         case .waiting:
             stage = .still
+            field.clear()
             onCue(.cave)
         case .opening:
             skipsReveal = false
             didAnnounce = false
+            spots.stars = [:]
             stage = .approaching(since: now)
         case .retry:
             // 近づく動きをやめて、元の画面に戻す
+            field.clear()
             stage = .retreating(since: now, from: reduceMotion ? 0 : stage.approach(at: now))
         case .revealed(let item):
             if skipsReveal {
+                field.clear()
                 onCue(.skipped(item.rarity))
                 finish(item)
             } else if reduceMotion {
@@ -135,6 +149,7 @@ struct DiscoveryCover: View {
         switch stage {
         case .approaching: skipsReveal = true
         case .revealing(let item, _, _):
+            field.clear()
             onCue(.skipped(item.rarity))
             finish(item)
         case .still, .retreating, .done: break
@@ -153,24 +168,65 @@ struct DiscoveryCover: View {
         announce(ExploreText.foundSpoken(item))
     }
 
-    /// 演出の振動と読み上げ。飛ばすと取り消される
+    /// 返事を待つ間、光が集まり続ける。どの生き物でも同じ色・同じ数
+    private func gatherWhileWaiting() async {
+        guard stage.isApproaching else { return }
+        repeat {
+            field.gather(to: spots.caveLight, color: ExploreStyle.sea, count: 10, duration: 0.9)
+        } while await wait(0.9)
+    }
+
+    /// 演出の光の粒・振動・読み上げ。飛ばすと取り消される
     private func runReveal() async {
         guard let item = stage.revealingItem else { return }
         let timeline = RevealTimeline(rarity: item.rarity)
         onCue(.revealStarted(item.rarity))
         var elapsed = 0.0
-        for (time, haptic) in timeline.haptics {
-            guard await wait(time - elapsed) else { return }
-            elapsed = time
-            switch haptic {
-            case .normal: normalHaptic += 1
-            case .strong: strongHaptic += 1
+        for step in steps(for: item, timeline).sorted(by: { $0.time < $1.time }) {
+            guard await wait(step.time - elapsed) else { return }
+            elapsed = step.time
+            step.action()
+        }
+        guard await wait(timeline.end - elapsed) else { return }
+        stage = .done(item)
+    }
+
+    private func steps(for item: AquariumItem, _ timeline: RevealTimeline) -> [RevealStep] {
+        let rarity = item.rarity
+        let color = ExploreStyle.color(of: rarity)
+        var steps = timeline.haptics.map { time, haptic in
+            RevealStep(time: time) {
+                switch haptic {
+                case .normal: normalHaptic += 1
+                case .strong: strongHaptic += 1
+                }
             }
         }
-        guard await wait(timeline.textTime - elapsed) else { return }
-        announceOnce(item)
-        guard await wait(timeline.end - timeline.textTime) else { return }
-        stage = .done(item)
+        steps.append(RevealStep(time: timeline.textTime) { announceOnce(item) })
+        steps.append(RevealStep(time: 0) {
+            field.gather(
+                to: spots.caveLight, color: color, count: timeline.gatherCount, duration: timeline.push
+            )
+        })
+        steps.append(RevealStep(time: timeline.revealTime) {
+            field.bubbles(in: spots.bubbleArea, count: rarity == .common ? 10 : 8)
+            if let burst = timeline.burst {
+                field.burst(at: spots.creature, color: color, count: burst.count, speed: burst.speed)
+            }
+            if rarity == .superRare {
+                field.rain(in: spots.screen, color: color, count: 44, over: 2.4)
+            }
+        })
+        // ふつうは、星から光を散らさない
+        if rarity != .common {
+            steps += (0..<rarity.stars).map { index in
+                RevealStep(time: timeline.starTime(index)) {
+                    guard let star = spots.stars[index] else { return }
+                    field.burst(at: star, color: color, count: 6, speed: 87)
+                }
+            }
+        }
+        return steps
     }
 
     private func wait(_ seconds: Double) async -> Bool {
@@ -180,6 +236,30 @@ struct DiscoveryCover: View {
         } catch {
             return false
         }
+    }
+}
+
+/// 演出の途中で 1 回だけ行うこと
+private struct RevealStep {
+    let time: Double
+    let action: @MainActor () -> Void
+}
+
+/// 光の粒を出す場所（画面全体の座標）。画面の描き直しを起こさない
+@MainActor
+private final class LightSpots {
+    var screen = CGRect.zero
+    var creature = CGPoint.zero
+    var stars: [Int: CGPoint] = [:]
+
+    var caveLight: CGPoint {
+        let point = ExploreStyle.caveLightPoint.point(in: screen.size)
+        return CGPoint(x: screen.minX + point.x, y: screen.minY + point.y)
+    }
+
+    /// 泡は、画面の下から 5 分の 1 ほど上から出る（演出案の 1400 のうち 1100）
+    var bubbleArea: CGRect {
+        screen.insetBy(dx: screen.width * 0.06, dy: 0).offsetBy(dx: 0, dy: -screen.height * 0.214)
     }
 }
 
@@ -205,6 +285,11 @@ private enum DiscoveryStage {
     var isMoving: Bool {
         if case .still = self { return false }
         return true
+    }
+
+    var isApproaching: Bool {
+        if case .approaching = self { return true }
+        return false
     }
 
     var canSkip: Bool {

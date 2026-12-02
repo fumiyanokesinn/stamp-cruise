@@ -18,10 +18,10 @@ enum ExplorePreview {
     }
 
     static let start = ExplorationState(
-        planetId: "aquaris", progress: 0, required: 6, speciesTotal: 5, speciesFound: 0
+        planetId: "aquaris", progress: 0, required: 6, remaining: 6, speciesTotal: 5, speciesFound: 0
     )
     static let deeper = ExplorationState(
-        planetId: "aquaris", progress: 4, required: 6, speciesTotal: 5, speciesFound: 2
+        planetId: "aquaris", progress: 4, required: 6, remaining: 2, speciesTotal: 5, speciesFound: 2
     )
 
     static func item(_ kind: Kind, nth: Int = 1, by finder: UUID? = nil, id: UUID = UUID()) -> AquariumItem {
@@ -44,8 +44,25 @@ enum ExplorePreview {
         )
     }
 
-    static let five = Kind.allCases.map { item($0) } + [item(.fish, nth: 2, by: papa)]
-    static let many = five + (3...8).map { item(.fish, nth: $0) } + (2...4).map { item(.jellyfish, nth: $0) }
+    static let one = aquarium([(.ray, 1, 0)])
+    static let five = aquarium([(.fish, 2, 0), (.jellyfish, 1, 0), (.shrimp, 1, 0), (.eel, 1, 0), (.ray, 1, 0)])
+    /// 4 匹以上の種類がある。数はサーバーが返す形の見本
+    static let many = aquarium([(.fish, 3, 5), (.jellyfish, 3, 1), (.shrimp, 1, 0), (.eel, 1, 0), (.ray, 1, 0)])
+
+    private static func aquarium(_ parts: [(kind: Kind, swimming: Int, hidden: Int)]) -> AquariumState {
+        var items: [AquariumItem] = []
+        var groups: [AquariumGroup] = []
+        for part in parts {
+            let swimming = (1...part.swimming).map { item(part.kind, nth: part.hidden + $0) }
+            items += swimming
+            guard let first = swimming.first else { continue }
+            groups.append(AquariumGroup(
+                speciesId: first.speciesId, displayName: first.displayName, rarity: first.rarity,
+                count: part.swimming + part.hidden, hiddenCount: part.hidden, swimming: swimming.map(\.id)
+            ))
+        }
+        return AquariumState(items: items, groups: groups)
+    }
 
     /// のぞく流れを、ホームの上部から試す
     struct Flow: View {
@@ -79,13 +96,16 @@ enum ExplorePreview {
                 return ExploreSnapshot(
                     exploration: deeper,
                     discovery: DiscoveryQueue(nextId: nil, waitingCount: 0),
-                    aquarium: [item(kind, id: discoveryId)]
+                    aquarium: AquariumState(items: [item(kind, id: discoveryId)], groups: []),
+                    moments: []
                 )
             },
-            refresh: { nil }
+            refresh: { nil },
+            ack: { _ in }
         ))
         store.apply(ExploreSnapshot(
-            exploration: deeper, discovery: DiscoveryQueue(nextId: id, waitingCount: 1), aquarium: []
+            exploration: deeper, discovery: DiscoveryQueue(nextId: id, waitingCount: 1),
+            aquarium: AquariumState(items: [], groups: []), moments: []
         ))
         return store
     }

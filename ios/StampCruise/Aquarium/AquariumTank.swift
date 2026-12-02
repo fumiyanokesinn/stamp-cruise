@@ -3,7 +3,7 @@ import SwiftUI
 
 /// 生き物が泳ぐ水槽。動きを減らす設定では、決まった場所に置き、泡も出さない
 struct AquariumTank: View {
-    let groups: [AquariumGroup]
+    let aquarium: AquariumState
     let tap: (AquariumItem) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -55,9 +55,9 @@ struct AquariumTank: View {
 
     /// 奥（エイ）から手前の順
     private var swimmers: [Swimmer] {
-        groups
+        aquarium.groups
             .flatMap { group in
-                group.swimming.enumerated().map { index, item in
+                aquarium.swimming(in: group).enumerated().map { index, item in
                     Swimmer(item: item, index: index, motion: SwimMotion(speciesId: item.speciesId))
                 }
             }
@@ -167,7 +167,7 @@ private enum SwimMotion {
 
 #if DEBUG
 #Preview("水槽") {
-    AquariumTank(groups: AquariumGroup.groups(from: ExplorePreview.many)) { _ in }
+    AquariumTank(aquarium: ExplorePreview.many) { _ in }
         .background { ArtBackground(name: "background-aquaris") }
 }
 #endif
