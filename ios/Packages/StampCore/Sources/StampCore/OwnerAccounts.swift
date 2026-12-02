@@ -18,6 +18,15 @@ public struct OwnerAccount: Sendable, Equatable {
         self.email = email
         self.password = password
     }
+
+    /// メールの比較の規則はここだけに置く（前後の空白と大文字小文字を無視する）
+    public func hasEmail(_ other: String) -> Bool {
+        Self.normalized(email) == Self.normalized(other)
+    }
+
+    fileprivate static func normalized(_ email: String) -> String {
+        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
 }
 
 public struct OwnerAccounts: Sendable, Equatable {
@@ -32,7 +41,7 @@ public struct OwnerAccounts: Sendable, Equatable {
                   !Self.isBlank(account.email),
                   !Self.isBlank(account.password) else { return nil }
         }
-        guard Self.normalized(adult1.email) != Self.normalized(adult2.email) else { return nil }
+        guard !adult1.hasEmail(adult2.email) else { return nil }
         self.adult1 = adult1
         self.adult2 = adult2
     }
@@ -48,10 +57,6 @@ public struct OwnerAccounts: Sendable, Equatable {
 
     private static func isBlank(_ value: String) -> Bool {
         value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    private static func normalized(_ email: String) -> String {
-        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 }
 

@@ -45,10 +45,10 @@ final class OwnerStoreTests: XCTestCase {
     // MARK: 選択・保存・消去
 
     func testChooseSavesAfterSignInSucceedsAndGoesHome() async {
-        let rig803 = makeStore()
-        let store = rig803.store
-        let storage = rig803.storage
-        let auth = rig803.auth
+        let rig = makeStore()
+        let store = rig.store
+        let storage = rig.storage
+        let auth = rig.auth
         await auth.holdNextSignIn()
         let task = Task { await store.choose(.adult2) }
         await auth.waitUntilSignInIsHeld()
@@ -67,10 +67,10 @@ final class OwnerStoreTests: XCTestCase {
     }
 
     func testRapidChooseSignsInOnce() async {
-        let rig803 = makeStore()
-        let store = rig803.store
-        let storage = rig803.storage
-        let auth = rig803.auth
+        let rig = makeStore()
+        let store = rig.store
+        let storage = rig.storage
+        let auth = rig.auth
         await auth.holdNextSignIn()
         let first = Task { await store.choose(.adult1) }
         await auth.waitUntilSignInIsHeld()
@@ -85,9 +85,9 @@ final class OwnerStoreTests: XCTestCase {
     }
 
     func testChooseWhileNotChoosingDoesNothing() async {
-        let rig543 = makeStore(stored: .adult1)
-        let home = rig543.store
-        let homeAuth = rig543.auth
+        let homeRig = makeStore(stored: .adult1)
+        let home = homeRig.store
+        let homeAuth = homeRig.auth
         await home.choose(.adult2)
         let rig = makeStore(accounts: nil)
         let none = rig.store
@@ -115,10 +115,10 @@ final class OwnerStoreTests: XCTestCase {
     }
 
     func testClearWhileSigningInDoesNothing() async {
-        let rig803 = makeStore()
-        let store = rig803.store
-        let storage = rig803.storage
-        let auth = rig803.auth
+        let rig = makeStore()
+        let store = rig.store
+        let storage = rig.storage
+        let auth = rig.auth
         await auth.holdNextSignIn()
         let task = Task { await store.choose(.adult1) }
         await auth.waitUntilSignInIsHeld()
@@ -129,6 +129,24 @@ final class OwnerStoreTests: XCTestCase {
         await auth.releaseSignIn()
         await task.value
         XCTAssertEqual(store.destination, .home(.adult1))
+    }
+
+    func testSignInForHomeThrowsUnlessHome() async {
+        let choosing = makeStore()
+        let cleared = makeStore(stored: .adult1)
+        await cleared.store.clear()
+        let notConfigured = makeStore(accounts: nil)
+
+        for rig in [choosing, cleared, notConfigured] {
+            do {
+                try await rig.store.signInForHome()
+                XCTFail("home でないのに成功した")
+            } catch {
+                XCTAssertTrue(error is OwnerSignInFailure)
+            }
+            let restores = await rig.auth.restoreCalls
+            XCTAssertEqual(restores.count, 0)
+        }
     }
 
     func testSignInForHomeRestoresChosenOwner() async throws {
@@ -158,10 +176,10 @@ final class OwnerStoreTests: XCTestCase {
         for item in cases {
             let (status, expected, text) = (item.status, item.failure, item.text)
             XCTAssertEqual(OwnerSignInFailure(httpStatus: status), expected, "\(String(describing: status))")
-            let rig803 = makeStore()
-        let store = rig803.store
-        let storage = rig803.storage
-        let auth = rig803.auth
+            let rig = makeStore()
+            let store = rig.store
+            let storage = rig.storage
+            let auth = rig.auth
             await auth.setSignInErrors([OwnerSignInFailure(httpStatus: status)])
             await store.choose(.adult1)
             XCTAssertEqual(store.failure, expected)
@@ -184,10 +202,10 @@ final class OwnerStoreTests: XCTestCase {
     }
 
     func testCanChooseAgainAfterFailureAndNextChooseClearsFailure() async {
-        let rig803 = makeStore()
-        let store = rig803.store
-        let storage = rig803.storage
-        let auth = rig803.auth
+        let rig = makeStore()
+        let store = rig.store
+        let storage = rig.storage
+        let auth = rig.auth
         await auth.setSignInErrors([OwnerSignInFailure.rejected, nil])
         await store.choose(.adult1)
         XCTAssertEqual(store.failure, .rejected)

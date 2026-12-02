@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// 時計と待ち方。HomeStore と HomeSession の両方に同じものを渡す。
 /// DEBUG だけ launch environment の `STAMPCRUISE_TEST_NOW`（ISO 8601）で差し替えられる（D-095・D-306 (b)）:
@@ -33,19 +34,18 @@ struct AppClock: Sendable {
         )
     }
 
-    private final class SteppedNow: @unchecked Sendable {
-        private let lock = NSLock()
-        private var current: Date
+    private final class SteppedNow: Sendable {
+        private let current: Mutex<Date>
 
         init(_ date: Date) {
-            current = date
+            current = Mutex(date)
         }
 
-        var now: Date { lock.withLock { current } }
+        var now: Date { current.withLock { $0 } }
 
         func advance(by duration: Duration) {
             let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
-            lock.withLock { current = current.addingTimeInterval(seconds) }
+            current.withLock { $0 = $0.addingTimeInterval(seconds) }
         }
     }
     #endif

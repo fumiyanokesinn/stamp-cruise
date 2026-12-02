@@ -31,10 +31,12 @@ struct SupabaseOwnerAuthClient: OwnerAuthClient {
         try? await client.auth.signOut(scope: .local)
     }
 
-    /// サインイン中の auth ユーザーの id（小文字）
+    #if DEBUG
+    /// サインイン中の auth ユーザーの id（小文字）。owner.current の値
     func currentUserID() -> String? {
         client.auth.currentUser?.id.uuidString.lowercased()
     }
+    #endif
 }
 
 /// D-306 の失敗の見分け: HTTP の状態から OwnerSignInFailure を作る
@@ -70,7 +72,7 @@ struct SupabaseOwnerAuthenticator: OwnerAuthenticator {
     /// 保存済みセッションの user のメールが選んだ大人と同じで使えればそれを使う。
     /// 違う・無い・サーバーに断られたときはサインインし直す。届かないときはセッションを消さずに投げる。
     func restore(_ account: OwnerAccount) async throws {
-        if let email = client.storedSessionEmail(), Self.normalized(email) == Self.normalized(account.email) {
+        if let email = client.storedSessionEmail(), account.hasEmail(email) {
             do {
                 try await client.refreshStoredSession()
                 return
@@ -84,9 +86,5 @@ struct SupabaseOwnerAuthenticator: OwnerAuthenticator {
 
     func discardSession() async {
         await client.removeSession()
-    }
-
-    private static func normalized(_ email: String) -> String {
-        email.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 }

@@ -25,6 +25,11 @@ final class AccountsFileTests: XCTestCase {
         [adult("adult1", "A", email1), adult("adult2", "B", email2)]
     }
 
+    func testEmailComparisonIgnoresCaseAndSpaces() {
+        XCTAssertTrue(OwnerSeed.papa.hasEmail(" PAPA@Example.com "))
+        XCTAssertFalse(OwnerSeed.papa.hasEmail("mama@example.com"))
+    }
+
     func testValidFile() throws {
         let decoded = try XCTUnwrap(AccountsFile.decode(file()))
         XCTAssertEqual(decoded.url, URL(string: "https://example.supabase.co"))

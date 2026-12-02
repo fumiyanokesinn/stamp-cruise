@@ -30,7 +30,7 @@ final class HomeSession {
     /// now と sleep はテストで差し替える（待ち方を注入する）
     init(
         store: HomeStore,
-        announce: @escaping @MainActor (String) -> Void = HomeSession.postAnnouncement,
+        announce: @escaping @MainActor (String) -> Void = VoiceOver.announce,
         now: @escaping @Sendable () -> Date = Date.init,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         signIn: @escaping @MainActor () async throws -> Void
@@ -83,7 +83,12 @@ final class HomeSession {
         do {
             try await signIn()
         } catch {
-            signInState = (error as? OwnerSignInFailure) == .rejected ? .rejected : .failed
+            if (error as? OwnerSignInFailure) == .rejected {
+                signInState = .rejected
+                announce(OwnerText.rejected)
+            } else {
+                signInState = .failed
+            }
             return
         }
         signInState = .signedIn
@@ -122,12 +127,5 @@ final class HomeSession {
         if store.slotState(key) == .unstamped, let notice = store.notice {
             announce(notice)
         }
-    }
-
-    static func postAnnouncement(_ text: String) {
-        var message = AttributedString(text)
-        // ボタンの読み上げに打ち消されないようにする
-        message.accessibilitySpeechAnnouncementPriority = .high
-        AccessibilityNotification.Announcement(message).post()
     }
 }

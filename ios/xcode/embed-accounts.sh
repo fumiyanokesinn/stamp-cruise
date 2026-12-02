@@ -1,7 +1,7 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # D-306 (a): Release のときだけ ios/accounts.local.json をアプリの中に accounts.json として写す。
 # DEBUG では何もしない（前の Release の残りもアプリから消す）。値は出力しない。
-set -eu
+set -euo pipefail
 
 dest="${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/accounts.json"
 
