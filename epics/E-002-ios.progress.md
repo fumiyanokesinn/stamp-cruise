@@ -64,3 +64,4 @@
 - メンバー（Claude。Codex は使用率 41%・ok だが、iOS はシミュレーターと SPM 取得が要り Codex sandbox はネットワークなし）
   - E-002-ios-5 seed アイコン（ctx_ef017c79b0e8）: supabase/seed.sql:53、tests/database/E-002_seed.sql:48、新規 E-002-ios_seed_icons.sql
   - E-002-ios-6 日付の変わり目（ctx_b4e0897658b8）: StampCore、App Home・SupabaseHomeGateway、StampCruiseTests
+- E-002-ios-5 done（77cbc44）: 直す前 FAIL（Failed test 3: (ストレッチ,figure.flexibility)）→ 直した後 verify-db PASS（Files=16 Tests=432）。check-ownership ok → merge
