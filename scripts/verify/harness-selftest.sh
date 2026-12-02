@@ -684,6 +684,97 @@ assert state(home).joinpath("wake-pmo.json").read_text(encoding="utf-8") == orig
 assert sorted(x.name for x in state(home).iterdir()) == ["wake-pmo.json"], list(state(home).iterdir())
 print("  wake-pmo self-test: ok")
 ' "$ROOT" "$T" || { echo "  NG wake-pmo self-test"; fail=1; }
+# H-076: 監査・評価の precheck は製品の作業者の応答だけで判定する。一時 HOME の合成 jsonl だけで検査する（本物の HOME・loop には触れない）。
+python3 -B -c '
+import datetime as dt, json, os, pathlib, shutil, subprocess, sys
+root, temp = map(pathlib.Path, sys.argv[1:])
+script = root / "scripts/eval/has-new-activity.sh"
+base = temp / "h076"
+UNTIL = "2026-12-02T10:00:00Z"
+def ts(minutes):  # until からの相対分
+    d = dt.datetime(2026, 12, 2, 10, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=minutes)
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+n = [0]; err = []
+stub = base / "stub"; stub.mkdir(parents=True)
+(stub / "python3").write_text("#!/bin/sh\nexit 127\n"); (stub / "python3").chmod(0o755)
+stub1 = base / "stub1"; stub1.mkdir(parents=True)
+(stub1 / "python3").write_text("#!/bin/sh\nexit 1\n"); (stub1 / "python3").chmod(0o755)
+def run(claude=None, codex=None, last=None, now="2026-12-02T10:30:00Z", nolast=False, path=None):
+    # claude: [(cwd 末尾名, 行のリスト | 生テキスト)]  codex: [(cwd 末尾名, 行のリスト)]
+    n[0] += 1
+    home = base / str(n[0])
+    (home / "Workspace/stamp-cruise-loop/audits").mkdir(parents=True)
+    if not nolast: (home / "Workspace/stamp-cruise-loop/audits/last.json").write_text(last if last is not None else json.dumps({"until": UNTIL}))
+    def put(path, rows):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(rows if isinstance(rows, str) else "".join(json.dumps(r) + "\n" for r in rows))
+        t = dt.datetime(2026, 12, 2, 10, 20, tzinfo=dt.timezone.utc).timestamp()  # mtime は until より後に固定（実時刻に依存させない）
+        os.utime(path, (t, t))
+    for i, (name, rows) in enumerate(claude or []):
+        put(home / (".claude/projects/-Users-u-orca-stamp-cruise-" + name.lower() + "/s%d.jsonl" % i), rows)
+    for i, (name, rows) in enumerate(codex or []):
+        put(home / (".codex/sessions/2026/12/02/r%d.jsonl" % i),
+            [{"type": "session_meta", "payload": {"cwd": name if name.startswith("/") else "/w/stamp-cruise/" + name}}] + rows)
+    env = dict(os.environ, HOME=str(home), HAS_NEW_ACTIVITY_NOW=now)
+    if path: env["PATH"] = path + os.pathsep + env["PATH"]
+    p = subprocess.run(["bash", str(script), "audits"], env=env, capture_output=True, text=True)
+    err.append(p.stderr)
+    return p.returncode
+def asst(name, m=5): return (name, [{"type": "user", "cwd": "/w/stamp-cruise/" + name, "message": {"content": "hi"}, "timestamp": ts(m - 1)},
+                                    {"type": "assistant", "cwd": "/w/stamp-cruise/" + name, "timestamp": ts(m)}])
+meta = [{"type": "permission-mode", "permissionMode": "default"}, {"type": "atis-latch", "cwd": "/w/stamp-cruise/e-002-be"}]
+resp = lambda m=5, role="assistant": [{"type": "response_item", "timestamp": ts(m), "payload": {"type": "reasoning", "role": role}}]
+cases = [
+    ("メタ行だけ", run([("e-002-be", meta)]), 1),
+    ("製品の assistant 行", run([asst("e-002-be")]), 0),
+    ("PMO・ハーネス・監査だけ", run([asst("auto-stamp-cruise-harness-pmo-run-1"), asst("h-076-1"), asst("stamp-cruise"), asst("auto-stamp-cruise-audit-run-1")]), 1),
+    ("H-074-1 は製品でない", run([asst("H-074-1")]), 1),
+    ("E-031-1 は製品", run([asst("E-031-1")]), 0),
+    ("Role: pdm", run([("stamp-cruise", [{"type": "user", "cwd": "/w/stamp-cruise", "message": {"content": [{"type": "text", "text": "x\nRole: PdM\n"}]}}, {"type": "assistant", "timestamp": ts(5)}])]), 0),
+    ("Codex reasoning", run(codex=[("e-010-be", resp())]), 0),
+    ("Codex user だけ", run(codex=[("e-010-be", resp(5, "user"))]), 1),
+    ("Codex PMO", run(codex=[("stamp-cruise", resp())]), 1),
+    ("2 時間 1 分後", run([("e-002-be", meta)], now=ts(121)), 0),
+    ("ちょうど 1 時間 55 分", run([("e-002-be", meta)], now=ts(115)), 0),
+    ("1 時間 54 分は判定する", run([("e-002-be", meta)], now=ts(114)), 1),
+    ("未来の until", run([("e-002-be", meta)], now=ts(-30)), 0),
+    ("古い Codex 応答だけ", run(codex=[("e-010-be", resp(-10))]), 1),
+    ("Codex developer だけ", run(codex=[("e-010-be", resp(5, "developer"))]), 1),
+    ("Codex system だけ", run(codex=[("e-010-be", resp(5, "system"))]), 1),
+    ("Codex role キー無し", run(codex=[("e-010-be", [{"type": "response_item", "timestamp": ts(5), "payload": {"type": "custom_tool_call"}}])]), 0),
+    ("他リポの Codex", run(codex=[("/w/other/e-1", resp())]), 1),
+    ("行の途中の Role: pdm", run([("stamp-cruise", [{"type": "user", "cwd": "/w/stamp-cruise", "message": {"content": "x Role: pdm"}}, {"type": "assistant", "timestamp": ts(5)}])]), 1),
+    ("until-4 分", run([asst("e-002-be", -4)]), 0),
+    ("until-5 分ちょうど", run([asst("e-002-be", -5)]), 1),
+    ("cwd 行が無い Claude 製品", run([("e-002-be", [{"type": "assistant", "timestamp": ts(5)}])]), 0),
+    ("e-notes は製品でない", run([asst("e-notes")]), 1),
+    ("Claude の user 行だけ", run([("e-002-be", [{"type": "user", "cwd": "/w/stamp-cruise/e-002-be", "message": {"content": "hi"}, "timestamp": ts(5)}])]), 1),
+    ("Codex の event_msg だけ", run(codex=[("e-010-be", [{"type": "event_msg", "timestamp": ts(5), "payload": {"type": "agent_message"}}])]), 1),
+    ("2 件目の user にだけ Role: pdm", run([("stamp-cruise", [{"type": "user", "cwd": "/w/stamp-cruise", "message": {"content": "hello"}}, {"type": "user", "message": {"content": "Role: pdm"}}, {"type": "assistant", "timestamp": ts(5)}])]), 1),
+    ("last.json が無い", run([("e-002-be", meta)], nolast=True), 0),
+    ("python3 が起動できない", run([("e-002-be", meta)], path=str(stub)), 0),
+    ("python3 が終了コード 1", run([("e-002-be", meta)], path=str(stub1)), 0),
+    ("他リポの cwd の Claude", run([("e-002-be", [{"type": "assistant", "cwd": "/w/other/e-1", "timestamp": ts(5)}])]), 1),
+    ("壊れた last.json", run([("e-002-be", meta)], last="{broken"), 0),
+    ("until の無い last.json", run([("e-002-be", meta)], last="{}"), 0),
+    ("壊れた行が混じる", run([("e-002-be", "not json\n{\"type\":\n" + json.dumps(asst("e-002-be")[1][1]) + "\n[1]\n")]), 0),
+    ("until-3 分は窓の内側", run([asst("e-002-be", -3)]), 0),
+    ("until-10 分は窓の外", run([asst("e-002-be", -10)]), 1),
+]
+def reason(f):
+    f(); return err[-1].strip()
+rs = [
+    ("reason heartbeat", reason(lambda: run(now=ts(180))), "reason=heartbeat"),
+    ("reason product", reason(lambda: run([asst("e-002-be")])), "reason=product file=s0.jsonl"),
+    ("reason python 起動不可", reason(lambda: run([("e-002-be", meta)], path=str(stub))), "reason=error rc=127"),
+    ("reason python 終了コード 1", reason(lambda: run([("e-002-be", meta)], path=str(stub1))), "reason=error rc=1"),
+    ("reason error", reason(lambda: run(last=json.dumps({"until": 5}))), "reason=error ValueError"),
+]
+cases += [(c, got, want) for c, got, want in rs]
+bad = [(c, got, want) for c, got, want in cases if got != want]
+assert not bad, bad
+print("  has-new-activity self-test: ok")
+' "$ROOT" "$T" || { echo "  NG has-new-activity self-test"; fail=1; }
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
