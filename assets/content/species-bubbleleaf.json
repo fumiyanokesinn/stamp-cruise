@@ -18,8 +18,17 @@
     "description": "大きな胸びれが薄い翼のように透け、ひれの筋が光ります。水面すれすれを、長く滑空します。"
   },
   {
-    "asset": "creature-bubbleleaf-shell",
+    "asset": "creature-bubbleleaf-clione",
     "number": 14,
+    "rarity": "common",
+    "display_name": "ホロリオ",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 3 cm",
+    "description": "透きとおった体の中が橙赤色に見え、小さな翼のようなひれをもちます。ひれをはためかせて浮かびます。"
+  },
+  {
+    "asset": "creature-bubbleleaf-shell",
+    "number": 15,
     "rarity": "common",
     "display_name": "アワマキ",
     "habitat": "バブルリーフ浮遊水泡",
@@ -28,21 +37,12 @@
   },
   {
     "asset": "creature-bubbleleaf-comb-jelly",
-    "number": 15,
-    "rarity": "common",
+    "number": 16,
+    "rarity": "rare",
     "display_name": "ニジクシア",
     "habitat": "バブルリーフ浮遊水泡",
     "size": "約 10 cm",
     "description": "透明な体に縦に並ぶ櫛のような板があり、桃色から紫の虹色に光ります。水の中をふわりと浮かびます。"
-  },
-  {
-    "asset": "creature-bubbleleaf-clione",
-    "number": 16,
-    "rarity": "rare",
-    "display_name": "ホロリオ",
-    "habitat": "バブルリーフ浮遊水泡",
-    "size": "約 3 cm",
-    "description": "透きとおった体の中が橙赤色に見え、小さな翼のようなひれをもちます。ひれをはためかせて浮かびます。"
   },
   {
     "asset": "creature-bubbleleaf-man-o-war",

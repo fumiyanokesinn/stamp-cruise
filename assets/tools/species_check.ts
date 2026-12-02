@@ -37,9 +37,9 @@ const PLANETS: Planet[] = [
     motifs: [
       "pufferfish",
       "flyingfish",
+      "clione",
       "shell",
       "comb-jelly",
-      "clione",
       "man-o-war",
       "siphonophore",
     ],
