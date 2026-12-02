@@ -123,7 +123,12 @@ const MOOD_WORDS = [
 
 const repoAssets = fileURLToPath(new URL("../", import.meta.url));
 export const defaultContentDir = join(repoAssets, "content");
-export const defaultAssetsDir = repoAssets;
+
+/** 18 種の asset 名（D-124）。一覧は PLANETS から作る */
+export const SPECIES_ASSETS: string[] = PLANETS.flatMap((p) =>
+  p.motifs.map((m) => `creature-${p.prefix}-${m}`)
+);
+const TOTAL = SPECIES_ASSETS.length;
 
 type Json = Record<string, unknown>;
 
@@ -131,12 +136,9 @@ const chars = (s: string) => [...s].length;
 
 /**
  * 種の文言 3 ファイルを検査する。違反の配列を返す。
- * assetsDir は将来の照合用（PNG の存在検査は e032_check の仕事なので見ない）。
+ * PNG の存在検査は e032_check の仕事なので見ない。
  */
-export async function checkSpecies(
-  contentDir: string,
-  _assetsDir?: string,
-): Promise<Violation[]> {
+export async function checkSpecies(contentDir: string): Promise<Violation[]> {
   const out: Violation[] = [];
   const seenNumbers = new Map<number, string>();
   const seenNames = new Map<string, string>();
@@ -212,7 +214,9 @@ export async function checkSpecies(
       // number
       if (typeof s.number === "number") {
         const n = s.number;
-        if (n < 1 || n > 18) addItem("number", `1〜18 の範囲外です: ${n}`);
+        if (n < 1 || n > TOTAL) {
+          addItem("number", `1〜${TOTAL} の範囲外です: ${n}`);
+        }
         const prev = seenNumbers.get(n);
         if (prev) addItem("number", `${n} が ${prev} と重なっています`);
         else seenNumbers.set(n, `${file}${at}`);
@@ -339,7 +343,7 @@ export async function checkSpecies(
   }
 
   // 3 ファイルを通した番号の欠け
-  for (let n = 1; n <= 18; n++) {
+  for (let n = 1; n <= TOTAL; n++) {
     if (!seenNumbers.has(n) && out.every((v) => v.rule !== "file")) {
       out.push({
         path: "species-*.json",
@@ -351,13 +355,12 @@ export async function checkSpecies(
   return out;
 }
 
-const USAGE = "Usage: species_check.ts [--content <dir>] [--assets <dir>]";
+const USAGE = "Usage: species_check.ts [--content <dir>]";
 
 if (import.meta.main) {
   try {
     const args = Deno.args;
     let content = defaultContentDir;
-    let assets: string | undefined;
     for (let i = 0; i < args.length; i += 2) {
       const value = args[i + 1];
       if (!value || value.startsWith("--")) {
@@ -365,15 +368,14 @@ if (import.meta.main) {
         Deno.exit(2);
       }
       if (args[i] === "--content") content = value;
-      else if (args[i] === "--assets") assets = value;
       else {
         console.error(USAGE);
         Deno.exit(2);
       }
     }
-    const violations = await checkSpecies(content, assets ?? defaultAssetsDir);
+    const violations = await checkSpecies(content);
     for (const v of violations) console.log(ngLine(v));
-    if (!violations.length) console.log("PASS 18");
+    if (!violations.length) console.log(`PASS ${TOTAL}`);
     Deno.exit(violations.length ? 1 : 0);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
