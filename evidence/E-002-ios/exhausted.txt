@@ -1,0 +1,15 @@
+今日の押印: 0 件
+RESULT db PASS 
+xcodebuild rc=0
+Passed testListAndStamp() 32秒
+Passed testStampOneSlotPersistsAcrossRelaunch() 17秒
+xcodebuild rc=0
+Passed testListAndStamp() 27秒
+Passed testStampOneSlotPersistsAcrossRelaunch() 18秒
+今日の押印: 6 件
+--- 使い切った状態で 1 回
+xcodebuild rc=65
+Failed testListAndStamp() 11秒
+    failed - 未押印の丸がありません。make verify-db で seed に戻す
+Failed testStampOneSlotPersistsAcrossRelaunch() 7秒
+    XCTUnwrap failed: expected non-nil value of type "String" - 未押印の丸がありません。make verify-db で seed に戻す

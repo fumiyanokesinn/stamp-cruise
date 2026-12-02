@@ -8,3 +8,5 @@
 - アイコンの線画は、名前の規則（.fill と figure.*）を pgTAP で、見え方をスクリーンショットと visual-qa で確かめた
 - rls-attacker は省いた。backend の差分は seed のアイコン 1 行とテストだけで、スキーマ・RLS・RPC の変更が無い
 - F-0308・F-0309 は make verify 全体を求めるので、passes は false のまま（D-091）。領域ごとの結果は qa-report.md
+- ios/project.yml の受入テストに LocalSupabase.swift を足した（2 行。接続先の値を複製しないため。D-407 と同じ理由）
+- testDayBoundaryReloadsTodayWhileOpen は本物の時計で変わり目を待つので、e2e が毎回 1〜2 分延びる。起動が遅くて変わり目を過ぎると「起動が遅く」で落ちる。これは環境要因で、1 回だけ再実行してよい

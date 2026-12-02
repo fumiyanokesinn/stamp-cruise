@@ -19,7 +19,7 @@
 - 7 つながらない: testUnreachableServerShowsGentleOfflineAndRetry、home-offline.png
 - 8 押印のロジック: E002AcceptanceStampCoreTests
 - 9 サインイン: testWithoutCredentials…・testWithoutPassword…、gitleaks PASS、security レビュー指摘 0。Release ビルドに STAMPCRUISE_ の 4 つの名前・接続先・パスワードが無い（release-strings.txt）
-- 10 繰り返し: verify-db の後の e2e 2 回とも PASS。make verify としては未確認
+- 10 繰り返し: verify-db の後の e2e 2 回とも PASS。丸を使い切ると、実装側と QA の押すテストが両方「未押印の丸がありません。make verify-db で seed に戻す」で FAIL（exhausted.txt）。make verify としては未確認
 - 11 各領域 PASS、home-* の 4 枚あり。make verify の summary としては未確認
 - 12 見た目の好み: 未確認（下の「人の確認」）
 - D-087 (1) 線画: E-002-ios_icons.sql、visual-qa が 4 つとも線画と判定。前の figure.flexibility は落ちる（mutation-icon.txt）
