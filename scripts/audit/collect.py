@@ -41,13 +41,50 @@ def role_of(first_user_text, agent="claude"):
     if "orca-review" in t or "観点" in t[:400]: return "reviewer"
     return "unknown"
 
+def usage_of(msg):
+    """本体の使用量・1 sampling の最大文脈・本体以外の iterations を分ける。"""
+    u = msg.get("usage") or {}
+    fields = {"in": "input_tokens", "cache_read": "cache_read_input_tokens",
+              "cache_creation": "cache_creation_input_tokens", "out": "output_tokens"}
+    body = {k: u.get(v, 0) for k, v in fields.items()}
+    iterations = u.get("iterations") or []
+    contexts, by_iter = [], {}
+    for it in iterations:
+        counts = {k: it.get(v, 0) for k, v in fields.items()}
+        if it.get("type") == "message":
+            contexts.append(counts["in"] + counts["cache_read"] + counts["cache_creation"])
+        else:
+            key = f'{it.get("type", "")}/{it.get("model", "")}'
+            d = by_iter.setdefault(key, dict.fromkeys(fields, 0))
+            for k, v in counts.items(): d[k] += v
+    return {"ctx_peak": max(contexts, default=0) if iterations else body["in"] + body["cache_read"] + body["cache_creation"],
+            "tokens_in": body["in"] + body["cache_read"] + body["cache_creation"], "tokens_out": body["out"],
+            "tokens_input_uncached": body["in"], "tokens_cache_read": body["cache_read"],
+            "tokens_cache_creation": body["cache_creation"], "tokens_by_iter": by_iter}
+
+def add_claude_usage(s, msg, seen):
+    """重複 content 行の使用量だけを除外し、呼び出し元のツール走査は続ける。"""
+    mid = msg.get("id")
+    if mid is not None and mid in seen: return
+    if mid is not None: seen.add(mid)
+    u = usage_of(msg)
+    s["turns"] += 1
+    s["ctx_peak"] = max(s["ctx_peak"], u["ctx_peak"])
+    for k in ("tokens_in", "tokens_out", "tokens_input_uncached", "tokens_cache_read", "tokens_cache_creation"):
+        s[k] += u[k]
+    for key, counts in u["tokens_by_iter"].items():
+        d = s["tokens_by_iter"].setdefault(key, dict.fromkeys(counts, 0))
+        for k, v in counts.items(): d[k] += v
+
 def claude_sessions(since):
     out = []
     for f in glob.glob(str(HOME / ".claude/projects/*stamp-cruise*/*.jsonl")):
         if dt.datetime.fromtimestamp(os.path.getmtime(f), dt.timezone.utc) < since: continue
         s = {"agent": "claude", "file": f, "cwd": None, "first_user": None, "bash": [], "edits": [], "blocked": [],
              "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": None, "end": None, "subagents": 0,
-             "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": []}
+             "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": [],
+             "tokens_cache_read": 0, "tokens_cache_creation": 0, "tokens_input_uncached": 0, "tokens_by_iter": {}}
+        seen = set()
         for line in open(f, errors="ignore"):
             try: e = json.loads(line)
             except Exception: continue
@@ -67,11 +104,7 @@ def claude_sessions(since):
                 s["compactions"] += 1
             if e.get("type") == "assistant":
                 if ts: s["acts"].append(ts)
-                u = msg.get("usage") or {}
-                s["ctx_peak"] = max(s["ctx_peak"], u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0))
-                s["turns"] += 1
-                s["tokens_in"] += u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
-                s["tokens_out"] += u.get("output_tokens", 0)
+                add_claude_usage(s, msg, seen)
                 for c in content or []:
                     if c.get("type") == "tool_use":
                         n, i = c.get("name"), c.get("input", {})
@@ -95,7 +128,8 @@ def codex_sessions(since):
                 if "stamp-cruise" not in (p.get("cwd") or ""): break
                 s = {"agent": "codex", "file": f, "cwd": p.get("cwd"), "first_user": None, "bash": [], "edits": [], "blocked": [],
                      "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": parse_ts(e.get("timestamp", "")), "end": None, "subagents": 0,
-                     "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": []}
+                     "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": [],
+                     "tokens_cache_read": 0, "tokens_cache_creation": 0, "tokens_input_uncached": 0, "tokens_by_iter": {}}
                 continue
             if s is None: continue
             s["end"] = parse_ts(e.get("timestamp", "")) or s["end"]
