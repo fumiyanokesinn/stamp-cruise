@@ -1,0 +1,13 @@
+# E-011-ios の進み具合（ios PM）
+- ハーネス 51e48bc を読み直し、mark-rev 済み。ブランチ epic/E-011-ios（base df22be4 = origin/main）
+- 横断の決定: D-310（loop fae32be、2026-12-02 17:53:28。最初のメンバー起動より前）
+- テスト・QA・orca-review はしない（D-416・D-418）。条件のテスト部分は画面を 1 回動かして撮ることに置き換え
+
+## タスク
+- wave 1: -1 繰り返しの規則と予定の計算（StampCore の新しいファイルだけ）/ -2 ホームを get_today に切り替え、アイコンの一覧
+- wave 2: -3 一覧と編集の store、RoutineGateway
+- wave 3: -4 Supabase の adapter・一覧画面・歯車 / -5 編集・カスタム・アイコンの画面
+- wave 4: -6 つなぎと画面の直し
+
+## 状態
+- -1・-2: 指示書を書いた。これから起動
