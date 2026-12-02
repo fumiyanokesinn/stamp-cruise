@@ -1,6 +1,6 @@
 // E-032 条件 1・2: 実装（e032_check.ts の checkE032・NAMES）を使って、コミット済みの実物の assets/ が
 // 受入条件 1・2 を満たすことを確かめる。QA PM が実装と独立に書く受入テストではない（QA は自分で書く）。
-// progress・ledger は渡さない。ネットワークと API キーを使わない。
+// 検査は固定の語句の一覧と実物の assets/ だけで決まり、雛形（assets/prompts）は読まない。progress・ledger は渡さない。ネットワークと API キーを使わない。
 import { deepStrictEqual as equal } from "node:assert";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
