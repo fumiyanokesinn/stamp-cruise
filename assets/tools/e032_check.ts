@@ -1,3 +1,6 @@
+// E-032 受入条件 1〜3 の検査。
+// 制約: sidecar の prompt は「検査時点の assets/prompts/<kind>.txt の全行」（{{subject}} を含む行を除く）と
+// 突き合わせる。雛形を変えたら、既存の sidecar の prompt も同じ行を含むものでなければ NG になる。
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { ngLine, Violation } from "./lib/report.ts";
@@ -437,6 +440,10 @@ function parseProgress(text: string, path: string, out: Violation[]): Row[] {
       settled,
     });
   });
+  const seen = new Set<string>();
+  const dup = new Set<string>();
+  for (const r of rows) (seen.has(r.call) ? dup : seen).add(r.call);
+  for (const call of dup) add(`call ${call} が複数行にあります`);
   for (const target of TARGETS) {
     const n = rows.filter((r) => r.target === target && r.verdict === "採用")
       .length;
@@ -573,12 +580,14 @@ export async function checkE032(
         Math.round(total * 1e6) / 1e6
       }`,
     );
+  } else {
+    info.push("progress 未検査（--progress と --ledger なし）");
   }
   return { violations, info };
 }
 
 const USAGE =
-  "Usage: e032_check.ts [--assets <dir>] [--progress <file>] [--ledger <file>]";
+  "Usage: e032_check.ts [--assets <dir>] [--progress <file>] [--ledger <file>] [--prompts <dir>]";
 
 if (import.meta.main) {
   try {
@@ -593,6 +602,7 @@ if (import.meta.main) {
       if (args[i] === "--assets") opts.assets = value;
       else if (args[i] === "--progress") opts.progress = value;
       else if (args[i] === "--ledger") opts.ledger = value;
+      else if (args[i] === "--prompts") opts.prompts = value;
       else {
         console.error(USAGE);
         Deno.exit(2);
