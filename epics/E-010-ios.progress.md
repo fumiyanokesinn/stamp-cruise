@@ -123,3 +123,5 @@
 - PMO に質問中: 丸い・太めのどちらを優先するか（推奨 A: 丸ゴシックに同じ色の影を重ねて太く見せる）
 - PMO の答えの代わりに Orca の「Decide it yourself」の通知（msg_64652e90e048）。推奨 A に決め、D-308 に記録。PMO の答えが後から来たら従う
 - E-010-ios-4 に follow-up（文字の直し。Claude）
+- PMO の答え（msg_ff409dc35ba8、D-504）: M PLUS Rounded 1c の Bold・ExtraBold をアプリに入れる。D-308 は取り消し、D-309 に置き換えた
+- 取得: git clone（--depth 1 --filter=blob:none --sparse）で github.com/google/fonts 38f49ac の ofl/mplusrounded1c だけ。ガードに止められていない。OFL.txt がフォルダに無いので PMO に質問中
