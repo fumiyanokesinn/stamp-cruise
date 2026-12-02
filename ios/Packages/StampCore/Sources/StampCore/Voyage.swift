@@ -69,21 +69,54 @@ public struct VoyageState: Codable, Sendable, Equatable, Identifiable {
     }
 }
 
+/// サーバーが「見せる」と決めた出来事のうち、報告と航行が演出するもの。
+/// moments の読み取りは E-064-ios。出すかどうか・見せたかどうかは、サーバーが決める（D-441）
+public struct VoyageMoment: Sendable, Equatable, Identifiable {
+    public enum Kind: Sendable, Equatable {
+        case arrived, allReported
+    }
+
+    public let id: UUID
+    public let kind: Kind
+
+    public init(id: UUID, kind: Kind) {
+        self.id = id
+        self.kind = kind
+    }
+}
+
 /// 最新の状態のうち、報告と航行が使う部分
 public struct VoyageSnapshot: Sendable, Equatable {
     public let today: FamilyDay
     public let reports: [ReportItem]
     public let voyage: VoyageState?
+    /// 古い順
+    public let moments: [VoyageMoment]
 
-    public init(today: FamilyDay, reports: [ReportItem], voyage: VoyageState?) {
+    public init(
+        today: FamilyDay, reports: [ReportItem], voyage: VoyageState?, moments: [VoyageMoment]
+    ) {
         self.today = today
         self.reports = reports
         self.voyage = voyage
+        self.moments = moments
     }
 
     /// 無いものは「まだ」
     public func outcome(routineId: UUID) -> ReportOutcome {
         reports.first { $0.routineId == routineId }?.outcome ?? .pending
+    }
+}
+
+extension CoreState {
+    /// 報告と航行の部分。まだサーバーに無い部分は「報告なし」「航行なし」にする
+    public func voyageSnapshot(moments: [VoyageMoment]) throws -> VoyageSnapshot {
+        VoyageSnapshot(
+            today: today,
+            reports: try decode(.reports, as: [ReportItem].self) ?? [],
+            voyage: try decode(.voyage, as: VoyageState.self),
+            moments: moments
+        )
     }
 }
 

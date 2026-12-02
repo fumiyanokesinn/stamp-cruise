@@ -84,12 +84,14 @@ private struct MarkPop: ViewModifier {
                 view.scaleEffect(frame.scale).brightness(frame.brightness)
             } keyframes: { _ in
                 KeyframeTrack(\.scale) {
-                    LinearKeyframe(outcome == .done ? 0.7 : 0.82, duration: 0.01)
-                    CubicKeyframe(outcome == .done ? 1.12 : 1, duration: outcome == .done ? 0.31 : 0.8)
-                    CubicKeyframe(1, duration: 0.38)
+                    MoveKeyframe(outcome == .done ? 0.7 : 0.82)
+                    LinearKeyframe(
+                        outcome == .done ? 1.12 : 1, duration: outcome == .done ? 0.31 : 0.8, timingCurve: .easeOut
+                    )
+                    LinearKeyframe(1, duration: 0.38, timingCurve: .easeInOut)
                 }
                 KeyframeTrack(\.brightness) {
-                    LinearKeyframe(outcome == .done ? 0.5 : 0.15, duration: 0.01)
+                    MoveKeyframe(outcome == .done ? 0.5 : 0.15)
                     LinearKeyframe(0, duration: 0.7)
                 }
             }

@@ -24,6 +24,8 @@ struct Constellation: Equatable {
     }
 
     var stars: [Star]
+    /// 見出しのすぐ上。文はここより上に置く
+    let bannerBottom: CGFloat
     var isLinked = false
     var showsBanner = false
 }
@@ -58,8 +60,8 @@ final class VoyageDirector {
     /// 到着後の報告で、探検のバーを動かす手順。E-064-ios がつなぐ。数はサーバーが返した差から作る
     @ObservationIgnored var exploreSteps: (@MainActor (VoyageSnapshot) -> [BarStep])?
 
-    @ObservationIgnored private let arrivalCue: ArrivalCue
-    @ObservationIgnored private let allReportedCue: AllReportedCue
+    /// 見せ終えた出来事をサーバーに知らせる口。E-064-ios がつなぐ
+    @ObservationIgnored private let ack: @MainActor (UUID) -> Void
     @ObservationIgnored private let onCue: @MainActor (VoyageEffectCue) -> Void
     @ObservationIgnored private let announce: @MainActor (String) -> Void
 
@@ -67,20 +69,25 @@ final class VoyageDirector {
     @ObservationIgnored private var planned = 0
     @ObservationIgnored private var held: Set<UUID> = []
     @ObservationIgnored private var scenes: [EffectTimeline] = []
-    @ObservationIgnored private var memberId: UUID?
+    @ObservationIgnored private var snapshot: VoyageSnapshot?
+    /// サーバーが届けた、まだ見せていない出来事（古い順）
+    @ObservationIgnored private var moments: [VoyageMoment] = []
+    /// 今見せている到着
+    @ObservationIgnored private var arrival: VoyageMoment?
+    /// 見せ始めた出来事。サーバーから消えるまでの間に、もう一度出さない
+    @ObservationIgnored private var taken: Set<UUID> = []
+    @ObservationIgnored private var isShowingMoment = false
     @ObservationIgnored private var routineIds: [UUID] = []
     @ObservationIgnored private var marks: [UUID: CGPoint] = [:]
     @ObservationIgnored private var bar = CGRect.zero
     @ObservationIgnored private var screen = CGRect.zero
 
     init(
-        arrivalCue: ArrivalCue,
-        allReportedCue: AllReportedCue,
+        ack: @escaping @MainActor (UUID) -> Void,
         onCue: @escaping @MainActor (VoyageEffectCue) -> Void = { _ in },
         announce: @escaping @MainActor (String) -> Void = VoiceOver.announce
     ) {
-        self.arrivalCue = arrivalCue
-        self.allReportedCue = allReportedCue
+        self.ack = ack
         self.onCue = onCue
         self.announce = announce
     }
@@ -94,8 +101,7 @@ final class VoyageDirector {
     // MARK: 土台から
 
     /// 土台の状態が変わるたびに呼ぶ。isFresh は、サーバーから届いた状態なら true（端末に置いた前の状態なら false）
-    func update(_ new: VoyageState?, memberId: UUID, routineIds: [UUID], isFresh: Bool) {
-        self.memberId = memberId
+    func update(_ new: VoyageSnapshot, routineIds: [UUID], isFresh: Bool) {
         self.routineIds = routineIds
         receive(new, isFresh: isFresh)
         settle()
@@ -109,31 +115,29 @@ final class VoyageDirector {
         case .ended(let report):
             held.remove(report.clientId)
             settle()
-        case .confirmed(let report, let previous, let snapshot):
+        case .confirmed(let report, let snapshot):
             held.remove(report.clientId)
             let wasVoyaging = isVoyaging
-            receive(snapshot.voyage, isFresh: true)
-            let completes = memberId.map {
-                allReportedCue.take(
-                    report: report, previous: previous, snapshot: snapshot,
-                    memberId: $0, routineIds: routineIds
-                )
-            } ?? false
+            receive(snapshot, isFresh: true)
             guard report.outcome != .pending else {
                 settle()
                 return
             }
             let steps = wasVoyaging ? voyageSteps() : exploreSteps?(snapshot) ?? []
-            playReport(report, steps: steps, completes: completes, snapshot: snapshot)
+            playReport(report, steps: steps)
         }
     }
 
     /// 持ち主を選び直したとき
     func reset() {
         skip()
-        arrivalCue.reset()
-        allReportedCue.reset()
         light.clear()
+        snapshot = nil
+        moments = []
+        arrival = nil
+        taken = []
+        isShowingMoment = false
+        constellation = nil
         voyage = nil
         latest = nil
         progress = 0
@@ -158,7 +162,10 @@ final class VoyageDirector {
 
     /// 「探検を始める」
     func finishArrival() {
-        arrivalCue.dismiss()
+        skip()
+        if let arrival { ack(arrival.id) }
+        arrival = nil
+        isShowingMoment = false
         arrivalStage = nil
         isVoyaging = false
         isBarFull = false
@@ -177,13 +184,16 @@ final class VoyageDirector {
 
     // MARK: 見せる値
 
-    private func receive(_ new: VoyageState?, isFresh: Bool) {
-        if isFresh, let new { arrivalCue.update(new) }
+    private func receive(_ newSnapshot: VoyageSnapshot, isFresh: Bool) {
+        snapshot = newSnapshot
+        let new = newSnapshot.voyage
+        // 端末に置いた前の状態の出来事は、もう見せたものかもしれないので使わない
+        moments = isFresh ? newSnapshot.moments.filter { !taken.contains($0.id) } : []
         latest = new
         if voyage?.id != new?.id {
             progress = new?.progress ?? 0
             planned = progress
-            isVoyaging = new?.status != .arrived || arrivalCue.arrival != nil
+            isVoyaging = new?.status != .arrived || hasMoment(.arrived)
         }
         voyage = new
     }
@@ -193,11 +203,27 @@ final class VoyageDirector {
         guard held.isEmpty, scenes.isEmpty, arrivalStage == nil, let latest else { return }
         progress = latest.progress
         planned = progress
-        if arrivalCue.arrival != nil {
-            playArrival()
+        if let moment = moments.first {
+            take(moment)
+            switch moment.kind {
+            case .arrived:
+                isVoyaging = true
+                playArrival(moment)
+            case .allReported:
+                isVoyaging = latest.status == .traveling || hasMoment(.arrived)
+                playAllReported(moment)
+            }
         } else {
             isVoyaging = latest.status == .traveling
         }
+    }
+
+    private func hasMoment(_ kind: VoyageMoment.Kind) -> Bool { moments.contains { $0.kind == kind } }
+
+    private func take(_ moment: VoyageMoment) {
+        isShowingMoment = true
+        taken.insert(moment.id)
+        moments.removeAll { $0.id == moment.id }
     }
 
     private func voyageSteps() -> [BarStep] {
@@ -224,12 +250,14 @@ final class VoyageDirector {
         }
     }
 
-    private func playReport(
-        _ report: PendingReport, steps bars: [BarStep], completes: Bool, snapshot: VoyageSnapshot
-    ) {
-        let arrives = arrivalCue.arrival != nil && arrivalStage == nil && !isBarFull
-        // 到着と重なったら、到着だけを見せる
-        let celebrates = completes && !arrives
+    private func playReport(_ report: PendingReport, steps bars: [BarStep]) {
+        // 出来事の演出は 1 つずつ。動いている間に届いた出来事は、終わってから settle が見せる
+        let moment = isShowingMoment
+            ? nil
+            : moments.first { $0.kind == .arrived } ?? moments.first { $0.kind == .allReported }
+        if let moment { take(moment) }
+        let arrives = moment?.kind == .arrived
+        let celebrates = moment?.kind == .allReported
         let isDone = report.outcome == .done
         let color = VoyageStyle.color(of: report.outcome)
         let mark = marks[report.routineId]
@@ -274,10 +302,11 @@ final class VoyageDirector {
             })
         }
 
-        if arrives {
+        if let moment, arrives {
+            arrival = moment
             steps += arrivalSteps(from: end)
-        } else if celebrates {
-            steps += constellationSteps(from: end, snapshot: snapshot)
+        } else if let moment, celebrates {
+            steps += constellationSteps(from: end, moment: moment)
         } else {
             steps += nodSteps(from: end, isDone: isDone)
         }
@@ -299,14 +328,16 @@ final class VoyageDirector {
     }
 
     /// 場面 3: 今日の印が空へのぼり、星座になる
-    private func constellationSteps(from end: TimeInterval, snapshot: VoyageSnapshot) -> [EffectTimeline.Step] {
+    private func constellationSteps(from end: TimeInterval, moment: VoyageMoment) -> [EffectTimeline.Step] {
         let ids = routineIds
         let points = ConstellationLayout.points(count: ids.count, in: screen)
         let stars = zip(ids, points).map {
-            Constellation.Star(point: $1, outcome: snapshot.outcome(routineId: $0))
+            Constellation.Star(point: $1, outcome: snapshot?.outcome(routineId: $0) ?? .pending)
         }
         let gap = min(0.09, 1 / Double(max(1, ids.count)))
-        var steps: [EffectTimeline.Step] = [.init(end) { [self] _ in constellation = Constellation(stars: stars) }]
+        var steps: [EffectTimeline.Step] = [.init(end) { [self] _ in 
+            constellation = Constellation(stars: stars, bannerBottom: bar.minY - 44)
+        }]
         for (index, star) in stars.enumerated() {
             let start = end + 0.25 + Double(index) * gap
             let id = ids[index]
@@ -341,6 +372,8 @@ final class VoyageDirector {
                 }
             },
             .init(gathered + 2) { [self] _ in
+                ack(moment.id)
+                isShowingMoment = false
                 hammy = .sit
                 // 動きを減らす設定では、止まった絵をしばらく見せてから消す
                 if light.isStill { fadeStillConstellation() } else { constellation = nil }
@@ -388,9 +421,16 @@ final class VoyageDirector {
     }
 
     /// 相手の報告や起動で着いたとき
-    private func playArrival() {
+    private func playArrival(_ moment: VoyageMoment) {
+        arrival = moment
         onCue(.arrive)
         play(arrivalSteps(from: 0))
+    }
+
+    /// 見せ終える前にアプリが閉じた全部報告を、もう一度見せるとき
+    private func playAllReported(_ moment: VoyageMoment) {
+        onCue(.allReported)
+        play(constellationSteps(from: 0, moment: moment))
     }
 }
 

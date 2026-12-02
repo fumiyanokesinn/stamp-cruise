@@ -12,7 +12,7 @@ enum VoyageStyle {
     /// 到着の画面の大きい見出し
     static var largeTitle: Font {
         guard Theme.registerFonts() else { return .system(.largeTitle, design: .rounded, weight: .heavy) }
-        return .custom(Theme.extraBoldFontName, size: 34, relativeTo: .largeTitle)
+        return .custom(Theme.extraBoldFontName, size: 30, relativeTo: .largeTitle)
     }
 
     static func color(of outcome: ReportOutcome) -> Color {
@@ -70,16 +70,6 @@ enum VoyagePreview {
         )
     }
 
-    struct NoArrivalMark: ArrivalMarkStore {
-        func load() -> ArrivalMark { .seenTraveling }
-        func save(_ mark: ArrivalMark) {}
-    }
-
-    struct NoAllReportedMark: AllReportedMarkStore {
-        func load() -> String? { nil }
-        func save(_ mark: String?) {}
-    }
-
     /// 返事をまねする。アプリでは E-064-ios が本物の ReportSender をつなぐ
     @MainActor
     @Observable
@@ -87,18 +77,17 @@ enum VoyagePreview {
         static let titles = ["水を飲む", "歯みがき", "ストレッチ", "日記を 1 行書く", "絵本を読む"]
         let ids = titles.map { _ in UUID() }
         let member = UUID()
-        let director: VoyageDirector
+        @ObservationIgnored private(set) var director: VoyageDirector!
         @ObservationIgnored private(set) var sender: ReportSender!
         private var reports: [UUID: ReportOutcome] = [:]
         private var credited: [UUID: Int] = [:]
         private var progress: Int
+        private var moments: [VoyageMoment] = []
+        private var celebrated = false
 
         init(progress: Int) {
             self.progress = progress
-            director = VoyageDirector(
-                arrivalCue: ArrivalCue(store: NoArrivalMark()),
-                allReportedCue: AllReportedCue(store: NoAllReportedMark())
-            )
+            director = VoyageDirector(ack: { [unowned self] id in self.moments.removeAll { $0.id == id } })
             sender = ReportSender(
                 actions: ReportActions(
                     send: { [unowned self] report in
@@ -110,14 +99,15 @@ enum VoyagePreview {
                 onEvent: { [unowned self] in self.director.handle($0) }
             )
             sender.sync(snapshot)
-            director.update(snapshot.voyage, memberId: member, routineIds: ids, isFresh: true)
+            director.update(snapshot, routineIds: ids, isFresh: true)
         }
 
         private var snapshot: VoyageSnapshot {
             VoyageSnapshot(
                 today: FamilyDay(isoDate: "2026-12-02")!,
                 reports: reports.map { ReportItem(routineId: $0, memberId: member, outcome: $1) },
-                voyage: voyage(progress: min(10, progress))
+                voyage: voyage(progress: min(10, progress)),
+                moments: moments
             )
         }
 
@@ -126,7 +116,14 @@ enum VoyagePreview {
             let aim = switch report.outcome { case .done: 2; case .notDone: 1; case .pending: 0 }
             let before = credited[report.routineId] ?? 0
             credited[report.routineId] = max(before, aim)
+            let old = progress
             progress += max(0, aim - before)
+            if old < 10, progress >= 10 {
+                moments.append(VoyageMoment(id: UUID(), kind: .arrived))
+            } else if reports.count == ids.count, !celebrated {
+                celebrated = true
+                moments.append(VoyageMoment(id: UUID(), kind: .allReported))
+            }
             return snapshot
         }
     }

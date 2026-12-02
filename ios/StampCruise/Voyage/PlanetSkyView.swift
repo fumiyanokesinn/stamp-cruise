@@ -86,8 +86,8 @@ struct PlanetSkyView: View {
                         LinearKeyframe(0, duration: 0.7)
                     }
                     KeyframeTrack(\.scale) {
-                        LinearKeyframe(0.8, duration: 0.01)
-                        CubicKeyframe(1.35, duration: 0.99)
+                        MoveKeyframe(0.8)
+                        LinearKeyframe(1.35, duration: 1, timingCurve: .easeOut)
                     }
                 }
         }
