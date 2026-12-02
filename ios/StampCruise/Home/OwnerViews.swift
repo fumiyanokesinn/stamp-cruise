@@ -53,11 +53,12 @@ struct OwnerChoiceView: View {
 
     private var panel: some View {
         VStack(spacing: 20) {
-            HStack(spacing: 8) {
+            IconHeading(alignment: .center) {
                 Image(systemName: "iphone")
                     .font(Theme.iconFont(.title2, weight: .bold))
                     .foregroundStyle(Theme.cyan)
                     .accessibilityHidden(true)
+            } title: {
                 Text(OwnerText.title)
                     .font(Theme.font(.title2))
                     .accessibilityAddTraits(.isHeader)
@@ -148,11 +149,12 @@ struct MissingConfigurationView: View {
 
     private var panel: some View {
         VStack(spacing: 16) {
-            HStack(spacing: 8) {
+            IconHeading(alignment: .center) {
                 Image(systemName: "gearshape")
                     .font(Theme.iconFont(.title2, weight: .bold))
                     .foregroundStyle(Theme.cyan)
                     .accessibilityHidden(true)
+            } title: {
                 Text(AppIdentity.displayName)
                     .font(Theme.font(.title2))
             }
