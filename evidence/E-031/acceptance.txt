@@ -1,0 +1,60 @@
+Check assets/tools/acceptance/E-031_acceptance_test.ts
+running 8 tests from ./assets/tools/acceptance/E-031_acceptance_test.ts
+C1 F-0500: source に 7 名の PNG と sidecar、export に同じ 7 名の PNG だけ ... ok (97ms)
+C1 F-0500: README の検査コマンド（check.ts）が終了コード 0 ...
+------- output -------
+PASS 7
+----- output end -----
+C1 F-0500: README の検査コマンド（check.ts）が終了コード 0 ... ok (1s)
+C1/C5 F-0500: 7 枚とも 1024x1536・四隅 alpha ≤ 8・不透明 5〜95%（自前の decoder で） ...
+------- output -------
+sit-tablet: corners=0,0,0,0 coverage=36.9%
+sofa: corners=0,0,0,0 coverage=48.3%
+doze: corners=0,0,0,0 coverage=31.3%
+watch-tank: corners=0,0,0,0 coverage=38.6%
+nod: corners=0,0,0,0 coverage=32.0%
+clap: corners=0,0,0,0 coverage=33.9%
+cheer: corners=0,0,0,0 coverage=36.6%
+----- output end -----
+C1/C5 F-0500: 7 枚とも 1024x1536・四隅 alpha ≤ 8・不透明 5〜95%（自前の decoder で） ... ok (328ms)
+C2 F-0501: 雛形 hammy.txt が必須要素を含み、id が hammy-v<n> ... ok (17ms)
+C2 F-0501: 7 つの sidecar のキー・値・参照・prompt ... ok (19ms)
+C4 F-0503: 反応 3 枚の下端の差 ≤ 32px・高さの差 ≤ 15% ...
+------- output -------
+nod: top=131 bottom=1401 height=1271 left=86 right=961
+clap: top=106 bottom=1400 height=1295 left=72 right=952
+cheer: top=100 bottom=1396 height=1297 left=81 right=946
+bottom diff=5px height diff=26px (/max=2.00% /min=2.05%)
+----- output end -----
+C4 F-0503: 反応 3 枚の下端の差 ≤ 32px・高さの差 ≤ 15% ... ok (142ms)
+C3 F-0509: progress の表と台帳と sidecar が一致 ...
+------- output -------
+表 22 行
+#1 4f905dfccac9 sit-tablet 不採用 reserved 2026-12-02T12:08:20+09:00 0.3 settled 2026-12-02T12:09:15+09:00 0.05481
+#2 7ae00e6098dc sit-tablet 不採用 reserved 2026-12-02T12:10:54+09:00 0.3 settled 2026-12-02T12:11:45+09:00 0.05503
+#3 fa55c51bca2b sit-tablet 不採用 reserved 2026-12-02T12:12:51+09:00 0.3 settled 2026-12-02T12:13:43+09:00 0.05537
+#4 1a00ea531808 sit-tablet 採用 reserved 2026-12-02T12:14:49+09:00 0.3 settled 2026-12-02T12:15:20+09:00 0.05556
+#5 2a5e1d8015c5 nod 不採用 reserved 2026-12-02T12:16:26+09:00 0.3 settled 2026-12-02T12:16:59+09:00 0.056303
+#6 65079244c560 clap 採用 reserved 2026-12-02T12:17:13+09:00 0.3 settled 2026-12-02T12:18:08+09:00 0.056248
+#7 f02a64380fd0 cheer 不採用 reserved 2026-12-02T12:18:08+09:00 0.3 settled 2026-12-02T12:18:41+09:00 0.056248
+#8 28c2725a7864 sofa 採用 reserved 2026-12-02T12:19:13+09:00 0.3 settled 2026-12-02T12:20:08+09:00 0.056578
+#9 44a25c28e8b6 doze 不採用 reserved 2026-12-02T12:20:08+09:00 0.3 settled 2026-12-02T12:21:00+09:00 0.056593
+#10 76ec5e1e0210 watch-tank 採用 reserved 2026-12-02T12:21:00+09:00 0.3 settled 2026-12-02T12:21:50+09:00 0.056573
+#11 5010b2fcee2e nod 不採用 reserved 2026-12-02T12:22:10+09:00 0.3 settled 2026-12-02T12:22:41+09:00 0.056488
+#12 58d9b4ce06ba cheer 不採用 reserved 2026-12-02T12:22:42+09:00 0.3 settled 2026-12-02T12:23:14+09:00 0.056508
+#13 d81774428ab6 nod 不採用 reserved 2026-12-02T12:24:28+09:00 0.3 settled 2026-12-02T12:25:20+09:00 0.056613
+#14 d136073cf7b1 cheer 不採用 reserved 2026-12-02T12:25:20+09:00 0.3 settled 2026-12-02T12:26:11+09:00 0.056583
+#15 6b82d5bbc376 doze 不採用 reserved 2026-12-02T12:26:35+09:00 0.3 settled 2026-12-02T12:27:05+09:00 0.056933
+#16 ebf2f6bd000b nod 不採用 reserved 2026-12-02T12:28:36+09:00 0.3 settled 2026-12-02T12:29:28+09:00 0.069141
+#17 95f7c715dc02 cheer 採用 reserved 2026-12-02T12:29:28+09:00 0.3 settled 2026-12-02T12:30:17+09:00 0.068821
+#18 dedb0781b6f9 doze 不採用 reserved 2026-12-02T12:30:25+09:00 0.3 settled 2026-12-02T12:30:56+09:00 0.057103
+#19 e927e902abd7 nod 不採用 reserved 2026-12-02T12:34:19+09:00 0.3 settled 2026-12-02T12:34:50+09:00 0.069101
+#20 d74da8fe9b19 nod 採用 reserved 2026-12-02T12:34:51+09:00 0.3 settled 2026-12-02T12:35:39+09:00 0.069091
+#21 12828bc9b89b doze 不採用 reserved 2026-12-02T12:35:39+09:00 0.3 settled 2026-12-02T12:36:11+09:00 0.057228
+#22 c21c7b29c64c doze 採用 reserved 2026-12-02T12:37:46+09:00 0.3 settled 2026-12-02T12:38:37+09:00 0.057268
+----- output end -----
+C3 F-0509: progress の表と台帳と sidecar が一致 ... ok (2ms)
+C7 F-0510: 変更の範囲 ... ok (126ms)
+
+ok | 8 passed | 0 failed (2s)
+

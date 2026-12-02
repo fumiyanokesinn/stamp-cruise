@@ -1,0 +1,32 @@
+ assets/README.md                                 |  44 +-
+ assets/export/hammy/cheer.png                    | Bin 0 -> 1501520 bytes
+ assets/export/hammy/clap.png                     | Bin 0 -> 1480198 bytes
+ assets/export/hammy/doze.png                     | Bin 0 -> 1520830 bytes
+ assets/export/hammy/nod.png                      | Bin 0 -> 1451157 bytes
+ assets/export/hammy/sit-tablet.png               | Bin 0 -> 1521263 bytes
+ assets/export/hammy/sofa.png                     | Bin 0 -> 1702921 bytes
+ assets/export/hammy/watch-tank.png               | Bin 0 -> 1641864 bytes
+ assets/prompts/background.txt                    |   4 +-
+ assets/prompts/creature.txt                      |   3 +-
+ assets/prompts/hammy.txt                         |  10 +-
+ assets/source/hammy/cheer.json                   |  17 +
+ assets/source/hammy/cheer.png                    | Bin 0 -> 1501520 bytes
+ assets/source/hammy/clap.json                    |  16 +
+ assets/source/hammy/clap.png                     | Bin 0 -> 1480198 bytes
+ assets/source/hammy/doze.json                    |  16 +
+ assets/source/hammy/doze.png                     | Bin 0 -> 1520830 bytes
+ assets/source/hammy/nod.json                     |  17 +
+ assets/source/hammy/nod.png                      | Bin 0 -> 1451157 bytes
+ assets/source/hammy/sit-tablet.json              |  16 +
+ assets/source/hammy/sit-tablet.png               | Bin 0 -> 1521263 bytes
+ assets/source/hammy/sofa.json                    |  16 +
+ assets/source/hammy/sofa.png                     | Bin 0 -> 1702921 bytes
+ assets/source/hammy/watch-tank.json              |  16 +
+ assets/source/hammy/watch-tank.png               | Bin 0 -> 1641864 bytes
+ assets/tools/acceptance/E-030_acceptance_test.ts |   2 +-
+ assets/tools/check.ts                            |   7 +-
+ assets/tools/check_test.ts                       |  42 +-
+ assets/tools/generate_test.ts                    |   2 +-
+ assets/tools/hammy_check.ts                      | 524 +++++++++++++++++++++++
+ assets/tools/hammy_check_test.ts                 | 400 +++++++++++++++++
+ 31 files changed, 1122 insertions(+), 30 deletions(-)
