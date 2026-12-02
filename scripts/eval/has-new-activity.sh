@@ -6,12 +6,13 @@
 # しきい値は 1 時間 55 分（ちょうど 2 時間後の回を逃して 2 時間 30 分になるのを防ぐ）。起動しても失敗して until が進まない間は 30 分ごとに再試行になる。
 # until が now より後（HAS_NEW_ACTIVITY_NOW が過去のまま残った場合など）も起動側に倒す。理由は stderr に 1 行（本文・cwd は出さない）。
 # last.json が無い・読めない・想定外の例外は exit 0（fail-open。precheck が壊れて監視が黙って止まるのを防ぐ）。
+# python3 が起動できない・構文エラー・未捕捉例外（終了コード 127・1 など）も exit 0（reason=error rc=<コード>）。「飛ばす」は python 側の専用コード 10 だけを exit 1 にする。
 # 現在時刻は HAS_NEW_ACTIVITY_NOW（ISO 8601）で差し替えられる（テスト用）。
 # usage: has-new-activity.sh <audits|evaluations>
 set -uo pipefail
 L="$HOME/Workspace/stamp-cruise-loop"; stamp="$L/$1/last.json"
 [ -f "$stamp" ] || { echo "reason=no-stamp" >&2; exit 0; }
-exec python3 - "$stamp" <<'PY'
+python3 - "$stamp" <<'PY'
 import datetime as dt, glob, json, os, pathlib, re, sys
 
 EPIC = re.compile(r"(?i)^e-\d")
@@ -66,7 +67,7 @@ def codex_active(f, since):
 
 def done(code, reason):
     print("reason=" + reason, file=sys.stderr)
-    sys.exit(code)
+    sys.exit(10 if code == 1 else code)  # 10 = 飛ばす（python の通常のエラー終了コード 1 と区別する）
 
 try:
     until = parse(json.load(open(sys.argv[1]))["until"])
@@ -83,3 +84,9 @@ try:
 except Exception as e:
     done(0, "error " + type(e).__name__)
 PY
+rc=$?
+case $rc in
+  0) exit 0 ;;
+  10) exit 1 ;;
+  *) echo "reason=error rc=$rc" >&2; exit 0 ;;
+esac
