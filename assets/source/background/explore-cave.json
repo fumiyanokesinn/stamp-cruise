@@ -1,0 +1,16 @@
+{
+  "kind": "background",
+  "name": "explore-cave",
+  "prompt": "Portrait full-screen background art for a calm mobile app, same painterly style and palette as the attached reference. New scene: we have arrived at the mouth of an underwater cave and look inside from just outside. A large natural rock arch covered with softly luminous corals frames the picture; inside is deep blue darkness with a warm golden glow and drifting sparkling motes in the centre, at about 38 percent from the top, as if something unseen were hiding there. Nothing recognisable is visible in the glow. Wondrous and gentle, not scary. The lower 35 percent is calm dark sand with little detail. No animals, no eyes, no silhouettes, no characters, no text, no interface.\n",
+  "template_id": null,
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1184x2560",
+  "quality": "high",
+  "background": "opaque",
+  "references": [
+    "assets/source/background/aquaris.png"
+  ],
+  "created_at": "2026-12-02T12:01:13.079Z",
+  "cost_usd": 0.052516,
+  "cost_source": "reported"
+}

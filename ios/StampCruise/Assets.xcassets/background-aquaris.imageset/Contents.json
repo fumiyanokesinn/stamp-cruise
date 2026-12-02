@@ -1,0 +1,12 @@
+{
+  "images": [
+    {
+      "filename": "background-aquaris.png",
+      "idiom": "universal"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}

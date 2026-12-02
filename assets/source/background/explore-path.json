@@ -1,0 +1,16 @@
+{
+  "kind": "background",
+  "name": "explore-path",
+  "prompt": "Portrait full-screen background art for a calm mobile app, same painterly style, palette and lighting as the attached reference: a clear shallow alien ocean with sun rays. New scene: an underwater expedition route. A sandy trail winds from the bottom foreground between coral gardens and rock arches toward a mysterious cave mouth in the middle distance. The cave mouth is dark inside with a faint warm golden glow, exactly centred horizontally and placed at about 27 percent from the top, its width about 22 percent of the image. Strong sense of depth and wonder, inviting exploration, not scary. The lower 45 percent is calm, darker sand and deep teal with little detail, so interface text stays readable. No animals, no characters, no text, no logos, no interface.\n",
+  "template_id": null,
+  "model": "gpt-image-2.6-sunburst",
+  "size": "1184x2560",
+  "quality": "high",
+  "background": "opaque",
+  "references": [
+    "assets/source/background/aquaris.png"
+  ],
+  "created_at": "2026-12-02T12:01:14.456Z",
+  "cost_usd": 0.052571,
+  "cost_source": "reported"
+}

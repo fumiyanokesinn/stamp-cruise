@@ -107,6 +107,14 @@ const FRONT = [
   "bubbleleaf-siphonophore",
 ];
 
+// E-032 の 26 枚のあとに足した素材（E-060-asset、D-540）。file-set だけ対象外にする。ほかの検査は効く。完全一致で、前方一致にしない
+const LATER_ADDED = new Set([
+  "background/explore-path.png",
+  "background/explore-path.json",
+  "background/explore-cave.png",
+  "background/explore-cave.json",
+]);
+
 const repoAssets = fileURLToPath(new URL("../", import.meta.url));
 
 export type Options = {
@@ -154,7 +162,10 @@ async function fileSet(assets: string, out: Violation[], info: string[]) {
         } else present++;
       }
       for (const file of [...found.keys()].sort()) {
-        if (file.startsWith("trial-") || expected.includes(file)) continue;
+        if (
+          file.startsWith("trial-") || expected.includes(file) ||
+          LATER_ADDED.has(`${kind}/${file}`)
+        ) continue;
         out.push({
           path: `${dir}/${file}`,
           rule: "file-set",
