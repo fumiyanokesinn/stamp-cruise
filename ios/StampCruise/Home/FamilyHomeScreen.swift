@@ -6,6 +6,7 @@ struct FamilyHomeScreen: View {
     let session: FamilySession
 
     @State private var sheet: RoutineSheet?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var store: CoreStore { session.store }
     private var director: VoyageDirector { session.director }
@@ -13,18 +14,31 @@ struct FamilyHomeScreen: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    header
-                    switcher
-                    ReportNoticeView(notice: session.sender.notice)
-                    if let notice = store.notice { ReportNoticeView(notice: notice) }
-                    if store.sections.isEmpty { empty } else { sections }
+            VStack(spacing: 0) {
+                if scrollsAll {
+                    // 送った行が、上のボタンの裏に回らないようにする（上端に着いた ScrollView は裏まで描く）
+                    Color.clear.frame(height: 1)
+                } else {
+                    top
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 8)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if scrollsAll { top.padding(.horizontal, 20) }
+                        VStack(alignment: .leading, spacing: 18) {
+                            if store.sections.isEmpty { empty } else { sections }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 20)
+                        .padding(.top, 10)
+                        .padding(.bottom, 24)
+                        // 全体を送ると、行が明るい絵の上に来る
+                        .background(scrollsAll ? VoyageStyle.navy.opacity(0.9) : .clear)
+                    }
+                }
+                .refreshable { await session.refresh() }
             }
-            .refreshable { await session.refresh() }
             .background { background }
             .toolbar { toolbar }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -43,6 +57,19 @@ struct FamilyHomeScreen: View {
     }
 
     // MARK: 上半分
+
+    /// 大きい文字では上半分だけで画面が埋まるので、全体を送る
+    private var scrollsAll: Bool { dynamicTypeSize.isAccessibilitySize }
+
+    /// ふだんは動かさない所
+    private var top: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            header
+            switcher
+            ReportNoticeView(notice: session.sender.notice)
+            if let notice = store.notice { ReportNoticeView(notice: notice) }
+        }
+    }
 
     @ViewBuilder private var header: some View {
         if director.isVoyaging {
@@ -147,9 +174,13 @@ struct FamilyHomeScreen: View {
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) { SoundMenu() }
+            .sharedBackgroundVisibility(.hidden)
         if isMine, !store.sections.isEmpty {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(CoreText.addRoutine, systemImage: "plus") { add() }
+                    // 明るい探検の背景でも見分けられる濃さにする
+                    .buttonStyle(.glassProminent)
+                    .tint(VoyageStyle.navy)
                     .disabled(!store.canWrite)
                     .accessibilityIdentifier("home.add")
             }

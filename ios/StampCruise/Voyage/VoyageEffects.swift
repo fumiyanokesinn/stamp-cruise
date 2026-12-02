@@ -92,6 +92,10 @@ private struct ConstellationView: View {
                     .shadow(color: VoyageStyle.sea, radius: 10)
                     .shadow(color: VoyageStyle.gold.opacity(0.8), radius: 3)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    // 明るい惑星に重なっても読める濃さ
+                    .background(VoyageStyle.navy.opacity(0.85), in: .rect(cornerRadius: 14))
                     .frame(
                         width: proxy.size.width * 0.7,
                         height: max(0, constellation.bannerBottom - origin.y), alignment: .bottomLeading

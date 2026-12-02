@@ -118,7 +118,8 @@ struct HammyPerch: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(.white.opacity(0.16), in: .rect(cornerRadius: 14))
+                // 明るい惑星に重なっても読める濃さ
+                .background(VoyageStyle.navy.opacity(0.85), in: .rect(cornerRadius: 14))
                 .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.3)) }
                 .opacity(isThanking ? 1 : 0)
                 .offset(y: isThanking || reduceMotion ? 0 : 5)

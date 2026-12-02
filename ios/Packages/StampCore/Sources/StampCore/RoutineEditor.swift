@@ -52,7 +52,7 @@ public final class RoutineEditor {
 
     public var canSave: Bool { !trimmedTitle.isEmpty && cueId != nil && !isSaving }
 
-    /// 確かめの 1 行。例「朝ごはんのあとに、歯みがき」。名前が空なら nil
+    /// 確かめの 1 行。例「朝ごはんのあと、歯みがき」。名前が空なら nil
     public var sentence: String? {
         guard let cue, !trimmedTitle.isEmpty else { return nil }
         return CoreText.sentence(cue: cue.title, routine: trimmedTitle)

@@ -111,9 +111,9 @@ public enum CoreText {
     public static func mine(_ name: String) -> String { "自分（\(name)）" }
     public static func partnerEmpty(_ name: String) -> String { "\(name)は、まだやることを登録していません" }
 
-    /// 例「朝ごはんのあとに、歯みがき」
+    /// 例「朝ごはんのあと、歯みがき」
     public static func sentence(cue: String, routine: String) -> String {
-        "\(cue)に、\(routine)"
+        "\(cue)、\(routine)"
     }
 
     /// 読み上げ用。例「コーヒーをいれたあと を選びました」
