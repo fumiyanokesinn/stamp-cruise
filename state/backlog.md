@@ -25,7 +25,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-012-ios | owner: ios | status: todo | deps: E-011-ios, E-012-be の契約 | needs: - | 押印の演出と取消（画面）
 - E-013-be | owner: backend | status: todo | deps: E-012-be | needs: - | スタンプ帳と週の振り返り（サーバー）
 - E-013-ios | owner: ios | status: todo | deps: E-012-ios, E-013-be の契約 | needs: - | スタンプ帳と週の振り返り（画面）
-- E-020-be | owner: backend | status: todo | deps: E-012-be | needs: - | 航行と到着（サーバー、3 惑星）
+- E-020-be | owner: backend | status: in_progress | deps: E-012-be | needs: - | 航行と到着（サーバー、3 惑星）
 - E-020-ios | owner: ios | status: todo | deps: E-014, E-020-be の契約 | needs: - | 宇宙マップ・航行・到着（画面）
 - E-021-be | owner: backend | status: todo | deps: E-020-be | needs: - | 探索・抽選・救済・図鑑（サーバー、18 種）
 - E-021-ios | owner: ios | status: todo | deps: E-020-ios, E-021-be の契約 | needs: - | 探索の演出と図鑑（画面）
