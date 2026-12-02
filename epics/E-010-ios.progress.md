@@ -29,3 +29,9 @@
 - E-005_acceptance_test.ts は、写しに偽の ios/accounts.local.json を置く処理だけを足してよい。書式は D-306 (a)。期待値と確認は変えない。独立したコミットにし、QA が差分を確かめる
 - 取り込みのときに確かめる: ファイルなしで終了コード 2 のテスト、git check-ignore ios/accounts.local.json
 - 先に Orca から「答えなしで終わったので自分で決める」の知らせ（msg_34e059473af6）が来たが、同時に届いた PMO の判断に従った
+
+## wave 1 の取り込み
+- E-010-ios-1: worker_done 36d24b2 → check-ownership ok → merge 94d80f2。PM 実行 make verify-core PASS、make verify-static PASS
+- E-010-ios-3: worker_done d9d11ae（受入テストの独立したコミット。追加だけ）と c10f767 → check-ownership ok → merge。PM の検証結果は次の記録に書く
+- E-010-ios-2: 作業中
+- 着手前の db PASS。着手前の e2e は実行中
