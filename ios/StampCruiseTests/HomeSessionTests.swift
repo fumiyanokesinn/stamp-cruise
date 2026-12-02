@@ -16,6 +16,48 @@ final class HomeSessionTests: XCTestCase {
         XCTAssertEqual(loads, 0)
     }
 
+    func testRejectedSignInShowsRejectedAndDoesNotLoad() async {
+        let gateway = StubHomeGateway()
+        let session = HomeSession(store: HomeStore(gateway: gateway)) { throw OwnerSignInFailure.rejected }
+
+        await session.start()
+
+        XCTAssertEqual(session.signInState, .rejected)
+        XCTAssertEqual(session.phase, .offline)
+        let loads = await gateway.loadCount
+        XCTAssertEqual(loads, 0)
+    }
+
+    func testUnreachableOwnerSignInShowsOfflineNotRejected() async {
+        let session = HomeSession(store: HomeStore(gateway: StubHomeGateway())) { throw OwnerSignInFailure.unreachable }
+
+        await session.start()
+
+        XCTAssertEqual(session.signInState, .failed)
+    }
+
+    func testRetryAfterRejectedSignsInAgainAndLoads() async {
+        var attempts = 0
+        let session = HomeSession(store: HomeStore(gateway: StubHomeGateway())) {
+            attempts += 1
+            if attempts == 1 { throw OwnerSignInFailure.rejected }
+        }
+
+        await session.start()
+        await session.start()
+
+        XCTAssertEqual(attempts, 2)
+        XCTAssertEqual(session.signInState, .signedIn)
+    }
+
+    func testLegacySignInFailureStaysFailedNotRejected() async {
+        let session = HomeSession(store: HomeStore(gateway: StubHomeGateway())) { throw SignInError.other }
+
+        await session.start()
+
+        XCTAssertEqual(session.signInState, .failed)
+    }
+
     func testRetryAfterSignInFailureSignsInAgainAndLoads() async {
         let gateway = StubHomeGateway()
         var attempts = 0

@@ -10,6 +10,8 @@ final class HomeSession {
     enum SignInState: Equatable {
         case signingIn
         case failed
+        /// 選択済みの起動でサーバーに資格情報を断られた（D-307 (1)）。選択は消さない
+        case rejected
         case signedIn
     }
 
@@ -63,11 +65,11 @@ final class HomeSession {
         WatchKey(nextDayStart: store.nextDayStart, signInState: signInState)
     }
 
-    /// 画面に出す状態。サインインの途中と失敗は、読み込み中・オフラインと同じ見せ方にする。
+    /// 画面に出す状態。サインインの途中と失敗（rejected も。画面は signInState で見分ける）は、読み込み中・オフラインと同じ見せ方にする。
     var phase: HomePhase {
         switch signInState {
         case .signingIn: .loading
-        case .failed: .offline
+        case .failed, .rejected: .offline
         case .signedIn: store.phase
         }
     }
@@ -81,7 +83,7 @@ final class HomeSession {
         do {
             try await signIn()
         } catch {
-            signInState = .failed
+            signInState = (error as? OwnerSignInFailure) == .rejected ? .rejected : .failed
             return
         }
         signInState = .signedIn
@@ -122,7 +124,7 @@ final class HomeSession {
         }
     }
 
-    private static func postAnnouncement(_ text: String) {
+    static func postAnnouncement(_ text: String) {
         var message = AttributedString(text)
         // ボタンの読み上げに打ち消されないようにする
         message.accessibilitySpeechAnnouncementPriority = .high

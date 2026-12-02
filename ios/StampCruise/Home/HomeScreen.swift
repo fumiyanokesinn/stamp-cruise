@@ -26,6 +26,17 @@ struct HomeScreen: View {
     }
 
     @ViewBuilder private var content: some View {
+        if session.signInState == .rejected {
+            // D-307 (1): 選択は消さず、ホームの通信失敗と同じ形で owner.message と「もう一度」を出す
+            OfflineView(message: OwnerText.rejected, messageID: "owner.message", announces: true) {
+                Task { await session.start() }
+            }
+        } else {
+            phaseContent
+        }
+    }
+
+    @ViewBuilder private var phaseContent: some View {
         switch session.phase {
         case .loading:
             ProgressView()
@@ -33,7 +44,7 @@ struct HomeScreen: View {
                 .tint(Theme.cyan)
                 .accessibilityIdentifier("home.loading")
         case .offline:
-            OfflineView {
+            OfflineView(message: HomeText.offline, messageID: "home.offlineMessage") {
                 Task { await session.start() }
             }
         case .loaded(let snapshot):
@@ -110,13 +121,17 @@ private struct HomeDayView<Content: View>: View {
 }
 
 private struct OfflineView: View {
+    let message: String
+    let messageID: String
+    /// 出たときに VoiceOver で読み上げる（失敗の文言 owner.message）
+    var announces = false
     let retry: () -> Void
 
     var body: some View {
         VStack(spacing: 20) {
-            SentenceText(HomeText.offline)
+            SentenceText(message)
                 .foregroundStyle(.white)
-                .accessibilityIdentifier("home.offlineMessage")
+                .accessibilityIdentifier(messageID)
 
             Button(action: retry) {
                 Text(HomeText.retry)
@@ -137,11 +152,14 @@ private struct OfflineView: View {
         .padding(28)
         .glassPanel()
         .padding(24)
+        .onAppear {
+            if announces { HomeSession.postAnnouncement(message) }
+        }
     }
 }
 
 /// 語の途中で折り返さないよう「。」で改行して見せる。読み上げと label は元の文言のまま。
-private struct SentenceText: View {
+struct SentenceText: View {
     let text: String
 
     init(_ text: String) {
