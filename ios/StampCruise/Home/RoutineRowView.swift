@@ -37,13 +37,13 @@ struct RoutineRowView: View {
 
         return layout {
             Image(systemName: row.icon)
-                .font(.title3)
+                .font(Theme.iconFont(.title3))
                 .foregroundStyle(Theme.cyan)
                 .frame(width: iconWidth)
                 .accessibilityIdentifier("home.routineIcon")
 
             Text(row.title)
-                .font(.system(.body, design: .rounded, weight: .semibold))
+                .font(Theme.font(.body))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -75,12 +75,13 @@ private struct AssigneeChip: View {
     var body: some View {
         HStack(spacing: 4) {
             Image(systemName: "person")
+                .font(Theme.iconFont(.footnote, weight: .medium))
                 .accessibilityHidden(true)
             Text(name)
+                .font(Theme.font(.footnote))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("home.assigneeChip")
         }
-        .font(.system(.footnote, design: .rounded, weight: .medium))
         .foregroundStyle(.white)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -102,7 +103,7 @@ private struct StampButton: View {
                     Circle()
                         .fill(Theme.gold.gradient)
                     Image(systemName: "star.fill")
-                        .font(.system(size: 24))
+                        .font(Theme.iconFont(size: 24))
                         .foregroundStyle(.white)
                 } else {
                     Circle()

@@ -22,6 +22,10 @@ targets:
     platform: iOS
     sources:
       - path: StampCruise
+        excludes:
+          # フォントの出どころの記録。アプリには入れない（OFL.txt と .ttf だけ入れる）
+          - Fonts/README.md
+          - Fonts/SHA256SUMS
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise
