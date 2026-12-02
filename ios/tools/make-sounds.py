@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""スタンプクルーズの自作音（効果音 s1b〜s8b・BGM s9/s10）を計算で作る。外部の音源・サービスは使わない。
+"""スタンプクルーズの自作音を計算で作る。外部の音源・サービスは使わない。1 回の実行で全部できる。
 
 usage: python3 ios/tools/make-sounds.py [出力ディレクトリ]   （既定: ./synth、32 kHz モノラル 16 bit WAV）
-アプリに入れた音は、ここで作った WAV の大きさをそろえ、CAF（効果音 44.1 kHz モノラル）に変換したもの。
-  s1b=reportDone s2b=reportNotDone s3=arrive s4b=cave s5=foundCommon s6=foundRare s7=foundUltra s9=bgmVoyage
-変換の手順は ios/StampCruise/Audio/LICENSES.json の modifications に書いた（s10・s8 系・s1〜s4・s3b は使っていない）。
+アプリに入れた音は、ここで作った WAV の大きさをそろえ（効果音 -20 LUFS、BGM -24 LUFS）、CAF に変換したもの
+（効果音は 44.1 kHz モノラルに再サンプル。長さ・頭の無音は変えない）。手順は ios/StampCruise/Audio/LICENSES.json の modifications。
+  アプリに入れた音（E-066-audio・E-067-audio）:
+    f1=reportDone f2=reportNotDone f3=allReported f4=arrive f5=foundCommon f6=foundRare f7=foundUltra
+    s4b=cave s9=bgmVoyage
+  使っていない（残してあるだけ）: s1〜s3b・s1b〜s3・s5〜s7・s8 系・s10
 """
 import math,random,struct,wave,sys,array,os
 OUT=sys.argv[1] if len(sys.argv)>1 else 'synth'; os.makedirs(OUT,exist_ok=True)
@@ -69,3 +72,30 @@ def bgm(n,ch,mel,step,seed,w):
     verb(b,.35); save(n,b,.45,wrap=6)
 bgm('s9',[(48,55,64,71),(45,52,60,67),(53,57,64,72),(43,50,59,66)],[(76,79,83),(72,76,79),(77,81,84),(74,78,79)],8,3,False)
 bgm('s10',[(50,57,62,66),(47,54,62,69),(43,50,59,66),(45,52,61,69)],[(74,78,81),(74,78,83),(74,79,83),(76,81,85)],9,5,True)
+
+# --- E-067-audio: 演出に合わせた効果音 f1〜f7（元は fx.py。上の関数を使う。乱数は seed 11 から） ---
+random.seed(11)
+def low(b,t,f,d,a): pad(b,t,f,d,a,d*.4,.1)
+def thump(b,t,f,a): drop(b,t,f*1.6,f,.35,a)
+P=((1,1,1.2),(2,.35,.8),(3.01,.12,.5))
+b=buf(2.2);bell(b,0,880,1.6,.5,P);bell(b,.14,1318,1.9,.45,P);bell(b,.8,N(88),.7,.13);bell(b,1.0,N(91),.7,.13);verb(b,.4);save('f1',b,.5,.5)
+b=buf(2.4);bell(b,0,392,2,.6,((1,1,1.2),(2,.15,.7)));pad(b,.1,196,1.8,.25,.4);bell(b,1.2,N(74),1,.12,P);verb(b,.4);save('f2',b,.38,.6)
+b=buf(5.2)
+for i,f in enumerate((523,587,659,784,880)): bell(b,1.2+.09*i,f,1.2,.35,P)
+for i,f in enumerate((523,659,784)): pad(b,2.2,f/2,2.8,.3,.6)
+bell(b,2.6,1047,2.4,.5,P);bell(b,2.74,1319,2.4,.4,P);verb(b,.45);save('f3',b,.5,.8)
+b=buf(6.4)
+for i,f in enumerate((523,659,784,1047)): bell(b,.9+.11*i,f,1,.4,P)
+low(b,1.5,98,1.6,.5);drop(b,1.6,130,520,1.1,.18);wash(b,2.3,1.8,1.5,.004,.03)
+for f in (131,196,262,330): pad(b,3.0,f,3.2,.4,.7)
+bell(b,3.5,1047,2.6,.45,P);bell(b,3.9,1319,2.4,.25,P);verb(b,.45);save('f4',b,.55,.9)
+b=buf(3.2);low(b,0,147,1.4,.4);wash(b,.5,.9,.8,.004,.03);bell(b,.8,659,1.5,.5,P);bell(b,.92,880,1.8,.45,P);verb(b,.4);save('f5',b,.5,.6)
+b=buf(4.6);low(b,0,147,2.2,.6);thump(b,.35,110,.4);thump(b,.75,110,.45);wash(b,1.5,.9,.8,.004,.04)
+for i,f in enumerate((659,988,1319)): bell(b,1.85+.12*i,f,2.2,.45,P)
+for f in (165,247,330): pad(b,1.9,f,2.5,.25,.3)
+verb(b,.42);save('f6',b,.55,.8)
+b=buf(6.6);low(b,0,98,3.2,.8);low(b,.6,49*2.02,2.6,.4);thump(b,.6,65,.8);thump(b,1.2,65,.9);drop(b,2.0,90,200,1,.15);wash(b,2.5,1.2,1.4,.004,.12)
+for i,f in enumerate((523,659,784,1047,1319)): bell(b,3.05+.09*i,f,2.8,.45,P)
+for f in (131,196,262,330,392): pad(b,3.05,f,3.3,.3,.15)
+for i in range(3): bell(b,3.5+.22*i,(784,988,1319)[i],1.6,.2,P)
+verb(b,.45);save('f7',b,.6,1.0)

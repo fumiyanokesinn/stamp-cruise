@@ -2,9 +2,28 @@ import AVFoundation
 import Observation
 import UIKit
 
-/// 効果音。名前は Audio/ の CAF のファイル名と同じ（E-066-audio）
+/// 効果音。名前は Audio/ の CAF のファイル名と同じ（E-066-audio・E-067-audio）。
+/// 鳴らし始めは演出に合わせてある（秒数も演出に合わせて作ってあるので、頭を詰めたり遅らせたりしない）。
+///
+/// 使う側の決まり:
+/// - 同じ回で arrive・allReported を鳴らすなら、その回の reportDone を鳴らさない（最後の報告の印が灯る瞬間は、
+///   reportDone ではなく allReported か arrive だけを鳴らす。reportDone と重ねると音が濁る）
+/// - 演出を飛ばしたら `SoundPlayer.stop(_:)` で止める（短くフェードして消える）
 enum SoundEffect: String, CaseIterable, Sendable {
-    case reportDone, reportNotDone, arrive, cave, foundCommon, foundRare, foundUltra, tap
+    /// 星が灯る瞬間（2.2 秒）
+    case reportDone
+    /// 月が灯る瞬間（2.4 秒）
+    case reportNotDone
+    /// 最後の報告の印が灯る瞬間。全部報告し終えた回に、reportDone の代わりに鳴らす（5.2 秒）
+    case allReported
+    /// 最後の報告の印が灯る瞬間。惑星に着く回に、reportDone の代わりに鳴らす（6.4 秒）
+    case arrive
+    /// 洞くつに着いた
+    case cave
+    /// 光へ近づき始める瞬間: ふつう（3.2 秒）・レア（4.6 秒）・超レア（6.6 秒）
+    case foundCommon, foundRare, foundUltra
+    /// ボタン
+    case tap
 }
 
 /// BGM。名前は Audio/ のファイル名と同じ
@@ -33,6 +52,10 @@ final class SoundPlayer {
 
     /// BGM の切り替え・ON/OFF のフェードの長さ
     static let fadeDuration: TimeInterval = 1.2
+    /// 同じ効果音を重ねて鳴らせる数（報告を続けて押したとき前の音を切らない）。超えたら一番古いのを短いフェードで消す
+    static let maxOverlap = 3
+    /// 重ねすぎで古い音を消すときと、stop(_:) の既定のフェードの長さ
+    static let effectFadeDuration: TimeInterval = 0.25
 
     private(set) var isSoundEffectsEnabled: Bool
     private(set) var isBGMEnabled: Bool
@@ -40,7 +63,8 @@ final class SoundPlayer {
     private(set) var requestedBGM: BGMTrack?
 
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var effectPlayers: [SoundEffect: AVAudioPlayer] = [:]
+    /// 効果音ごとの鳴らし中・再利用待ちのプレーヤー。古い順
+    @ObservationIgnored private var effectVoices: [SoundEffect: [AVAudioPlayer]] = [:]
     @ObservationIgnored private var bgmPlayer: AVAudioPlayer?
     @ObservationIgnored private var playingBGM: BGMTrack?
     @ObservationIgnored private var isInForeground: Bool
@@ -62,12 +86,20 @@ final class SoundPlayer {
 
     // MARK: 呼び出し口
 
+    /// 効果音を鳴らす。同じ音が鳴っている最中でも前の音を切らず重ねる（最大 `maxOverlap`）。
+    /// 最後の報告の印が灯る回は、reportDone を鳴らさず allReported か arrive だけを鳴らす（SoundEffect の説明を見る）
     func play(_ effect: SoundEffect) {
         guard isSoundEffectsEnabled, isInForeground else { return }
         activateSession()
-        guard let player = effectPlayer(effect) else { return }
+        guard let player = voice(for: effect) else { return }
         player.currentTime = 0
         player.play()
+    }
+
+    /// 鳴っている効果音を、短くフェードして止める。演出を飛ばしたときに使う。鳴っていなければ何もしない
+    func stop(_ effect: SoundEffect, fade: TimeInterval = SoundPlayer.effectFadeDuration) {
+        guard let voices = effectVoices.removeValue(forKey: effect) else { return }
+        for player in voices { retire(player, fade: fade) }
     }
 
     /// nil で止める。同じ曲を続けて頼んでも切り替えない
@@ -80,7 +112,7 @@ final class SoundPlayer {
         isSoundEffectsEnabled = isOn
         defaults.set(isOn, forKey: Key.effects)
         if !isOn {
-            for player in effectPlayers.values { player.stop() }
+            for effect in Array(effectVoices.keys) { stop(effect, fade: 0.1) }
         }
     }
 
@@ -132,12 +164,27 @@ final class SoundPlayer {
 
     // MARK: 効果音
 
-    private func effectPlayer(_ effect: SoundEffect) -> AVAudioPlayer? {
-        if let cached = effectPlayers[effect] { return cached }
+    /// 鳴らし終わったプレーヤーを使い回す。無ければ足し、上限なら一番古いのを短くフェードして替える。
+    /// 返すプレーヤーは古い順の並びの最後に移す
+    private func voice(for effect: SoundEffect) -> AVAudioPlayer? {
+        var voices = effectVoices[effect] ?? []
+        if let index = voices.firstIndex(where: { !$0.isPlaying }) {
+            let player = voices.remove(at: index)
+            voices.append(player)
+            effectVoices[effect] = voices
+            return player
+        }
+        if voices.count >= Self.maxOverlap {
+            retire(voices.removeFirst(), fade: Self.effectFadeDuration)
+        }
         guard let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "caf"),
-              let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+              let player = try? AVAudioPlayer(contentsOf: url) else {
+            effectVoices[effect] = voices
+            return nil
+        }
         player.prepareToPlay()
-        effectPlayers[effect] = player
+        voices.append(player)
+        effectVoices[effect] = voices
         return player
     }
 
