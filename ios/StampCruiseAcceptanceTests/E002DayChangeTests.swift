@@ -57,8 +57,16 @@ final class E002DayChangeTests: XCTestCase {
         return server
     }
 
-    private func launch(_ server: E002StubServer) throws -> XCUIApplication {
-        let app = Screen.launch(email: "qa@example.com", url: try server.start())
+    private func launch(_ server: E002StubServer, testNow: Date? = nil) throws -> XCUIApplication {
+        guard let testNow else {
+            let app = Screen.launch(email: "qa@example.com", url: try server.start())
+            Screen.waitForList(app)
+            return app
+        }
+        let app = XCUIApplication()
+        app.launchEnvironment = LocalSupabase.launchEnvironment(email: "qa@example.com", url: try server.start())
+        app.launchEnvironment["STAMPCRUISE_TEST_NOW"] = testNow.formatted(.iso8601)
+        app.launch()
         Screen.waitForList(app)
         return app
     }
@@ -105,18 +113,19 @@ final class E002DayChangeTests: XCTestCase {
         stampToday(boundary, app, server)
     }
 
-    /// 開いたまま何も触らなくても、日付の変わり目で今日の一覧になって押せる
+    /// 開いたまま何も触らなくても、日付の変わり目で今日の一覧になって押せる。
+    /// 実時計は待たない: STAMPCRUISE_TEST_NOW で時計を変わり目の 1 時間前に止め、見張りの sleep は実時間で最大 5 秒だけ待って時計を進める（D-095・D-306 (b)）
     func testDayBoundaryReloadsTodayWhileOpen() throws {
-        // 変わり目は分ちょうど。起動が終わる余裕（45 秒以上）を取る
-        let boundary = Boundary(around: Date().addingTimeInterval(105))
-        let (instant, before, after) = (boundary.instant, boundary.before, boundary.after)
-        let server = try makeServer(boundary) { Date() < instant ? before : after }
-        let app = try launch(server)
+        let boundary = Boundary(around: Date().addingTimeInterval(3_600))
+        let server = try makeServer(boundary) { [before = boundary.before] in before }
+        let app = try launch(server, testNow: boundary.instant.addingTimeInterval(-3_600))
         try waitForHeading(boundary.before, app, timeout: 5)
         assertAll(E002Text.stamped, app)
-        XCTAssertLessThan(Date(), boundary.instant, "起動が遅く、変わり目の前を確かめられない")
 
-        try waitForHeading(boundary.after, app, timeout: boundary.instant.timeIntervalSinceNow + 20)
+        // 見張りは変わり目に着くと読み直し、サーバーの日付が変わるまで 5 秒ごとに読み直す。先に変えても後に変えても同じ
+        server.setToday { [after = boundary.after] in after }
+
+        try waitForHeading(boundary.after, app, timeout: 30)
         assertAll(E002Text.unstamped, app)
         add(Screen.screenshot(of: app, name: "E-002-acceptance-day-change-boundary"))
         stampToday(boundary, app, server)

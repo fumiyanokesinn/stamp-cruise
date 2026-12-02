@@ -2,20 +2,25 @@ import SwiftUI
 
 @main
 struct StampCruiseApp: App {
-    /// 接続先とテストユーザーが渡されないとき（Release では常に）は nil
-    @State private var session = LaunchConfiguration
-        .load(from: ProcessInfo.processInfo.environment)
-        .map { HomeSession(configuration: $0) }
+    /// 起動の設定で決まる（D-306 (b)）。読み方は AppRoot.load
+    @State private var root = AppRoot.load()
+
+    init() {
+        Theme.registerFonts()
+    }
 
     var body: some Scene {
         WindowGroup {
             ZStack {
                 SpaceBackground()
 
-                if let session {
+                switch root {
+                case .legacy(let session):
                     HomeScreen(session: session)
-                } else {
-                    SignInPendingView()
+                case .owner(let flow):
+                    OwnerRootView(flow: flow)
+                case .notConfigured:
+                    MissingConfigurationView()
                 }
             }
             .preferredColorScheme(.dark)

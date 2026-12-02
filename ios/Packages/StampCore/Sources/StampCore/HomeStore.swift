@@ -32,6 +32,8 @@ public final class HomeStore {
     /// 押印が成功した順の番号と、成功した押印の記録。読み直しの応答が押印のコミット前の状態でも、
     /// 読み直しを始めた後に成功した押印を消さないために使う
     private var stampEpoch = 0
+    /// notice を出した回数。読み直しを始めた後に出た notice を、その読み直しの成功で消さないために使う
+    private var noticeSerial = 0
     private var stampLog: [SucceededStamp] = []
 
     private struct SucceededStamp {
@@ -61,10 +63,11 @@ public final class HomeStore {
 
     public func load() async {
         phase = .loading
-        notice = nil
         let epoch = stampEpoch
+        let noticeMark = noticeSerial
         do {
             apply(try await gateway.loadHome(), requestedAt: epoch)
+            clearNotice(ifNoNewerThan: noticeMark)
         } catch {
             phase = .offline
         }
@@ -74,12 +77,20 @@ public final class HomeStore {
     /// 失敗しても表示はそのまま。ただし日付の変わり目を過ぎていたら、古い一覧を見せ続けないよう .offline にする
     public func refresh() async {
         let epoch = stampEpoch
+        let noticeMark = noticeSerial
         do {
             apply(try await gateway.loadHome(), requestedAt: epoch)
+            clearNotice(ifNoNewerThan: noticeMark)
         } catch {
             if isPastDayStart {
                 phase = .offline
             }
+        }
+    }
+
+    private func clearNotice(ifNoNewerThan mark: Int) {
+        if noticeSerial == mark {
+            notice = nil
         }
     }
 
@@ -142,6 +153,7 @@ public final class HomeStore {
                 await load()
             }
             // load が notice を消すので、読み直しの後に入れる
+            noticeSerial += 1
             notice = HomeText.offline
         }
     }

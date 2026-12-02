@@ -13,3 +13,4 @@ supabase/.temp/
 *.mobileprovision
 assets/source/**/*.tmp
 ios/signing.local
+ios/accounts.local.json
