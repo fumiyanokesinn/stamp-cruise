@@ -98,3 +98,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | 再開 3 | PMO セッションが再び切れて再開（端末 term_f838e82f）。run-use で引き継ぎ、未読 mail 0。pending-qa は 0 件。進捗: E-002-ios は e2e が E-010-be の db reset と衝突（H-055 の穴）して PM が db ロックで再実行中、E-010-be は契約 D-203 を書いてメンバー 3 体を取り込み済み。監査 1130: C-27（E-031-1 が承認ダイアログを user の「1」待ちで停止）→ PMO が E-031-1 を停止し、PM に 1 回だけ再起動を指示。C-23（PMO の QA 前の検証が 2 領域だけ）→ 以後は make verify 全体を background で回してから QA を起動する | E-002-ios の worker_done、E-010-be の進行、E-031-1 の再起動待ち
 - 2026-12-02 | E-002-ios | PM 完了（d6f40c3、verify PASS・e2e は db ロック下で PASS、GATE は PMO 承認済みの見送り 2 件のみ）。PMO が make verify 全体を background で再実行中（C-23 の対処）。押印の色は D-085 で spec（通常はシアン、全達成はゴールド）を正とし E-012-ios で直す | PMO verify → QA
 - 2026-12-02 | E-002-ios | PMO の make verify 全体 PASS（d6f40c3: static・db・core・app 27・e2e 5 枚）→ QA 起動 | QA の判定待ち
+- 2026-12-02 | 運用 | user「後は PMO がアプリの完成まで独自で判断」→ D-086。以後は周回を続け、user への連絡は完成・(b)(c)(d) だけ | 周回続行
