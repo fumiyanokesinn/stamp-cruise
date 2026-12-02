@@ -125,3 +125,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-002-ios | 再 QA PASS（qa/E-002-ios-f152d098 499c2a3、must 0）。見送りを D-095 で E-010-ios・E-012-ios・E-014 に割り当て → approve・ship
 - 2026-12-02 | E-002-ios | 出荷完了。ios 枠に E-010-ios を起動。G-007
 - 2026-12-02 | 先回り | E-013・E-034 を be/ios に分割、E-013〜E-034 の brief 作成、PdM を起動。H-063 に blocks=E-010-ios
+- 2026-12-02 | PdM | 許可待ち（git stash を含む複合コマンド）を PMO がすぐ deny。PdM の未コミットの F-145x・D-153 が作業ツリーに無い（原因未確定。PMO の pull --autostash も疑い）→ 書き直しを指示、PMO は --autostash をやめる。H-009 を high に | PdM の再開を確認
