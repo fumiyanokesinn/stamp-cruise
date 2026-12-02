@@ -1,0 +1,9 @@
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/artifacts/app.xcresult
+
+2026-12-02 13:57:07.750 xcodebuild[28670:72540026] [MT] IDETestOperationsObserverDebug: 23.396 elapsed -- Testing started completed.
+2026-12-02 13:57:07.750 xcodebuild[28670:72540026] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:57:07.750 xcodebuild[28670:72540026] [MT] IDETestOperationsObserverDebug: 23.396 sec, +23.396 sec -- end
+Testing started
+tests: result=Passed total=33 passed=33 failed=0 skipped=0 expected_failures=0
+RESULT app PASS tests: result=Passed total=33 passed=33 failed=0 skipped=0 expected_failures=0

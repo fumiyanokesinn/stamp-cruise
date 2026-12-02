@@ -1,0 +1,41 @@
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/acceptance/E-010_setup_fixed_family.sql .. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/acceptance/E-010_update_member.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/acceptance/E-010_update_member.sql ....... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-000_sample.sql ................ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_concurrency.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_concurrency.sql ........... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_family_today.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_family_today.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_rls_guard.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_rls_guard.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_rls.sql ................... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_schema.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_schema.sql ................ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_seed.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_seed.sql .................. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_stamp.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002_stamp.sql ................. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002-ios_seed_icons.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-002-ios_seed_icons.sql ........ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_absent_paths.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_absent_paths.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_add_child.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_add_child.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_concurrency.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_concurrency.sql:126: NOTICE:  member_limit
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_concurrency.sql:207: NOTICE:  duplicate_display_name
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_concurrency.sql ........... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_rls.sql ................... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_setup_family.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_setup_family.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_update_member.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2/supabase/tests/database/E-010_update_member.sql ......... ok
+All tests successful.
+Files=29, Tests=829,  2 wallclock secs ( 0.09 usr  0.03 sys +  0.13 cusr  0.08 csys =  0.33 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.4.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+RESULT db PASS 

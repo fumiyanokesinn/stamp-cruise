@@ -1,0 +1,26 @@
+Test Case '-[StampCoreTests.HomeStoreTests testTapChangesOnlyThatSlotAndKeepsRowOrder]' started.
+Test Case '-[StampCoreTests.HomeStoreTests testTapChangesOnlyThatSlotAndKeepsRowOrder]' passed (0.000 seconds).
+Test Case '-[StampCoreTests.HomeStoreTests testTapOnSlotStampedByLoadDoesNotStamp]' started.
+Test Case '-[StampCoreTests.HomeStoreTests testTapOnSlotStampedByLoadDoesNotStamp]' passed (0.000 seconds).
+Test Case '-[StampCoreTests.HomeStoreTests testTapOnSlotStampedByTapDoesNotStampAgain]' started.
+Test Case '-[StampCoreTests.HomeStoreTests testTapOnSlotStampedByTapDoesNotStampAgain]' passed (0.000 seconds).
+Test Case '-[StampCoreTests.HomeStoreTests testTapStampsWithTodayFromLoad]' started.
+Test Case '-[StampCoreTests.HomeStoreTests testTapStampsWithTodayFromLoad]' passed (0.000 seconds).
+Test Case '-[StampCoreTests.HomeStoreTests testUnknownErrorIsTreatedAsTransport]' started.
+Test Case '-[StampCoreTests.HomeStoreTests testUnknownErrorIsTreatedAsTransport]' passed (0.000 seconds).
+Test Suite 'HomeStoreTests' passed at 2026-12-02 13:57:59.783.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.004 (0.005) seconds
+Test Suite 'HomeTextTests' started at 2026-12-02 13:57:59.783.
+Test Case '-[StampCoreTests.HomeTextTests testStrings]' started.
+Test Case '-[StampCoreTests.HomeTextTests testStrings]' passed (0.000 seconds).
+Test Suite 'HomeTextTests' passed at 2026-12-02 13:57:59.783.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'StampCoreTests.xctest' passed at 2026-12-02 13:57:59.783.
+	 Executed 76 tests, with 0 failures (0 unexpected) in 0.021 (0.025) seconds
+Test Suite 'All tests' passed at 2026-12-02 13:57:59.783.
+	 Executed 76 tests, with 0 failures (0 unexpected) in 0.021 (0.026) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+RESULT core PASS 

@@ -1,0 +1,26 @@
+[90m1:57PM[0m [32mINF[0m [1m662 commits scanned.[0m
+[90m1:57PM[0m [32mINF[0m [1mscanned ~4809751 bytes (4.81 MB) in 530ms[0m
+[90m1:57PM[0m [32mINF[0m [1mno leaks found[0m
+[90m1:57PM[0m [32mINF[0m [1mscanned ~1233638 bytes (1.23 MB) in 59ms[0m
+[90m1:57PM[0m [32mINF[0m [1mno leaks found[0m
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 1.151s
+
+OK
+  PASS ci-wait: a (exit=0, rerun=1)
+  PASS ci-wait: b (exit=10, rerun=0)
+  PASS ci-wait: c (exit=10, rerun=1)
+  PASS ci-wait: d (exit=10, rerun=0)
+  PASS ci-wait: e (exit=0, rerun=0)
+  PASS ci-wait: timed-out (exit=10, rerun=0)
+  PASS ci-wait: list-error (exit=4, rerun=0)
+  PASS ci-wait: unknown (exit=4, rerun=0)
+  PASS ci-wait: attempt-stuck (exit=4, rerun=1)
+  Claude usage self-test: a-d ok
+  blocking findings self-test: ok
+  pending QA self-test: ok
+  wake-pmo self-test: ok
+  has-new-activity self-test: ok
+harness self-test: ok
+RESULT static PASS 

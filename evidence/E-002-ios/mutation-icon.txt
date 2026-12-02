@@ -1,0 +1,6 @@
+figure.flexibility|t
+star.fill|t
+drop|f
+arrow.left.and.right|f
+moon.zzz|f
+book|f

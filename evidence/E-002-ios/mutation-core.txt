@@ -1,0 +1,10 @@
+変更なし (0, [], False)
+検出 tap の前の読み直しを消す ['testOfflineAfterDayStartThenRetryRecovers', 'testPendingClientIdIsNotCarriedIntoNewDay', 'testTapOnYesterdaysStampedSlotAfterDayStartStampsToday']
+検出 新しい日でも client_id を持ち越す ['testPendingClientIdIsNotCarriedIntoNewDay']
+検出 読み直しの失敗で古い一覧を残す ['testOfflineAfterDayStartThenRetryRecovers']
+検出 SC001 で読み直さない ['testServerNotTodayReloadsAndNextTapStampsToday']
+検出 昨日の押印を今日に数える ['testOfflineAfterDayStartThenRetryRecovers', 'testRefreshAfterDayChangeShowsNewDay', 'testStampOfAnotherDayIsNotStamped', 'testTapOnYesterdaysStampedSlotAfterDayStartStampsToday']
+検出 変わり目が 1 日ずれる ['testNextDayStartIsFamilyDayStartHour', 'testOfflineAfterDayStartThenRetryRecovers', 'testPendingClientIdIsNotCarriedIntoNewDay', 'testTapOnYesterdaysStampedSlotAfterDayStartStampsToday']
+検出 再試行で新しい client_id ['testRetryAfterTransportFailureReusesClientId']
+検出 連打を防がない ['testRepeatedTapsDuringCallSendOnce']
+検出 失敗の案内を出さない ['testServerFailureRevertsAndShowsNotice', 'testTransportFailureRevertsAndShowsNotice']

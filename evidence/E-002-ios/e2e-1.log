@@ -1,0 +1,32 @@
+2026-12-02 13:42:17.790 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:42:17.790 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:42:23.876 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:42:23.876 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:42:29.688 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:42:29.688 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:42:35.676 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:42:35.676 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:42:45.104 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:42:45.104 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:42:55.218 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:42:55.218 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:43:04.502 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:43:04.502 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:43:13.899 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:43:13.899 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:43:19.701 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:43:19.701 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:43:25.464 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:43:25.464 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:45:06.168 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:45:06.168 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:45:19.246 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:45:19.246 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:45:32.252 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:45:32.252 xcodebuild[75973:71990940] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:45:45.516 xcodebuild[75973:71990940] [MT] IDETestOperationsObserverDebug: 319.248 elapsed -- Testing started completed.
+2026-12-02 13:45:45.516 xcodebuild[75973:71990940] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:45:45.516 xcodebuild[75973:71990940] [MT] IDETestOperationsObserverDebug: 319.248 sec, +319.248 sec -- end
+Testing started
+screenshots: 11 files in artifacts/screenshots/
+RESULT e2e PASS 11 screenshots

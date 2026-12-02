@@ -1,0 +1,20 @@
+Debug ファイル 11 個 23927509 バイト
+   STAMPCRUISE_SUPABASE_URL 2
+   STAMPCRUISE_SUPABASE_KEY 2
+   STAMPCRUISE_TEST_EMAIL 2
+   STAMPCRUISE_TEST_PASSWORD 2
+   stampcruise-local 0
+   sb_publishable_ACJ 0
+   127.0.0.1:54321 0
+   test-mama 0
+   ログインは準備中です 2
+Release ファイル 9 個 14989253 バイト
+   STAMPCRUISE_SUPABASE_URL 0
+   STAMPCRUISE_SUPABASE_KEY 0
+   STAMPCRUISE_TEST_EMAIL 0
+   STAMPCRUISE_TEST_PASSWORD 0
+   stampcruise-local 0
+   sb_publishable_ACJ 0
+   127.0.0.1:54321 0
+   test-mama 0
+   ログインは準備中です 2

@@ -1,0 +1,11 @@
+lock sim: 待機中（holder: pid=77217 worktree=/Users/user/orca/workspaces/stamp-cruise/e-002-ios-qa2 started=2026-12-02T13:45:46+0900）
+lock sim: 取得（待ち 135 秒）
+前面復帰の読み直しを消す / E002DayChangeTests/testForegroundReturnReloadsToday: rc=65 落ちた
+日付の変わり目の見張りを消す / E002DayChangeTests/testDayBoundaryReloadsTodayWhileOpen: rc=65 落ちた
+見出しを端末の時計で作る / E002DayChangeTests/testForegroundReturnReloadsToday: rc=65 落ちた
+Failed testForegroundReturnReloadsToday()
+   理由: XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - 見出しが 2026-12-02 にならない: 12月1日(火)
+Failed testDayBoundaryReloadsTodayWhileOpen()
+   理由: XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - 見出しが 2026-12-02 にならない: 12月1日(火)
+Failed testForegroundReturnReloadsToday()
+   理由: XCTAssertEqual failed: ("XCTWaiterResult(rawValue: 2)") is not equal to ("XCTWaiterResult(rawValue: 1)") - 見出しが 2026-12-01 にならない: 12月2日(水)
