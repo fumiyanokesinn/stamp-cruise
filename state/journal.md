@@ -117,3 +117,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-002-ios | main（E-010-be）取り込み済み f152d09 → 再 QA 起動（変更領域だけ、D-087 の 2 件を追加）。user の依頼で今の画面の資料を公開（https://claude.ai/artifact/EmHGfv6QyQnPKevqxUEPGH） | QA 待ち
 - 2026-12-02 | 調査 | user「作業が遅い印象。ボトルネックを別の Orca に調査させて」→ 独立の調査 worker（読み取りだけ、PMO も対象）を起動 | 報告待ち。製品の作業は続行
 - 2026-12-02 | E-031 | QA PASS（qa/E-031-f8631a5c 5ca5666、条件 8・9 は未確認）。環境に依存するテストを外して main を取り込むよう QA に指示（D-092） | QA の返事 → approve → ship
+- 2026-12-02 | E-031 | 受入テストの整理と main 取り込み済み 573b998（製品コードの変更なし、verify-static・verify-assets PASS）→ approve・ship 中 | ship 完了 → E-032
