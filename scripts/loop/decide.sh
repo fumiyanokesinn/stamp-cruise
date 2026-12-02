@@ -13,8 +13,8 @@ for i in $(seq 60); do mkdir "$lock" 2>/dev/null && { got=1; break; }; sleep 1; 
 [ $got = 1 ] || die "loop のロックを 60 秒取れない"
 add_cleanup "rmdir '$lock' 2>/dev/null"
 cd "$LOOP_DIR"
-git pull -q --rebase --autostash origin loop || die "loop の pull に失敗" 4
-dirty=$(git status --porcelain -- state/decisions.md) || die "decisions.md の状態を確認できない" 4
+git pull -q --rebase --autostash origin loop || die "loop の pull に失敗 (git rc=$?)" 4
+dirty=$(git status --porcelain -- state/decisions.md) || die "decisions.md の状態を確認できない (git rc=$?)" 4
 [ -z "$dirty" ] || die "decisions.md に未コミットの変更がある。直接編集した役割に確認する"
 n=$(grep -oE '^- D-[0-9]+' state/decisions.md | sed 's/- D-//' | sort -n | tail -1); id=$(printf "D-%03d" $((10#${n:-0} + 1)))
 printf -- '- %s (%s, %s): %s\n' "$id" "$by" "$(date +%Y-%m-%d)" "$body" >> state/decisions.md

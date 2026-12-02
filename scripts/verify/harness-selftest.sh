@@ -69,9 +69,14 @@ if git init -q --bare -b loop "$dr" && git clone -q "$dr" "$dl" 2>/dev/null \
   && git -C "$dl" config core.hooksPath /dev/null && git -C "$dl" symbolic-ref HEAD refs/heads/loop \
   && mkdir "$dl/state" && echo '- D-001 (PMO, 2026-12-01): x' > "$dl/state/decisions.md" \
   && git -C "$dl" add state/decisions.md && git -C "$dl" commit -q -m init && git -C "$dl" push -q origin loop; then
-  pids=()
-  for i in 1 2 3 4 5; do decide PMO "parallel $i" & pids+=($!); done
-  for pid in "${pids[@]}"; do wait "$pid" || { echo "  NG decide.sh: 並行実行が失敗 (rc=$?)"; fail=1; }; done
+  pids=(); stderr_files=()
+  for i in 1 2 3 4 5; do
+    HOME="$dh" "$ROOT/scripts/loop/decide.sh" PMO "parallel $i" >"$T/parallel-$i.stdout" 2>"$T/parallel-$i.stderr" &
+    pids+=($!); stderr_files+=("$T/parallel-$i.stderr")
+  done
+  for i in "${!pids[@]}"; do
+    wait "${pids[$i]}" || { echo "  NG decide.sh: 並行実行が失敗 (rc=$?)"; sed 's/^/    /' "${stderr_files[$i]}"; fail=1; }
+  done
   ids=$(grep -oE '^- D-[0-9]+' "$dl/state/decisions.md" | sed 's/^- //' | sort | tr '\n' ' ')
   [ "$ids" = "D-001 D-002 D-003 D-004 D-005 D-006 " ] || { echo "  NG decide.sh: 並行採番の番号が D-001〜D-006 でない: $ids"; fail=1; }
   n=$(remote_count); [ "$n" = 6 ] || { echo "  NG decide.sh: リモートの loop の D 行が 6 件でない (${n} 件)"; fail=1; }
