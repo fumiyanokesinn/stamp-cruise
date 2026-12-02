@@ -57,7 +57,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-062-be | owner: backend | status: done | deps: E-061-be（S1） | needs: - | 報告と航行（サーバー）
 - E-063-be | owner: backend | status: done | deps: E-061-be（S1） | needs: - | 探検・発見・アクアリウム（サーバー。explore.md S1・S2）
 - E-064-ios | owner: ios | status: in_progress | deps: E-061-ios, E-062-ios, E-063-ios, E-060-asset, E-066-audio | needs: - | 画面の組み立て（持ち主選び・ホーム・登録の画面、報告・航行・探検・アクアリウム・音の組み込み）
-- E-065-ios | owner: ios | status: todo | deps: E-064-ios, E-062-be, E-063-be | needs: - | 全部をつないで動かす（シミュレーター 2 台 + ローカル）
+- E-065-ios | owner: ios | status: in_progress | deps: E-064-ios, E-062-be, E-063-be | needs: - | 全部をつないで動かす（シミュレーター 2 台 + ローカル）
 - E-066-audio | owner: ios | status: done | deps: - | needs: - | user が選んだ 10 の音と再生の部品
 - E-063-ios | owner: ios | status: review | deps: - | needs: - | 探検・発見・アクアリウムの画面の部品（組み込みは E-064-ios）
 - E-062-ios | owner: ios | status: review | deps: - | needs: - | 報告と航行の画面の部品（組み込みは E-064-ios）
