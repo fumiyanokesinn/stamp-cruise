@@ -10,6 +10,7 @@ E-031（ハミー）・E-032（生物・背景）はこの手順を使う。仕�
 | 生成直後・不採用 | `assets/work/` | git 管理外 |
 | 採用画像と生成条件 | `assets/source/<kind>/<名前>.png` と `<名前>.json` | 両方 git に入れる |
 | 取り込み用 | `assets/export/<kind>/<名前>.png` | PNG だけ |
+| 生物の文言 | `assets/content/species-<接頭辞>.json`（接頭辞は `aquaris`・`sangorum`・`bubbleleaf`） | git に入れる |
 | アセットカタログ | `<kind>-<名前>.imageset/` | E-001 マージ後の素材エピックで作る |
 
 名前は `^[a-z][a-z0-9-]*$`。英小文字で始め、英小文字・数字・ハイフンだけを使う（例: `hammy/nod`、`background/aquaris`）。カタログ名は kind を含めるので kind 間で衝突しない。お試しは `trial-` で始め、本番素材と分ける。
@@ -240,3 +241,50 @@ deno run --no-config --no-lock --allow-read assets/tools/hammy_check.ts [--asset
 | `progress-cost` | 採用の行の `settled usd` が、同名の sidecar の `cost_usd` と一致しない |
 
 `reaction-bottom`・`reaction-height` は測った値を常に出力する。
+
+## E-032 の検査
+
+E-032 の素材一式（生物 18・惑星 3・背景 5）を検査する（D-409）。`check.ts` の検査とは別で、ネットワークと API キーを使わない。`hammy`・`trial-` で始まる名前は対象外。
+
+```bash
+deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets <dir>] [--progress <E-032.progress.md>] [--ledger <ai-ledger.jsonl 形式のファイル>]
+```
+
+終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。
+
+| rule | 違反条件 |
+| --- | --- |
+| `file-set` | 26 枚の PNG・sidecar・export の過不足、余計なファイル |
+| `sidecar-keys` | sidecar の項目が決まりと違う |
+| `sidecar-value` | sidecar の `kind`・`name`・`size`・`background`・`model`・`quality` などの値が決まりと違う |
+| `sidecar-template` | `template_id` が決まりと違う（planet は `planet-v1`、creature・background は `<kind>-v<n>` で n ≥ 2）、または同じ kind の中で混在している |
+| `sidecar-prompt` | `prompt` に、今の `assets/prompts/<kind>.txt` の全行（creature・background は加えて必須の語句）が無い。creature は向きの語（D-409 (5)）も見る |
+| `progress-rows` | `--progress` の `## 生成の記録` 節の表が決まりと違う、行数が 100 超、または採用が対象ごとに 1 行でない |
+| `progress-ledger` | `--progress` と `--ledger` の reserved・settled・時刻が合わない |
+| `progress-cost` | 採用の行の `settled usd` が、同名の sidecar の `cost_usd` と一致しない |
+
+`sidecar-prompt` は sidecar に残った生成時の prompt と、検査時点の雛形との突き合わせ。雛形の文を変えたら、すでに採用した素材は版を上げて作り直すまで落ちる。
+
+## 生物の文言の検査
+
+`assets/content/species-*.json` の 18 種の文言を検査する（D-124・D-409 (5)）。`check.ts`・`e032_check.ts` とは別で、ネットワークと API キーを使わない。
+
+```bash
+deno run --no-config --no-lock --allow-read assets/tools/species_check.ts [--content <dir>] [--assets <dir>]
+```
+
+終了コードは 0 = PASS（`PASS 18` を出す）、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--assets` は受け付けるが、PNG の存在は `e032_check.ts` が見るので、今は使わない。
+
+| rule | 違反条件 |
+| --- | --- |
+| `file` | `species-<接頭辞>.json` が無い、または JSON 配列でない |
+| `count` | 惑星ごとの件数が決まり（aquaris 5・sangorum 6・bubbleleaf 7）と違う |
+| `keys` | 項目が `asset`・`number`・`rarity`・`display_name`・`habitat`・`size`・`description` と違う、または型が違う |
+| `number` | 1〜18 の範囲外、重複、昇順でない、位置と合わない、欠番がある |
+| `rarity` | `common`・`rare`・`super_rare` 以外、または通常 → レア → 超レアの順でない |
+| `rarity-count` | 惑星ごとの通常・レア・超レアの件数が決まり（3・1・1／4・1・1／4・2・1）と違う |
+| `asset` | `creature-<接頭辞>-<モチーフ>` の形・位置と合わない、または重複 |
+| `habitat` | 生息地の名前が惑星と違う |
+| `size` | 「約 N cm」「約 N m」の形でない |
+| `display-name` | カタカナ 3〜10 文字でない、標準和名などの禁止語を含む、または重複 |
+| `description` | 40〜80 文字・2 文以内・文末「です。」「ます。」でない、標準和名や性格・感情・セリフを示す語を含む |

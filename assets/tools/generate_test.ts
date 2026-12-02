@@ -185,9 +185,10 @@ async function product(
   equal(result.code, 0, result.stderr);
   const path = result.stdout.trimEnd().split("\n").at(-1)!;
   ok(
-    /^assets\/work\/(hammy|creature|planet|background)-\d{8}-\d{6}-\d{6}\.png$/.test(
-      path,
-    ),
+    /^assets\/work\/(hammy|creature|planet|background)-\d{8}-\d{6}-\d{6}\.png$/
+      .test(
+        path,
+      ),
     path,
   );
   return {
@@ -272,7 +273,9 @@ Deno.test("every kind passes D-400 arguments in order; ledger and sidecar", () =
         name: null,
         prompt: call.prompt,
         template_id: `${kind}-${
-          ({ hammy: "v4", creature: "v2", planet: "v1", background: "v3" })[kind]
+          ({ hammy: "v4", creature: "v2", planet: "v1", background: "v3" })[
+            kind
+          ]
         }`,
         model: "gpt-image-2.5-sunburst",
         size,
@@ -675,7 +678,12 @@ Deno.test("--root without --generator or --dry-run is a usage error", () =>
   }));
 
 Deno.test("planet-v1 and background-v3 templates: format, subject once, background has no scene words", async () => {
-  for (const [kind, id] of [["planet", "planet-v1"], ["background", "background-v3"]]) {
+  for (
+    const [kind, id] of [["planet", "planet-v1"], [
+      "background",
+      "background-v3",
+    ]]
+  ) {
     const text = await Deno.readTextFile(join(prompts, `${kind}.txt`));
     const lines = text.split("\n");
     equal(lines[0], `id: ${id}`);
@@ -684,11 +692,22 @@ Deno.test("planet-v1 and background-v3 templates: format, subject once, backgrou
     ok(text.includes("画像の中に文字・ロゴを入れない"));
   }
   const bg = await Deno.readTextFile(join(prompts, "background.txt"));
-  const common = bg.split("\n").slice(2).filter((l) => !l.includes("{{subject}}")).join("\n");
+  const common = bg.split("\n").slice(2).filter((l) =>
+    !l.includes("{{subject}}")
+  ).join("\n");
   for (const word of ["室内", "水槽", "生き物", "建物", "宇宙", "海", "部屋"]) {
     ok(!common.includes(word), `common text has ${word}`);
   }
-  for (const word of ["深いネイビー〜群青", "真っ黒にはしない", "シアン", "ゴールド", "紫", "柔らかい発光"]) {
+  for (
+    const word of [
+      "深いネイビー〜群青",
+      "真っ黒にはしない",
+      "シアン",
+      "ゴールド",
+      "紫",
+      "柔らかい発光",
+    ]
+  ) {
     ok(bg.includes(word), word);
   }
 });
@@ -696,8 +715,13 @@ Deno.test("planet-v1 and background-v3 templates: format, subject once, backgrou
 Deno.test("planet dry-run builds a planet command", () =>
   sandbox(async (box) => {
     const result = await generate(box, [
-      "--kind", "planet", "--subject", "x", "--dry-run",
-      "--estimate-usd", "0.30",
+      "--kind",
+      "planet",
+      "--subject",
+      "x",
+      "--dry-run",
+      "--estimate-usd",
+      "0.30",
     ]);
     equal(result.code, 0, result.stderr);
     const line = result.stdout.trim();
