@@ -1,0 +1,4669 @@
+[
+ {
+  "name": "once: start_date の日だけ",
+  "rule": {
+   "freq": "once",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-12-02",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "daily interval 1: 毎日",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "daily interval 3: start_date から 3 日おき",
+  "rule": {
+   "freq": "daily",
+   "interval": 3,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "weekly 毎週 水",
+  "rule": {
+   "freq": "weekly",
+   "interval": 1,
+   "weekdays": [
+    3
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-25",
+    "scheduled": false
+   },
+   {
+    "date": "2026-11-26",
+    "scheduled": false
+   },
+   {
+    "date": "2026-11-27",
+    "scheduled": false
+   },
+   {
+    "date": "2026-11-28",
+    "scheduled": false
+   },
+   {
+    "date": "2026-11-29",
+    "scheduled": false
+   },
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "weekly 平日 月〜金",
+  "rule": {
+   "freq": "weekly",
+   "interval": 1,
+   "weekdays": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-28",
+    "scheduled": false
+   },
+   {
+    "date": "2026-11-29",
+    "scheduled": false
+   },
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "weekly 2 週間ごとの 月・水・金",
+  "rule": {
+   "freq": "weekly",
+   "interval": 2,
+   "weekdays": [
+    1,
+    3,
+    5
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-18",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-19",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-20",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-21",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-22",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-24",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-25",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-26",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "weekly start_date が火曜の「毎週 水」は次の水曜から",
+  "rule": {
+   "freq": "weekly",
+   "interval": 1,
+   "weekdays": [
+    3
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-01",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 2 日",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-02",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 第 1 水曜日",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 1,
+   "weekday": 3,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-06",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-10",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 最後の水曜日",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": -1,
+   "weekday": 3,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-27",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-24",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 3 か月ごとの 15 日",
+  "rule": {
+   "freq": "monthly",
+   "interval": 3,
+   "weekdays": null,
+   "month_day": 15,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-15",
+    "scheduled": true
+   },
+   {
+    "date": "2027-04-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-06-15",
+    "scheduled": true
+   },
+   {
+    "date": "2027-09-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-09-15",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "yearly 毎年 12 月 2 日",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 12,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-11-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2028-12-02",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "anytime: start_date 以後は毎日",
+  "rule": {
+   "freq": "anytime",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": true
+   },
+   {
+    "date": "2030-06-15",
+    "scheduled": true
+   },
+   {
+    "date": "2099-12-31",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "start_date より前は出ない（daily）",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-10",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly start_date が規則に合わない（毎月 2 日・start 12/03）は翌月から",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-03",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-03",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "yearly start_date が規則に合わない（毎年 12/1・start 12/02）は翌年から",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 1,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 12,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-12-01",
+    "scheduled": true
+   },
+   {
+    "date": "2027-12-02",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 31 日: 30 日の月は 30 日、2 月は 28/29 日（平年 2027・閏年 2028）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 31,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-01",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-16",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-18",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-21",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-26",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-30",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-04-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-04-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-06-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-06-30",
+    "scheduled": true
+   },
+   {
+    "date": "2028-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-14",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-16",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-18",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-20",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-21",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-22",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-23",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-24",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-25",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-26",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-28",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-29",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 30 日: 2 月は月末（平年 28・閏年 29）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 30,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-01",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2027-01-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-16",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-18",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-21",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-26",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2027-04-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-04-30",
+    "scheduled": true
+   },
+   {
+    "date": "2028-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-14",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-16",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-18",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-20",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-21",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-22",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-23",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-24",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-25",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-26",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-28",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-29",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 29 日: 2 月は月末（平年 28・閏年 29）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 29,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-01",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2027-01-29",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-30",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-16",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-18",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-21",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-26",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2027-04-28",
+    "scheduled": false
+   },
+   {
+    "date": "2027-04-29",
+    "scheduled": true
+   },
+   {
+    "date": "2028-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-14",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-16",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-18",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-20",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-21",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-22",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-23",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-24",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-25",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-26",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-28",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-29",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "yearly 毎年 2 月 29 日: 閏年 2028 は 29 日、平年 2027・2029 は 28 日",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 29,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 2,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2027-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-01",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-28",
+    "scheduled": false
+   },
+   {
+    "date": "2028-02-29",
+    "scheduled": true
+   },
+   {
+    "date": "2028-03-01",
+    "scheduled": false
+   },
+   {
+    "date": "2029-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2029-03-01",
+    "scheduled": false
+   },
+   {
+    "date": "2032-02-29",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "yearly 毎年 2 月 28 日: 閏年も 28 日",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 28,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 2,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2028-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2028-02-29",
+    "scheduled": false
+   },
+   {
+    "date": "2029-02-28",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 第 5 水曜日: 無い月は 1 日も出ない（2027-01 は全日 false）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 5,
+   "weekday": 3,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-16",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-18",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-21",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-26",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-28",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-30",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-16",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-18",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-21",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-26",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-06-30",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 第 5 日曜日（日曜が月末をまたぐ月）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 5,
+   "weekday": 7,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": false
+   },
+   {
+    "date": "2027-05-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-05-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-08-29",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 最後の金曜日: 第 4（2026-12-25）と第 5（2027-01-29）の月",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": -1,
+   "weekday": 5,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-18",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-25",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-29",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-26",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 毎月 第 4 金曜日: 最後でない月がある",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 4,
+   "weekday": 5,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-25",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-22",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-26",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "weekly 2 週間ごとの 日・月（start 水曜。日曜は前の月曜と同じ週）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 2,
+   "weekdays": [
+    1,
+    7
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-18",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-19",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-20",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-21",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-22",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-24",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-25",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-26",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-27",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "weekly 2 週間ごとの 日・月（start が日曜）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 2,
+   "weekdays": [
+    1,
+    7
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-06",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-18",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-19",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-20",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-21",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-22",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-24",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-25",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-26",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-27",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-28",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-29",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-03",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-04",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "weekly 毎週 日曜（start が月曜）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 1,
+   "weekdays": [
+    7
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-07",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-18",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-19",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-20",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-21",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "weekly 3 週間ごとの 火・土（月またぎ・年またぎ）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 3,
+   "weekdays": [
+    2,
+    6
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-15",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-18",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-19",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-20",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-21",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-22",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-24",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-25",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-26",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-27",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-28",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-29",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-05",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-09",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-16",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-18",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-21",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-26",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-28",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-14",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "monthly 2 か月ごと 15 日（start 11 月。年またぎ）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 2,
+   "weekdays": null,
+   "month_day": 15,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-11-10",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-15",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-15",
+    "scheduled": true
+   },
+   {
+    "date": "2027-04-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-05-15",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 2 か月ごと 2 日（start 12 月。年またぎ）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 2,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-04-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-12-02",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 2 か月ごと 第 2 月曜日（start 11 月。年またぎ）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 2,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 2,
+   "weekday": 1,
+   "month": null,
+   "start_date": "2026-11-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-11-09",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-11",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-08",
+    "scheduled": true
+   },
+   {
+    "date": "2027-04-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-05-10",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "monthly 99 か月ごと 2 日（interval の上限）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 99,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2035-02-02",
+    "scheduled": false
+   },
+   {
+    "date": "2035-03-02",
+    "scheduled": true
+   },
+   {
+    "date": "2035-04-02",
+    "scheduled": false
+   },
+   {
+    "date": "2043-06-02",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "yearly 2 年ごと 12 月 2 日",
+  "rule": {
+   "freq": "yearly",
+   "interval": 2,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 12,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-12-02",
+    "scheduled": false
+   },
+   {
+    "date": "2028-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2028-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2029-12-02",
+    "scheduled": false
+   },
+   {
+    "date": "2030-12-02",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "yearly 2 年ごと 1 月 15 日（start 12 月。年またぎ）",
+  "rule": {
+   "freq": "yearly",
+   "interval": 2,
+   "weekdays": null,
+   "month_day": 15,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 1,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2028-01-14",
+    "scheduled": false
+   },
+   {
+    "date": "2028-01-15",
+    "scheduled": true
+   },
+   {
+    "date": "2029-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2030-01-15",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "yearly 毎年 第... 12 月 31 日と 2099 の端",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 31,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 12,
+   "start_date": "2098-12-31",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2098-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2098-12-31",
+    "scheduled": true
+   },
+   {
+    "date": "2099-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2099-12-31",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "daily 範囲の端: start 2000-01-01",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2000-01-01",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "1999-12-31",
+    "scheduled": false
+   },
+   {
+    "date": "2000-01-01",
+    "scheduled": true
+   },
+   {
+    "date": "2000-01-02",
+    "scheduled": true
+   },
+   {
+    "date": "2000-02-29",
+    "scheduled": true
+   },
+   {
+    "date": "2099-12-31",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "daily 99 日ごと（interval の上限）",
+  "rule": {
+   "freq": "daily",
+   "interval": 99,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-03-11",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-06-18",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "until: until の日は出て翌日から出ない（daily）",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": "2026-12-05",
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "until = start_date（daily）",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": "2026-12-02",
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "until: weekly 毎週 水 until 水曜",
+  "rule": {
+   "freq": "weekly",
+   "interval": 1,
+   "weekdays": [
+    3
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": "2026-12-16",
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "until: monthly 毎月 31 日 until 2027-02-28（月末にずれた日も until の日）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 31,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": "2027-02-28",
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-31",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "until: yearly until 2028-12-02",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 12,
+   "start_date": "2026-12-02",
+   "until": "2028-12-02",
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2028-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2028-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2029-12-02",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "until: anytime は until を持たないので代わりに once を確かめる（start_date の日だけ）",
+  "rule": {
+   "freq": "once",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2099-12-31",
+   "until": null,
+   "count": null
+  },
+  "checks": [
+   {
+    "date": "2099-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2099-12-31",
+    "scheduled": true
+   }
+  ]
+ },
+ {
+  "name": "count 3 daily: start_date から 3 日目まで",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 daily interval 2",
+  "rule": {
+   "freq": "daily",
+   "interval": 2,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 daily interval 3",
+  "rule": {
+   "freq": "daily",
+   "interval": 3,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 1 daily: start_date の 1 回だけ",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 1
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 monthly 31 日（start 12 月。2 月の月末も 1 回）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 31,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-04-30",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 monthly 31 日（start 1 月。2 月の月末が 2 回目）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 31,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2027-01-01",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2027-01-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-04-30",
+    "scheduled": false
+   },
+   {
+    "date": "2027-05-31",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 weekly 毎週 水（start 火曜は数えず水曜から 3 回）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 1,
+   "weekdays": [
+    3
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-01",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 weekly 月・水・金（start 水曜）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 1,
+   "weekdays": [
+    1,
+    3,
+    5
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 5 weekly 2 週間ごとの 月・水・金（start 水曜。2 週目の途中で終わる）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 2,
+   "weekdays": [
+    1,
+    3,
+    5
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 5
+  },
+  "checks": [
+   {
+    "date": "2026-11-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-01",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-03",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-04",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-18",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-19",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-20",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-21",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-22",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-24",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-25",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-26",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-27",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-28",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-29",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-11",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 4 weekly 3 週間ごとの 日・月（start 日曜）",
+  "rule": {
+   "freq": "weekly",
+   "interval": 3,
+   "weekdays": [
+    1,
+    7
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-06",
+   "until": null,
+   "count": 4
+  },
+  "checks": [
+   {
+    "date": "2026-12-05",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-06",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-07",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-08",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-10",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-11",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-12",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-13",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-14",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-17",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-18",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-19",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-20",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-21",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-22",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-23",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-24",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-25",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-26",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-27",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-28",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-29",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-01",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-03",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-04",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-05",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-06",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-07",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-08",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-09",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-10",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-11",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-12",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-14",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-16",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-17",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-18",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-19",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-20",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-21",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-22",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-23",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-24",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-26",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-27",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-28",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-29",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-30",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-31",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 weekly 2 週間ごと 水",
+  "rule": {
+   "freq": "weekly",
+   "interval": 2,
+   "weekdays": [
+    3
+   ],
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-09",
+    "scheduled": false
+   },
+   {
+    "date": "2026-12-16",
+    "scheduled": true
+   },
+   {
+    "date": "2026-12-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-13",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-27",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 monthly 15 日（start 12/20。start 前の 12/15 は数えない）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 15,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-20",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2026-12-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-15",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-15",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 monthly 第 5 水曜日（無い月は数えない）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 5,
+   "weekday": 3,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2026-12-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-31",
+    "scheduled": true
+   },
+   {
+    "date": "2027-06-30",
+    "scheduled": false
+   },
+   {
+    "date": "2027-09-29",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 3 monthly 第 5 水曜日 2 か月ごと（start 12 月）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 2,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 5,
+   "weekday": 3,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 3
+  },
+  "checks": [
+   {
+    "date": "2026-12-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-31",
+    "scheduled": false
+   },
+   {
+    "date": "2027-06-30",
+    "scheduled": true
+   },
+   {
+    "date": "2027-08-25",
+    "scheduled": false
+   },
+   {
+    "date": "2027-12-29",
+    "scheduled": true
+   },
+   {
+    "date": "2028-03-29",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 monthly 最後の金曜日",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": -1,
+   "weekday": 5,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2026-12-25",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-29",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-26",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 monthly 第 1 水曜日（start 12/02 は第 1 水曜日。start 当日から数える）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 1,
+   "weekday": 3,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-01-06",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 monthly 第 1 水曜日（start 12/03。start 前の 12/02 は数えない）",
+  "rule": {
+   "freq": "monthly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": 1,
+   "weekday": 3,
+   "month": null,
+   "start_date": "2026-12-03",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-06",
+    "scheduled": true
+   },
+   {
+    "date": "2027-02-03",
+    "scheduled": true
+   },
+   {
+    "date": "2027-03-03",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 yearly 12 月 2 日",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 2,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 12,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2027-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2028-12-02",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 yearly 2 月 29 日（平年は 28 日も 1 回）",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 29,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 2,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2027-02-28",
+    "scheduled": true
+   },
+   {
+    "date": "2028-02-29",
+    "scheduled": true
+   },
+   {
+    "date": "2029-02-28",
+    "scheduled": false
+   },
+   {
+    "date": "2032-02-29",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 2 yearly 1 月 15 日（start 12 月。start 前の年は数えない）",
+  "rule": {
+   "freq": "yearly",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": 15,
+   "week_of_month": null,
+   "weekday": null,
+   "month": 1,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 2
+  },
+  "checks": [
+   {
+    "date": "2026-01-15",
+    "scheduled": false
+   },
+   {
+    "date": "2027-01-15",
+    "scheduled": true
+   },
+   {
+    "date": "2028-01-15",
+    "scheduled": true
+   },
+   {
+    "date": "2029-01-15",
+    "scheduled": false
+   }
+  ]
+ },
+ {
+  "name": "count 999 daily（上限。start から 999 日目まで）",
+  "rule": {
+   "freq": "daily",
+   "interval": 1,
+   "weekdays": null,
+   "month_day": null,
+   "week_of_month": null,
+   "weekday": null,
+   "month": null,
+   "start_date": "2026-12-02",
+   "until": null,
+   "count": 999
+  },
+  "checks": [
+   {
+    "date": "2026-12-02",
+    "scheduled": true
+   },
+   {
+    "date": "2029-08-26",
+    "scheduled": true
+   },
+   {
+    "date": "2029-08-27",
+    "scheduled": false
+   },
+   {
+    "date": "2029-08-28",
+    "scheduled": false
+   }
+  ]
+ }
+]
