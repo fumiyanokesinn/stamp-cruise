@@ -110,3 +110,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-031 | PMO の make verify 全体 PASS（f8631a5、assets PASS）→ QA 起動 | -
 - 2026-12-02 | 監査 1300 | 再発違反 C-18 ×2 に対処: (E-010-be QA の D-408) QA の設計判断は evidence/E-xxx/qa-decisions.md に書く決まりにした（D-090）。稼働中の QA（E-010-be・E-031・以後）に周知。(E-031 asset PM の evidence/E-031/ 書き込み) PM の証拠は progress か worker_done へ（D-090）、E-031 の QA に実台帳で照合し直すよう指示。機械的な検査は H-078 | -
 - 2026-12-02 | E-010-be | QA PASS（qa/E-010-be-89c80cbb 412cd7b、受入 pgTAP 6 本・mutation 6 種検出・824 件、rls-attacker は他家族の経路なし）。main が先に進んでいるので QA に取り込み＋再判定を依頼（E-002-be と同じ扱い）。client_id の全家族一意による存在の推測は契約どおりとして受け入れる | 再判定 → approve → ship
+- 2026-12-02 | E-010-be | main 取り込み後の再判定 PASS（qa/E-010-be-89c80cbb e96809f、824 件。supabase/ の追加は QA の受入テストだけ）→ approve A-023 → ship 中。orca-review・mutation・signup の確認は取り込み前の 89c80cb に対するもの。E-002-ios の修正版 77338c3 は PMO の make verify を実行中 | ship 完了 → backend 枠に E-011-be
