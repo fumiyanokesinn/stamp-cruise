@@ -10,7 +10,7 @@ enum RoutineEditorKit {
         static let cancel = "キャンセル"
         static let nameField = "名前"
         static let startDate = "開始日"
-        static let timeOfDay = "時間帯"
+        static let timeOfDay = "時間帯（任意）"
         static let timeSet = "時間帯を決める"
         static let timeClear = "なし"
         static let timeSuffix = "ごろ"
@@ -193,6 +193,7 @@ struct RoutineEditorView: View {
 
     @State private var page = Page.editor
     @State private var isConfirmingDelete = false
+    @State private var isRepeatExpanded = false
 
     var body: some View {
         ZStack {
@@ -330,7 +331,7 @@ struct RoutineEditorView: View {
         } else {
             Button { store.setTimeOfDay("08:00") } label: {
                 HStack {
-                    Text(RoutineEditorKit.Label.timeSet)
+                    Text(RoutineEditorKit.Label.timeOfDay)
                         .font(Theme.font(.body))
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
@@ -342,6 +343,8 @@ struct RoutineEditorView: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(RoutineEditorKit.Label.timeOfDay)
+            .accessibilityHint(RoutineEditorKit.Label.timeSet)
             .accessibilityIdentifier("routine.timeToggle")
         }
     }
@@ -386,21 +389,43 @@ struct RoutineEditorView: View {
 
     private var repeatPanel: some View {
         RoutineEditorKit.Panel {
-            RoutineEditorKit.Row {
-                VStack(alignment: .leading, spacing: 4) {
-                    labelText(RoutineEditorKit.Label.repeatTitle)
-                    Text(store.summary)
-                        .font(Theme.font(.subheadline))
-                        .foregroundStyle(Theme.cyan)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityIdentifier("routine.repeatButton")
+            RoutineEditorKit.Row(showsDivider: isRepeatExpanded) {
+                Button { isRepeatExpanded.toggle() } label: {
+                    labeled(RoutineEditorKit.Label.repeatTitle) {
+                        HStack(spacing: 8) {
+                            Text(store.summary)
+                                .font(Theme.font(.subheadline))
+                                .foregroundStyle(Theme.cyan)
+                                .multilineTextAlignment(.trailing)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Image(systemName: isRepeatExpanded ? "chevron.up" : "chevron.down")
+                                .font(Theme.iconFont(.subheadline))
+                                .foregroundStyle(Theme.cyan)
+                        }
+                    }
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(RoutineEditorKit.Label.repeatTitle)
+                .accessibilityValue(store.summary)
+                .accessibilityIdentifier("routine.repeatButton")
             }
 
+            if isRepeatExpanded { repeatChoices }
+        }
+    }
+
+    @ViewBuilder
+    private var repeatChoices: some View {
+        Group {
             ForEach(Array(store.presets.enumerated()), id: \.offset) { _, preset in
                 let isSelected = store.selectedPreset == preset
                 RoutineEditorKit.Row {
-                    Button { store.selectPreset(preset) } label: {
+                    Button {
+                        store.selectPreset(preset)
+                        isRepeatExpanded = false
+                    } label: {
                         choiceLabel(preset.title, isSelected: isSelected)
                     }
                     .buttonStyle(.plain)
@@ -410,7 +435,10 @@ struct RoutineEditorView: View {
             }
 
             RoutineEditorKit.Row(showsDivider: false) {
-                Button { page = .custom } label: {
+                Button {
+                    isRepeatExpanded = false
+                    page = .custom
+                } label: {
                     choiceLabel(RoutineText.custom, isSelected: store.selectedPreset == nil, showsChevron: true)
                 }
                 .buttonStyle(.plain)

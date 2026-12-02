@@ -42,9 +42,8 @@ struct HomeScreen: View {
             ZStack {
                 SpaceBackground()
                     .ignoresSafeArea()
-                RoutineListView(gateway: gateway, onClose: { isShowingRoutines = false }) { _, _, _ in
-                    // 作業 6 で RoutineEditorView に替える仮の空の画面
-                    Color.clear
+                RoutineListView(gateway: gateway, onClose: { isShowingRoutines = false }) { store, onClose, onDuplicate in
+                    RoutineEditorView(store: store, onClose: onClose, onDuplicate: onDuplicate)
                 }
             }
         }
