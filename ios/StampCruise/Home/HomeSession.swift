@@ -40,11 +40,27 @@ final class HomeSession {
         self.signIn = signIn
     }
 
-    convenience init(configuration: LaunchConfiguration) {
+    /// 時計（now・sleep）は HomeStore と HomeSession の両方に同じものを渡す
+    convenience init(configuration: LaunchConfiguration, clock: AppClock = .system) {
         let client = SupabaseBackend.makeClient(url: configuration.url, key: configuration.key)
-        self.init(store: HomeStore(gateway: SupabaseHomeGateway(client: client))) {
+        self.init(
+            store: HomeStore(gateway: SupabaseHomeGateway(client: client), now: clock.now),
+            now: clock.now,
+            sleep: clock.sleep
+        ) {
             try await SupabaseBackend.signIn(client, email: configuration.email, password: configuration.password)
         }
+    }
+
+    /// 日付の見張りを張り直す条件。変わり目かサインインの状態が変わったら張り直す
+    /// （「もう一度」で signingIn を通ると見張りは止まるので、signedIn に戻ったときに張り直す必要がある）
+    struct WatchKey: Equatable {
+        let nextDayStart: Date?
+        let signInState: SignInState
+    }
+
+    var watchKey: WatchKey {
+        WatchKey(nextDayStart: store.nextDayStart, signInState: signInState)
     }
 
     /// 画面に出す状態。サインインの途中と失敗は、読み込み中・オフラインと同じ見せ方にする。

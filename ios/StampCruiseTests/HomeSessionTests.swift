@@ -149,6 +149,56 @@ final class HomeSessionTests: XCTestCase {
         XCTAssertEqual(session.store.today, FamilyDay(isoDate: "2026-12-02"))
     }
 
+    func testWatchKeyChangesThroughSignInSoRetryRestartsTheWatch() async {
+        // 見張りは .task(id: watchKey) で張る。「もう一度」で signingIn を通ると見張りは止まるので、
+        // 変わり目が同じままでも signedIn に戻ったときに key が変わって張り直されること
+        let now = Date(timeIntervalSince1970: 1_796_094_000)
+        let gateway = ScriptedHomeGateway(days: ["2026-12-01"])
+        let keys = KeyRecorder()
+        var session: HomeSession!
+        session = HomeSession(store: HomeStore(gateway: gateway, now: { now }), now: { now }, signIn: {
+            keys.record(session.watchKey)
+        })
+        await session.start()
+        let firstKey = session.watchKey
+        XCTAssertEqual(firstKey.signInState, .signedIn)
+        XCTAssertNotNil(firstKey.nextDayStart)
+
+        await session.start()
+
+        let afterRetry = session.watchKey
+        XCTAssertEqual(afterRetry, firstKey)
+        XCTAssertEqual(keys.values.map(\.signInState), [.signingIn, .signingIn])
+        XCTAssertNotEqual(keys.values[1], firstKey, "サインイン中は key が変わり、見張りが止まる")
+        XCTAssertNotEqual(keys.values[1], afterRetry, "サインインから戻ったら key が変わり、見張りが張り直される")
+    }
+
+    func testWatchStopsWhileSigningInAndResumesWhenWatchedAgain() async {
+        let now = Date(timeIntervalSince1970: 1_796_094_000)
+        let gateway = ScriptedHomeGateway(days: ["2026-12-01", "2026-12-01", "2026-12-02"])
+        let sleeps = SleepRecorder(cancelOnCall: 3)
+        var session: HomeSession!
+        var duringSignIn: [Duration] = []
+        session = HomeSession(
+            store: HomeStore(gateway: gateway, now: { now }),
+            now: { now },
+            sleep: { try await sleeps.sleep($0) },
+            signIn: {
+                // サインイン中の見張りは何も待たずに終わる
+                await session.watchDayChange()
+                duringSignIn = sleeps.durations
+            }
+        )
+        await session.start()
+        XCTAssertTrue(duringSignIn.isEmpty)
+
+        // サインインから戻った後の見張り（.task の張り直し）は変わり目まで待てる
+        await session.watchDayChange()
+
+        XCTAssertEqual(sleeps.durations.first, .seconds(57_600))
+        XCTAssertEqual(session.store.today, FamilyDay(isoDate: "2026-12-02"))
+    }
+
     func testWatchDoesNothingBeforeSignInOrLoad() async {
         let sleeps = SleepRecorder(cancelOnCall: 1)
         let session = HomeSession(
@@ -241,6 +291,17 @@ private final class SleepRecorder: @unchecked Sendable {
             return recorded.count
         }
         if count >= cancelOnCall { throw CancellationError() }
+    }
+}
+
+private final class KeyRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recorded: [HomeSession.WatchKey] = []
+
+    var values: [HomeSession.WatchKey] { lock.withLock { recorded } }
+
+    func record(_ key: HomeSession.WatchKey) {
+        lock.withLock { recorded.append(key) }
     }
 }
 

@@ -14,8 +14,8 @@ struct HomeScreen: View {
                     await session.start()
                 }
             }
-            // 日付の変わり目の見張り。画面にいる間だけ動き、変わり目が更新されたら張り直す
-            .task(id: session.store.nextDayStart) {
+            // 日付の変わり目の見張り。画面にいる間だけ動き、変わり目かサインインの状態が変わったら張り直す
+            .task(id: session.watchKey) {
                 await session.watchDayChange()
             }
             .onChange(of: scenePhase) { _, phase in
