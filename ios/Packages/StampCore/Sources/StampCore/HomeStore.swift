@@ -29,6 +29,16 @@ public final class HomeStore {
     private var sending: Set<SlotKey> = []
     /// 通信に失敗した押印の client_id。同じ丸の次の tap で再送する
     private var pendingClientIds: [SlotKey: UUID] = [:]
+    /// 押印が成功した順の番号と、成功した押印の記録。読み直しの応答が押印のコミット前の状態でも、
+    /// 読み直しを始めた後に成功した押印を消さないために使う
+    private var stampEpoch = 0
+    private var stampLog: [SucceededStamp] = []
+
+    private struct SucceededStamp {
+        let epoch: Int
+        let key: SlotKey
+        let date: FamilyDay
+    }
 
     private let gateway: any HomeGateway
     private let makeClientId: @Sendable () -> UUID
@@ -52,8 +62,9 @@ public final class HomeStore {
     public func load() async {
         phase = .loading
         notice = nil
+        let epoch = stampEpoch
         do {
-            apply(try await gateway.loadHome())
+            apply(try await gateway.loadHome(), requestedAt: epoch)
         } catch {
             phase = .offline
         }
@@ -62,8 +73,9 @@ public final class HomeStore {
     /// 表示を変えずに今日の一覧を読み直す（.loading を挟まない）。
     /// 失敗しても表示はそのまま。ただし日付の変わり目を過ぎていたら、古い一覧を見せ続けないよう .offline にする
     public func refresh() async {
+        let epoch = stampEpoch
         do {
-            apply(try await gateway.loadHome())
+            apply(try await gateway.loadHome(), requestedAt: epoch)
         } catch {
             if isPastDayStart {
                 phase = .offline
@@ -76,7 +88,7 @@ public final class HomeStore {
         return now() >= nextDayStart
     }
 
-    private func apply(_ data: HomeData) {
+    private func apply(_ data: HomeData, requestedAt epoch: Int) {
         let snapshot = HomeSnapshot.build(from: data)
         // 前の日の client_id を新しい日に送ると client_id_conflict になる
         if data.today != today {
@@ -91,6 +103,11 @@ public final class HomeStore {
                 .filter { $0.date == data.today.isoDate }
                 .map { SlotKey(routineId: $0.routineId, memberId: $0.memberId) }
         )
+        // 読み直しを始めた後に成功した押印は、応答の今日が同じなら消さない（日付が変わっていれば前日の分は残さない）
+        stampLog.removeAll { $0.date != data.today }
+        for entry in stampLog where entry.epoch > epoch {
+            stamped.insert(entry.key)
+        }
         phase = snapshot.rows.isEmpty ? .empty(data.today) : .loaded(snapshot)
     }
 
@@ -111,6 +128,8 @@ public final class HomeStore {
             // 送信中に日付が変わったら、前の日の成功は今日の丸に付けない（読み直した状態のまま）
             if today == date {
                 stamped.insert(key)
+                stampEpoch += 1
+                stampLog.append(SucceededStamp(epoch: stampEpoch, key: key, date: date))
             }
             pendingClientIds[key] = nil
         } catch {
