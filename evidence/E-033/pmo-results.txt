@@ -1,0 +1,32 @@
+PMO が 402292d の worktree で audio_check.ts を 1 回実行（README の指定の形。最初の 1 回は権限の指定不足でエラー）
+MEASURE assets/audio/se/stamp.caf duration_s=0.616 size_bytes=58430 peak_dbfs=-2.33 rms_dbfs=-17.10 lead_silence_ms=0.00 bitrate_kbps=705.60 channels=1 sample_rate=44100
+MEASURE assets/audio/se/alldone.caf duration_s=2.287 size_bytes=205850 peak_dbfs=-2.00 rms_dbfs=-23.37 lead_silence_ms=0.00 bitrate_kbps=705.60 channels=1 sample_rate=44100
+MEASURE assets/audio/se/arrival.caf duration_s=2.691 size_bytes=241476 peak_dbfs=-2.00 rms_dbfs=-21.57 lead_silence_ms=0.00 bitrate_kbps=705.60 channels=1 sample_rate=44100
+MEASURE assets/audio/se/discovery.caf duration_s=1.806 size_bytes=163396 peak_dbfs=-2.26 rms_dbfs=-21.99 lead_silence_ms=0.00 bitrate_kbps=705.60 channels=1 sample_rate=44100
+MEASURE assets/audio/se/tap.caf duration_s=0.087 size_bytes=11794 peak_dbfs=-2.23 rms_dbfs=-15.55 lead_silence_ms=0.00 bitrate_kbps=705.60 channels=1 sample_rate=44100
+MEASURE assets/audio/bgm/lounge.m4a duration_s=147.600 size_bytes=2982233 peak_dbfs=-8.77 rms_dbfs=-23.57 bitrate_kbps=160.02 channels=2 sample_rate=44100
+MEASURE assets/audio/bgm/voyage.m4a duration_s=104.724 size_bytes=2120301 peak_dbfs=-8.19 rms_dbfs=-24.59 bitrate_kbps=159.99 channels=2 sample_rate=44100
+PASS
+== git diff --stat origin/main...402292d
+ assets/README.md              |  13 +
+ assets/audio/LICENSES.json    | 102 +++++++
+ assets/audio/bgm/lounge.m4a   | Bin 0 -> 2982233 bytes
+ assets/audio/bgm/voyage.m4a   | Bin 0 -> 2120301 bytes
+ assets/audio/se/alldone.caf   | Bin 0 -> 205850 bytes
+ assets/audio/se/arrival.caf   | Bin 0 -> 241476 bytes
+ assets/audio/se/discovery.caf | Bin 0 -> 163396 bytes
+ assets/audio/se/stamp.caf     | Bin 0 -> 58430 bytes
+ assets/audio/se/tap.caf       | Bin 0 -> 11794 bytes
+ assets/tools/audio_check.ts   | 659 ++++++++++++++++++++++++++++++++++++++++++
+ 10 files changed, 774 insertions(+)
+== ls
+assets/audio/LICENSES.json
+assets/audio/bgm/lounge.m4a
+assets/audio/bgm/voyage.m4a
+assets/audio/se/alldone.caf
+assets/audio/se/arrival.caf
+assets/audio/se/discovery.caf
+assets/audio/se/stamp.caf
+assets/audio/se/tap.caf
+== export に音
+0
