@@ -5,6 +5,7 @@ struct HomeScreen: View {
     let session: HomeSession
 
     @Environment(\.scenePhase) private var scenePhase
+    @State private var isShowingRoutines = false
 
     var body: some View {
         content
@@ -23,6 +24,30 @@ struct HomeScreen: View {
                     Task { await session.refresh() }
                 }
             }
+            .fullScreenCover(isPresented: $isShowingRoutines, onDismiss: {
+                Task { await session.refresh() }
+            }) {
+                routineList
+            }
+    }
+
+    /// 歯車の入口は、サインイン済みで routineGateway があるときだけ
+    private var settingsAction: (() -> Void)? {
+        guard session.signInState == .signedIn, session.routineGateway != nil else { return nil }
+        return { isShowingRoutines = true }
+    }
+
+    @ViewBuilder private var routineList: some View {
+        if let gateway = session.routineGateway {
+            ZStack {
+                SpaceBackground()
+                    .ignoresSafeArea()
+                RoutineListView(gateway: gateway, onClose: { isShowingRoutines = false }) { _, _, _ in
+                    // 作業 6 で RoutineEditorView に替える仮の空の画面
+                    Color.clear
+                }
+            }
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -49,7 +74,7 @@ struct HomeScreen: View {
             }
         case .loaded(let snapshot):
             if let today = session.store.today {
-                HomeDayView(today: today) {
+                HomeDayView(today: today, openSettings: settingsAction) {
                     ForEach(snapshot.rows.filter { $0.section == .scheduled }, id: \.routineId) { row in
                         RoutineRowView(row: row, store: session.store) { key in
                             Task { await session.tap(key) }
@@ -77,7 +102,7 @@ struct HomeScreen: View {
                 }
             }
         case .empty(let today):
-            HomeDayView(today: today) {
+            HomeDayView(today: today, openSettings: settingsAction) {
                 Text(HomeText.empty)
                     .font(Theme.font(.body))
                     .foregroundStyle(.white)
@@ -95,22 +120,39 @@ struct HomeScreen: View {
 /// 日付の見出しと「今日のやること」パネル。
 private struct HomeDayView<Content: View>: View {
     let today: FamilyDay
+    let openSettings: (() -> Void)?
     @ViewBuilder let content: Content
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                IconHeading {
-                    Image(systemName: "calendar")
-                        .font(Theme.iconFont(.title2))
-                        .foregroundStyle(Theme.cyan)
-                        .accessibilityHidden(true)
-                } title: {
-                    Text(today.heading)
-                        .font(Theme.font(.title2))
-                        .accessibilityIdentifier("home.dateHeading")
+                HStack(alignment: .top, spacing: 12) {
+                    IconHeading {
+                        Image(systemName: "calendar")
+                            .font(Theme.iconFont(.title2))
+                            .foregroundStyle(Theme.cyan)
+                            .accessibilityHidden(true)
+                    } title: {
+                        Text(today.heading)
+                            .font(Theme.font(.title2))
+                            .accessibilityIdentifier("home.dateHeading")
+                    }
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                    if let openSettings {
+                        Button(action: openSettings) {
+                            Image(systemName: "gearshape")
+                                .font(Theme.iconFont(.title2))
+                                .foregroundStyle(Theme.cyan)
+                                .frame(minWidth: 44, minHeight: 44)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(RoutineText.listTitle)
+                        .accessibilityIdentifier("home.settingsButton")
+                    }
                 }
-                .foregroundStyle(.white)
 
                 VStack(alignment: .leading, spacing: 12) {
                     IconHeading {
