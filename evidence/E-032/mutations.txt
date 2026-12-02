@@ -1,0 +1,21 @@
+OK   壊さない（通るはず） → 
+OK   C1 export が 1 枚無い → error: AssertionError: export/creature/aquaris-ray
+MISS C1 余計な PNG (rc=0)
+OK   C1 export が source と違う → error: AssertionError: creature/aquaris-fish: export が source と同じ
+OK   C1/C6 背景が透過・寸法違い → error: AssertionError: background/space
+OK   C6 生物の背景が透けていない → error: AssertionError: creature/aquaris-ray: 四隅 alpha 255
+OK   C6 体が画像の端で切れる → error: AssertionError: creature/aquaris-ray: 外周に不透明な画素
+OK   C2 sidecar のキーが欠ける → error: AssertionError: creature/aquaris-ray
+OK   C2 雛形 id が混ざる → error: AssertionError: creature: 雛形 id は 1 つ
+OK   C2 雛形が古い → error: AssertionError: background/space: background-v1
+OK   C2 向きの記述が違う → error: AssertionError: creature/aquaris-ray: 向き
+OK   C2 発光の記述が無い → error: AssertionError: creature/aquaris-ray: prompt に「発光は被写体の内側だけ」
+OK   C2 場面の語が無い → error: AssertionError: background/lounge: 場面に「ソファ」
+OK   C4 番号が重なる → error: AssertionError: sangorum[0]
+OK   C4 レア度が違う → error: AssertionError: bubbleleaf[4]
+OK   C4 生息地が違う → error: AssertionError: aquaris[0]
+OK   C5 名前に禁止語 → error: AssertionError: ミルフグン に禁止語「フグ」
+OK   C4 名前が重なる → error: AssertionError: 名前が重ならない
+OK   C5 説明に標準和名 → error: AssertionError: ミルフィン: 標準和名「ミズクラゲ」
+OK   C4 説明が短い → error: AssertionError: ミルフィン: description 5 文字
+OK   C9 planet の元画像が無い → error: AssertionError: NG planet/aquaris.png missing-source source の png がありません

@@ -1,0 +1,28 @@
+# sc-spec-1.1 の再現（assets のコピーで実行。素材は変えていない）
+## (1) creature.txt に 1 文足して creature-v3 にする: 違反 18 件
+file-set files=78/78
+sidecar count=26/26
+template creature creature-v2×18
+template background background-v3×5
+template planet planet-v1×3
+progress 未検査（--progress と --ledger なし）
+NG source/creature/aquaris-fish.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/aquaris-jellyfish.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/aquaris-shrimp.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/aquaris-garden-eel.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/aquaris-ray.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/sangorum-clownfish.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/sangorum-butterflyfish.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/sangorum-crab.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/sangorum-nudibranch.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/sangorum-seahorse.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/sangorum-seadragon.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/bubbleleaf-pufferfish.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/bubbleleaf-flyingfish.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/bubbleleaf-clione.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/bubbleleaf-shell.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/bubbleleaf-comb-jelly.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/bubbleleaf-man-o-war.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+NG source/creature/bubbleleaf-siphonophore.json sidecar-prompt 雛形の必須項目がありません: 「キャラクター化しない。目は小さくする。」
+## (2) source/decoration を足す
+NG source/decoration file-set 余計なファイルです

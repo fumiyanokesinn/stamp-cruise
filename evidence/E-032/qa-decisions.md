@@ -4,7 +4,7 @@
 
 - テストを足す前の状態: verify-static・verify-assets とも PASS（183 件、画像 33 枚）。足した後（b40bfe9）も PASS（191 件）。全体は CI で確認（D-091）
 - 受入テストは実装の e032_check・species_check・lib/png・kinds を import しない
-- 受入テストの直し 2 回: 最初の版（b40bfe9）は素材の種類のフォルダとファイルの集合を固定していた。後で素材が増えると落ちるので外した（defc368、2856b03）。「余計なファイルが無い」は最初の版の合格を一回限りの証拠とする（E-032_qa_acceptance_test.full.ts.txt）
+- 受入テストの直し 3 回: 最初の版（b40bfe9）は素材の種類のフォルダとファイルの集合を固定していた。後で素材が増えると落ちるので外した（defc368、2856b03、f54a945）。「余計なファイルが無い」は最初の版の合格を一回限りの証拠とする（E-032_qa_acceptance_test.full.ts.txt）
 - 壊したデータの試験: 最初の版は 20 通りを全部見つけた。最後の版は 19 通り。残る 1 つ（余計な PNG）は、わざと見ない
 - 条件 3: 台帳は Read で読み、49〜122 行の call・時刻・金額を書き写して照合した（excerpt.py）。表 37 行・台帳 37 回・採用 26 件が一致、確定の合計 2.082247 USD。書き写しなので、台帳のファイルそのものを読むプログラムでは照合していない
 - 条件 10: 変更したファイルは全部、決められた場所の中。既存テストの差分は読んだ。planet の追加と雛形の版の変更だけで、確認を弱めた所は見つからなかった
@@ -18,5 +18,8 @@
 - imo 6 件: logic-1.1〜1.3、security-1.1、sc-negative-1.1・1.2
 - 反証の結果: Codex（round 2）・Claude（round 3）とも upheld。採否の記録（decide）と gate は回していない（QA は修正しない。must が残れば gate を待たずに FAIL）
 - D-092 (1) の原文は「特定の Mac・コミットに依存する受入テスト」。「台帳」は QA の brief の言葉で、D-092 には無い（Claude の反証役の指摘）
-- 最終版（2856b03）で verify-static・verify-assets とも PASS（191 件、画像 33 枚）。main は 6687378 で取り込み済み
+- 最終版（f54a945。C9 の総数の固定も外した）で verify-static・verify-assets とも PASS（191 件、画像 33 枚）。main は 6687378 で取り込み済み
 - 見た目の判定の詳細: visual-qa.md。確認に使った一覧画像: sheets/
+- レア度と番号の正解は docs/spec.md 117〜119 行（05）で確認した。QA のテストと一致
+- 決定が loop に入った時刻（decisions.md の git log）: D-124 は 09:03、D-409 は 13:44、D-413 は 14:41。最初の生成は 13:46
+- 一回限りの検査の出力: files.txt・diff-scope.txt・ledger-check.txt・mutations.txt・sc-spec-1.1.txt

@@ -1,11 +1,11 @@
-[90m3:22PM[0m [32mINF[0m [1m764 commits scanned.[0m
-[90m3:22PM[0m [32mINF[0m [1mscanned ~5896218 bytes (5.90 MB) in 442ms[0m
-[90m3:22PM[0m [32mINF[0m [1mno leaks found[0m
-[90m3:22PM[0m [32mINF[0m [1mscanned ~1374736 bytes (1.37 MB) in 83.1ms[0m
-[90m3:22PM[0m [32mINF[0m [1mno leaks found[0m
+[90m3:29PM[0m [32mINF[0m [1m772 commits scanned.[0m
+[90m3:29PM[0m [32mINF[0m [1mscanned ~5986635 bytes (5.99 MB) in 641ms[0m
+[90m3:29PM[0m [32mINF[0m [1mno leaks found[0m
+[90m3:29PM[0m [32mINF[0m [1mscanned ~1374691 bytes (1.37 MB) in 62.8ms[0m
+[90m3:29PM[0m [32mINF[0m [1mno leaks found[0m
 ...............................................
 ----------------------------------------------------------------------
-Ran 47 tests in 1.159s
+Ran 47 tests in 1.194s
 
 OK
   PASS ci-wait: a (exit=0, rerun=1)
@@ -24,43 +24,43 @@ OK
   has-new-activity self-test: ok
 harness self-test: ok
 RESULT static PASS 
-bad target (.DS_Store) changes nothing ... [0m[32mok[0m [0m[38;5;245m(336ms)[0m
-bad target (subdirectory) changes nothing ... [0m[32mok[0m [0m[38;5;245m(338ms)[0m
-bad target (symlinked file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(424ms)[0m
-bad target (dangling symlinked file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(352ms)[0m
-bad target (symlinked imageset) changes nothing ... [0m[32mok[0m [0m[38;5;245m(328ms)[0m
-bad target (regular file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(325ms)[0m
-bad target (name differing only in case) changes nothing ... [0m[32mok[0m [0m[38;5;245m(341ms)[0m
-catalog must be an existing real .xcassets directory ... [0m[32mok[0m [0m[38;5;245m(177ms)[0m
-relative paths and a trailing slash are accepted ... [0m[32mok[0m [0m[38;5;245m(91ms)[0m
-usage errors exit 2 and change nothing ... [0m[32mok[0m [0m[38;5;245m(261ms)[0m
-empty or absent export succeeds with 対象なし ... [0m[32mok[0m [0m[38;5;245m(59ms)[0m
-a missing or non-directory --assets fails and changes nothing ... [0m[32mok[0m [0m[38;5;245m(53ms)[0m
-keeps each NG line on one line for names with newlines ... [0m[32mok[0m [0m[38;5;245m(32ms)[0m
+bad target (.DS_Store) changes nothing ... [0m[32mok[0m [0m[38;5;245m(398ms)[0m
+bad target (subdirectory) changes nothing ... [0m[32mok[0m [0m[38;5;245m(412ms)[0m
+bad target (symlinked file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(372ms)[0m
+bad target (dangling symlinked file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(359ms)[0m
+bad target (symlinked imageset) changes nothing ... [0m[32mok[0m [0m[38;5;245m(393ms)[0m
+bad target (regular file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(404ms)[0m
+bad target (name differing only in case) changes nothing ... [0m[32mok[0m [0m[38;5;245m(425ms)[0m
+catalog must be an existing real .xcassets directory ... [0m[32mok[0m [0m[38;5;245m(218ms)[0m
+relative paths and a trailing slash are accepted ... [0m[32mok[0m [0m[38;5;245m(152ms)[0m
+usage errors exit 2 and change nothing ... [0m[32mok[0m [0m[38;5;245m(276ms)[0m
+empty or absent export succeeds with 対象なし ... [0m[32mok[0m [0m[38;5;245m(71ms)[0m
+a missing or non-directory --assets fails and changes nothing ... [0m[32mok[0m [0m[38;5;245m(68ms)[0m
+keeps each NG line on one line for names with newlines ... [0m[32mok[0m [0m[38;5;245m(39ms)[0m
 [0m[38;5;245mrunning 1 test from ./assets/tools/lib/report_test.ts[0m
-ngLine replaces CR and LF in both path and message ... [0m[32mok[0m [0m[38;5;245m(204µs)[0m
+ngLine replaces CR and LF in both path and message ... [0m[32mok[0m [0m[38;5;245m(218µs)[0m
 [0m[38;5;245mrunning 19 tests from ./assets/tools/species_check_test.ts[0m
-本物の 3 ファイルは違反なし ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
-本物のデータ: 18 種・number 1〜18・文言の長さ ... [0m[32mok[0m [0m[38;5;245m(430µs)[0m
-file: ファイルなし・JSON 不正・配列でない ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
-keys: 余計なキー・欠け・型 ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
-count: 件数 ... [0m[32mok[0m [0m[38;5;245m(874µs)[0m
-number: 範囲外・重複・順序・欠け ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
-rarity: 値・順序・内訳 ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
-asset: 接頭辞・名前・重複 ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
-habitat: 惑星と違う値 ... [0m[32mok[0m [0m[38;5;245m(842µs)[0m
-size: 形式 ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
-display-name: 文字種・長さ・重複・禁止語 ... [0m[32mok[0m [0m[38;5;245m(7ms)[0m
-description: 長さ・文末・文数・標準和名・性格感情 ... [0m[32mok[0m [0m[38;5;245m(7ms)[0m
-CLI: 終了コード 0 / 1 / 2 ... [0m[32mok[0m [0m[38;5;245m(77ms)[0m
+本物の 3 ファイルは違反なし ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+本物のデータ: 18 種・number 1〜18・文言の長さ ... [0m[32mok[0m [0m[38;5;245m(642µs)[0m
+file: ファイルなし・JSON 不正・配列でない ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+keys: 余計なキー・欠け・型 ... [0m[32mok[0m [0m[38;5;245m(6ms)[0m
+count: 件数 ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+number: 範囲外・重複・順序・欠け ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+rarity: 値・順序・内訳 ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+asset: 接頭辞・名前・重複 ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+habitat: 惑星と違う値 ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+size: 形式 ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
+display-name: 文字種・長さ・重複・禁止語 ... [0m[32mok[0m [0m[38;5;245m(15ms)[0m
+description: 長さ・文末・文数・標準和名・性格感情 ... [0m[32mok[0m [0m[38;5;245m(11ms)[0m
+CLI: 終了コード 0 / 1 / 2 ... [0m[32mok[0m [0m[38;5;245m(91ms)[0m
 種ごとの割り当て: clione が通常・comb-jelly がレア（spec 05） ... [0m[32mok[0m [0m[38;5;245m(2ms)[0m
-asset 一覧は e032_check の NAMES.creature と同じ集合 ... [0m[32mok[0m [0m[38;5;245m(91µs)[0m
-境界: display_name 3・10 文字は通り 2・11 文字は落ちる ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
-境界: description 40・80 文字は通り 39・81 文字は落ちる ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
-禁止語 18 個は 1 語ずつ display_name の違反になる ... [0m[32mok[0m [0m[38;5;245m(13ms)[0m
-標準和名 13 個は 1 語ずつ description の違反になる ... [0m[32mok[0m [0m[38;5;245m(9ms)[0m
+asset 一覧は e032_check の NAMES.creature と同じ集合 ... [0m[32mok[0m [0m[38;5;245m(71µs)[0m
+境界: display_name 3・10 文字は通り 2・11 文字は落ちる ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+境界: description 40・80 文字は通り 39・81 文字は落ちる ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+禁止語 18 個は 1 語ずつ display_name の違反になる ... [0m[32mok[0m [0m[38;5;245m(17ms)[0m
+標準和名 13 個は 1 語ずつ description の違反になる ... [0m[32mok[0m [0m[38;5;245m(11ms)[0m
 
-[0m[32mok[0m | 191 passed | 0 failed [0m[38;5;245m(1m14s)[0m
+[0m[32mok[0m | 191 passed | 0 failed [0m[38;5;245m(1m22s)[0m
 
 PASS 33
 RESULT assets PASS 
