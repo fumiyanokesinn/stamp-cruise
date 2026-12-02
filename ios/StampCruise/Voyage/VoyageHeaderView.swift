@@ -42,6 +42,7 @@ struct VoyageHeaderView: View {
                 // バーの読み上げと同じ中身なので、二重に読まない
                 .accessibilityHidden(true)
         }
+        .largeTextPlate()
     }
 
     private func bar(_ voyage: VoyageState) -> some View {
@@ -108,6 +109,7 @@ struct HammyPerch: View {
     let isThanking: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isHomeCompact) private var isCompact
 
     var body: some View {
         HStack(alignment: .top, spacing: 4) {
@@ -125,7 +127,7 @@ struct HammyPerch: View {
                 .offset(y: isThanking || reduceMotion ? 0 : 5)
                 .animation(.easeOut(duration: 0.4), value: isThanking)
         }
-        .frame(maxWidth: .infinity, minHeight: 208, alignment: .bottomLeading)
+        .frame(maxWidth: .infinity, minHeight: isCompact ? 108 : 208, alignment: .bottomLeading)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: pose)
         // かざりなので読ませない
         .accessibilityHidden(true)

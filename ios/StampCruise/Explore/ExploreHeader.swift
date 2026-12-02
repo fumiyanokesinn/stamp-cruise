@@ -11,6 +11,8 @@ struct ExploreBackdrop: View {
     /// 絵の中の洞くつの入口
     private static let cave = UnitPoint(x: 0.5, y: 0.3)
 
+    @Environment(\.isHomeCompact) private var isCompact
+
     var body: some View {
         ArtBackground(name: "background-explore-path", zoom: 1 + 0.8 * fraction, zoomAnchor: Self.cave)
             // 動きを減らす設定では、大きさを切り替えるだけ
@@ -18,8 +20,8 @@ struct ExploreBackdrop: View {
             .overlay {
                 LinearGradient(
                     stops: [
-                        .init(color: .clear, location: 0.3),
-                        .init(color: ExploreStyle.navy.opacity(0.93), location: 0.52),
+                        .init(color: .clear, location: isCompact ? 0.2 : 0.3),
+                        .init(color: ExploreStyle.navy.opacity(0.93), location: isCompact ? 0.38 : 0.52),
                         .init(color: ExploreStyle.navy, location: 1)
                     ],
                     startPoint: .top, endPoint: .bottom
@@ -27,6 +29,7 @@ struct ExploreBackdrop: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
             }
+            .overlay { TopShade() }
             .accessibilityHidden(true)
     }
 }
@@ -83,6 +86,7 @@ struct ExploreHeader: View {
                 .accessibilityHidden(true)
                 .accessibilityIdentifier("explore.remaining")
         }
+        .largeTextPlate()
     }
 
     private var bar: some View {

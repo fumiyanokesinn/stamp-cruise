@@ -18,6 +18,7 @@ struct AquariumScreen: View {
     var body: some View {
         ZStack {
             ArtBackground(name: "background-aquaris")
+                .overlay { TopShade() }
             tank
             if let aquarium {
                 if aquarium.items.isEmpty { AquariumEmptyView() }

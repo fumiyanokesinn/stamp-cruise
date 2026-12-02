@@ -89,6 +89,7 @@ struct CaveScreen: View {
             ExploreStyle.navy.opacity(reveal?.dim ?? 0).ignoresSafeArea()
             lights
             BottomShade().opacity(1 - approach)
+            TopShade()
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

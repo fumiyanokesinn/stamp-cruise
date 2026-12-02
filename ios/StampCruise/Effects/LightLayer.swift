@@ -36,6 +36,17 @@ struct LightLayer: View {
             let alpha = (1 - progress) * (0.6 + 0.4 * sin(age / 0.09 + twinkle))
             dot(point, particle.radius * (1 - progress * 0.5), particle.color, alpha, &context)
 
+        case .flake(let from, let velocity, let twinkle):
+            let point = CGPoint(x: from.x + velocity.dx * age, y: from.y + velocity.dy * age)
+            // 終わりの 3 割で消える
+            let alpha = min(1, (1 - progress) / 0.3)
+            let glint = 0.5 + 0.5 * sin(age / 0.16 + twinkle)
+            var plain = context
+            plain.blendMode = .normal
+            plain.fill(circle(point, particle.radius * 2.2), with: .color(particle.color.opacity(alpha * 0.3)))
+            plain.fill(circle(point, particle.radius), with: .color(particle.color.opacity(alpha)))
+            plain.fill(circle(point, particle.radius * 0.5), with: .color(.white.opacity(alpha * glint)))
+
         case .orb(let from, let control, let to):
             // 尾: 少し前の位置を、細く薄くして重ねる
             for trail in stride(from: 10, through: 1, by: -1) {

@@ -9,6 +9,9 @@ enum ExploreStyle {
     static let lavender = Color(red: 0.74, green: 0.68, blue: 1)
     static let navy = Color(red: 0.027, green: 0.06, blue: 0.16)
 
+    /// 明るい海の上でも見分けられる、濃い金
+    static let goldFlake = Color(red: 1, green: 0.66, blue: 0.05)
+
     /// 洞くつの奥の光。どの生き物でも同じ色
     static let caveLight = Color(red: 1, green: 0.93, blue: 0.67)
     /// 洞くつの絵の中の、光の場所
@@ -114,6 +117,30 @@ struct ArtBackground: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// 明るい海の絵の上でも、時刻など端末の表示（白）を読めるようにする、上から濃くなる影
+struct TopShade: View {
+    var body: some View {
+        GeometryReader { proxy in
+            // 端末の表示の高さまで濃く、その下でぼかす
+            // ナビゲーションの分は入れない
+            let bar = min(62, proxy.safeAreaInsets.top)
+            LinearGradient(
+                stops: [
+                    .init(color: ExploreStyle.navy.opacity(0.75), location: 0),
+                    .init(color: ExploreStyle.navy.opacity(0.6), location: 0.4),
+                    .init(color: ExploreStyle.navy.opacity(0.2), location: 0.75),
+                    .init(color: ExploreStyle.navy.opacity(0), location: 1)
+                ],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: bar * 2)
+            .offset(y: -proxy.safeAreaInsets.top)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

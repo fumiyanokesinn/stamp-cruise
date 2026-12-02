@@ -43,6 +43,7 @@ struct FamilyHomeScreen: View {
             .toolbar { toolbar }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         }
+        .homeCompact()
         .foregroundStyle(.white)
         .sheet(item: $sheet, onDismiss: { session.isSheetOpen = false }) { sheet in
             RoutineEditSheet(store: store, routine: sheet.routine)

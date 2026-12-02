@@ -15,9 +15,29 @@ extension View {
         onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { director.setBar($0) }
     }
 
+    /// 大きい文字では見出しが明るい惑星や海に重なるので、濃い下地を敷く
+    func largeTextPlate() -> some View {
+        modifier(LargeTextPlate())
+    }
+
     /// 場面 1〜4 の光と、到着の画面を重ねる。画面の一番外側（タブの外）に 1 つだけ付ける
     func voyageEffects(_ director: VoyageDirector) -> some View {
         modifier(VoyageEffects(director: director))
+    }
+}
+
+private struct LargeTextPlate: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            content
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(VoyageStyle.navy.opacity(0.85), in: .rect(cornerRadius: 14))
+        } else {
+            content
+        }
     }
 }
 
