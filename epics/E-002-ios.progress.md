@@ -47,3 +47,4 @@
 - ハーネス更新 649e132（H-056、PM の手順に変更なし）: mark-rev。8fe22d6 の make verify 実行中に届いたため、完了後に merge し、最終 SHA で make verify → make e2e をやり直す
 - make verify @8fe22d6: VERIFY: PASS（static/db/core/app 27/e2e 5 screenshots PASS、functions・assets SKIP）。649e132 を merge → d6f40c3。最終 SHA で make verify → make e2e を background 実行中
 - orca-review round 5（PMO 指示の main 取り込み後の recheck）: epic の差分 origin/main...HEAD は d799919 時点と同一（34 files）。増分のうち統合に関わるのは E-002-be（5f95bcc..8fe22d6、supabase のみ）→ logic・consistency・sc-spec で --diff 5f95bcc..8fe22d6。他の増分は harness・assets・ios/tools（ios 製品コード・supabase に差分なし）
+- round 5: logic・sc-spec approve（0 件）、consistency approve（imo 1: consistency-5.1 architecture.md の不変条件・RPC 一覧が family_today と食い違う）→ deferred（E-002-be の migration とハーネス文書で ios PM の範囲外。PMO へ引き継ぎ）→ round 6 で consistency に承認を求めている
