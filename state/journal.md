@@ -93,3 +93,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-074 | PR #17 マージ（aa186fa）。sync・ハーネス更新を送信 | H-075・H-076 待ち
 - 2026-12-02 | E-002-be | QA PASS（qa/E-002-be-6ad2b09d 7639fd5、受入 pgTAP 6 ファイル・ミュータント 6 種すべて検出、db 429 件、rls-attacker must 0）。base が main より古く ship は 11 になるため、PM が応答しない（unverifiable）ので PMO 判断で QA に main 取り込み＋再判定を依頼（main 側の差分は supabase/・ios アプリに無い）。手順（PM が取り込み → 再 QA）からの逸脱 | QA の再判定 → approve → ship
 - 2026-12-02 | E-002-be | 出荷完了（PR #18、242c06f）。features 15 件 shipped。E-002-ios PM に main 取り込みと仕上げを指示。backend 枠に E-010-be を起動 | -
+- 2026-12-02 | H-056 | PR #19 マージ（649e132）。手順 0 に pending-qa.py（push 済みで QA 未起動のエピックを拾う）。ハーネス更新を送信 | -
