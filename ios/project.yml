@@ -7,6 +7,9 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
     CODE_SIGNING_ALLOWED: NO
+    # シミュレーターだけ ad-hoc 署名にする（署名なしだと Keychain が -34018 で失敗する。D-306 (c)）。実機の署名は D-300 のまま
+    "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": YES
+    "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
 packages:
   StampCore:
     path: Packages/StampCore
@@ -19,6 +22,10 @@ targets:
     platform: iOS
     sources:
       - path: StampCruise
+        excludes:
+          # フォントの出どころの記録。アプリには入れない（OFL.txt と .ttf だけ入れる）
+          - Fonts/README.md
+          - Fonts/SHA256SUMS
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise
@@ -30,6 +37,12 @@ targets:
       - package: StampCore
       - package: Supabase
         product: Supabase
+    preBuildScripts:
+      - name: Embed accounts (Release only)
+        script: '"$SRCROOT/xcode/embed-accounts.sh"'
+        basedOnDependencyAnalysis: false
+        inputFiles:
+          - $(SRCROOT)/xcode/embed-accounts.sh
   StampCruiseTests:
     type: bundle.unit-test
     platform: iOS

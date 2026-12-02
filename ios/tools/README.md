@@ -15,6 +15,12 @@
 
 Team ID・UDID・端末名・Apple ID は、リポジトリ・チャット・コミットに貼らない（public リポジトリ）。
 
+## 2 アカウントのファイル
+
+- 場所は `ios/accounts.local.json`（git 管理外）
+- 無いと `install-devices` はビルドの前に終了コード 2 で止まる（xcodegen・xcodebuild は呼ばない）。有無だけを見て、中身は読まない
+- ios/tools は Keychain の値を読まない
+
 ## 2 回目以降
 
 - 同じ Wi-Fi なら無線のままでよい。iPhone のロックを解除して実行する
@@ -24,7 +30,7 @@ Team ID・UDID・端末名・Apple ID は、リポジトリ・チャット・コ
   （Team ID などを含むので共有しない）
 - 失敗の文（引数の誤りの使い方・Team ID の手順を含む）は stderr、それ以外は stdout に出す
 
-終了コード: 0 全台成功 / 2 Team ID なし / 3 使える iPhone なし・端末の一覧を取得できない / 4 ビルド失敗 / 5 1 台以上のインストール失敗 / 64 引数の誤り / 1 その他の失敗
+終了コード: 0 全台成功 / 2 Team ID なし・`ios/accounts.local.json` なし / 3 使える iPhone なし・端末の一覧を取得できない / 4 ビルド失敗 / 5 1 台以上のインストール失敗 / 64 引数の誤り / 1 その他の失敗
 
 ## 7 日の期限
 
