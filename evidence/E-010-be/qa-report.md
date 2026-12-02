@@ -34,3 +34,8 @@ logic・security・sc-spec・sc-principles・sc-negative・sc-rls すべて appr
 - サインアップの curl の 1 回目 → HTTP 503 `name resolution failed`（e-031-asset の db reset で auth 再作成中）。1 回だけ再実行して 422 `signup_disabled`
 - 共有スタックは QA worktree（enable_signup = false）から db ロックの中で 2 回 stop/start したので、今はサインアップ無効の config で動いている
 - QA ブランチは brief の SHA 89c80cbb + 受入テスト 1 コミット。ハーネス更新（main cfacb1a）は取り込んでいない（検証した SHA から離さないため）
+
+## main 取り込み後（PMO の依頼。出荷候補の HEAD）
+- qa/E-010-be-89c80cbb に origin/main（cfacb1a）を merge → HEAD e96809f160abef79b02c79762014614b19b02a2d（push 済み）。main 側の差分は .claude/skills・docs/org.md・scripts/audit・scripts/verify の 5 ファイルだけで、supabase/ は 412cd7b と同じ。上の「ハーネス更新は取り込んでいない」は 412cd7b の時点の記述
+- make verify: static・db・core・app・e2e PASS、functions・assets SKIP、FAIL なし（pgTAP 27 ファイル 824 件 PASS。verify-after-main-merge.log）。続けて make verify-db も PASS（27 ファイル 824 件。verify-db-after-main-merge.log）
+- orca-review・mutation・signup の確認は 412cd7b（製品コードは 89c80cbb）に対するもので、取り込み後にはやり直していない
