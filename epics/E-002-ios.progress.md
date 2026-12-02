@@ -48,3 +48,5 @@
 - make verify @8fe22d6: VERIFY: PASS（static/db/core/app 27/e2e 5 screenshots PASS、functions・assets SKIP）。649e132 を merge → d6f40c3。最終 SHA で make verify → make e2e を background 実行中
 - orca-review round 5（PMO 指示の main 取り込み後の recheck）: epic の差分 origin/main...HEAD は d799919 時点と同一（34 files）。増分のうち統合に関わるのは E-002-be（5f95bcc..8fe22d6、supabase のみ）→ logic・consistency・sc-spec で --diff 5f95bcc..8fe22d6。他の増分は harness・assets・ios/tools（ios 製品コード・supabase に差分なし）
 - round 5: logic・sc-spec approve（0 件）、consistency approve（imo 1: consistency-5.1 architecture.md の不変条件・RPC 一覧が family_today と食い違う）→ deferred（E-002-be の migration とハーネス文書で ios PM の範囲外。PMO へ引き継ぎ）→ round 6 で consistency に承認を求めている
+- make verify @d6f40c3: VERIFY: PASS（static/db/core/app 27/e2e 5 screenshots PASS、functions・assets SKIP）。直後の make e2e は background の親シェルが先に終了し（出力ファイル空）、e2e 本体（with-lock.py → xcodebuild）が残って実行中 → 完了待ち（ハーネスの挙動として報告）
+- round 6: consistency が 5.1 の見送りを承認、新たに imo 2（6.1 角丸の直書き・6.2 testFamilyID 表記）→ deferred（E-012）。recheck が CLI 上限 5 巡 → PMO に ask（msg_42d3d84a34fc、推奨 A: --force で round 7 を 1 回）
