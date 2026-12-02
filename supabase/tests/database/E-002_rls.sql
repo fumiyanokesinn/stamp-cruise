@@ -26,13 +26,17 @@ insert into public.members (id, family_id, user_id, display_name, icon, role) va
 
 insert into public.routines (id, family_id, title, icon, sort_order) values
   ('e0024300-0000-4000-8000-0000000000a1', 'e0024000-0000-4000-8000-00000000000a', 'rls A', 'drop', 1),
-  ('e0024300-0000-4000-8000-0000000000b1', 'e0024000-0000-4000-8000-00000000000b', 'rls B', 'book', 1);
+  ('e0024300-0000-4000-8000-0000000000b1', 'e0024000-0000-4000-8000-00000000000b', 'rls B', 'book', 1),
+  -- E-012-be-1: 押される子どもが全達成にならないよう、まだ押さない今日のやることを 1 つ足す（D-207 (g)）
+  ('e0024300-0000-4000-8000-0000000000a2', 'e0024000-0000-4000-8000-00000000000a', 'rls A unstamped', 'drop', 2),
+  ('e0024300-0000-4000-8000-0000000000b2', 'e0024000-0000-4000-8000-00000000000b', 'rls B unstamped', 'book', 2);
 
 insert into public.routine_assignees (family_id, routine_id, member_id)
 select r.family_id, r.id, m.id
 from public.routines r
 join public.members m on m.family_id = r.family_id
-where r.family_id in ('e0024000-0000-4000-8000-00000000000a', 'e0024000-0000-4000-8000-00000000000b');
+where r.family_id in ('e0024000-0000-4000-8000-00000000000a', 'e0024000-0000-4000-8000-00000000000b')
+  and (r.sort_order = 1 or m.id in ('e0024200-0000-4000-8000-0000000000a3', 'e0024200-0000-4000-8000-0000000000b3'));
 
 create function pg_temp.sign_in(p_user_id uuid) returns text language sql as $$
   select set_config('request.jwt.claims',
@@ -68,12 +72,12 @@ $$;
 
 select is(
   pg_temp.rows_of('e0024000-0000-4000-8000-00000000000a'),
-  'families=1 members=2 routines=1 routine_assignees=2 stamps=1 energy_ledger=1 family_state=1',
+  'families=1 members=2 routines=2 routine_assignees=3 stamps=1 energy_ledger=1 family_state=1',
   'setup: family A has rows in all 7 tables'
 );
 select is(
   pg_temp.rows_of('e0024000-0000-4000-8000-00000000000b'),
-  'families=1 members=2 routines=1 routine_assignees=2 stamps=1 energy_ledger=1 family_state=1',
+  'families=1 members=2 routines=2 routine_assignees=3 stamps=1 energy_ledger=1 family_state=1',
   'setup: family B has rows in all 7 tables'
 );
 
@@ -122,8 +126,8 @@ select pg_temp.sign_in('e0024100-0000-4000-8000-0000000000a1');
 -- 絞り込みなしの件数が作った数と一致する（seed や他の家族の行が混ざらない）
 select is((select count(*) from public.families), 1::bigint, 'AC11: adult A reads exactly its families row');
 select is((select count(*) from public.members), 2::bigint, 'AC11: adult A reads exactly its members');
-select is((select count(*) from public.routines), 1::bigint, 'AC11: adult A reads exactly its routines');
-select is((select count(*) from public.routine_assignees), 2::bigint, 'AC11: adult A reads exactly its routine_assignees');
+select is((select count(*) from public.routines), 2::bigint, 'AC11: adult A reads exactly its routines');
+select is((select count(*) from public.routine_assignees), 3::bigint, 'AC11: adult A reads exactly its routine_assignees');
 select is((select count(*) from public.stamps), 1::bigint, 'AC11: adult A reads exactly its stamps');
 select is((select count(*) from public.energy_ledger), 1::bigint, 'AC11: adult A reads exactly its energy_ledger');
 select is((select count(*) from public.family_state), 1::bigint, 'AC11: adult A reads exactly its family_state');
