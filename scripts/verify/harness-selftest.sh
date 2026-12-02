@@ -393,6 +393,65 @@ for f, b in ((temp / "absent-findings.md", backlog), (findings, temp / "absent-b
     assert result.returncode == 2 and result.stdout == "", (result.returncode, result.stdout, result.stderr)
 print("  blocking findings self-test: ok")
 ' "$ROOT" "$T" || { echo "  NG blocking findings self-test"; fail=1; }
+# H-056: push 記録と origin の照合も合成データだけで検査する。
+python3 -B -c '
+import pathlib, subprocess, sys
+root, temp = map(pathlib.Path, sys.argv[1:])
+script = root / "scripts/eval/pending-qa.py"
+backlog = temp / "pending-backlog.md"
+epics = temp / "pending-epics"
+epics.mkdir()
+refs = temp / "remote-refs.txt"
+sha, old = "a" * 40, "b" * 40
+cases = [
+    ("E-missing-origin", "in_progress", f"push: epic/E-missing-origin HEAD {sha}", None),
+    ("E-full", "in_progress", f"push: epic/E-full HEAD {sha}", sha),
+    ("E-last-bad", "in_progress", f"push: epic/E-last-bad HEAD {sha}\npush: epic/E-last-bad HEAD {old}", sha),
+    ("E-short", "in_progress(PM working)", f"push: epic/E-short HEAD {sha[:7]}", sha),
+    ("E-equals", "in_progress", f"push: epic/E-equals = {sha}", sha),
+    ("E-last-good", "in_progress", f"push: epic/E-last-good HEAD {old}\npush: epic/E-last-good HEAD {sha}", sha),
+    ("E-review", "review(QA waiting)", f"push: epic/E-review HEAD {sha}", sha),
+    ("E-done", "done", f"push: epic/E-done HEAD {sha}", sha),
+    ("E-todo", "todo", f"push: epic/E-todo HEAD {sha}", sha),
+    ("E-002", "in_progress", f"push: epic/E-002-be HEAD {sha}", sha),
+    ("E-002-be", "in_progress", f"push: epic/E-002-be HEAD {sha}\npush: epic/E-002 HEAD {old}", sha),
+    ("E-no-file", "in_progress", None, sha),
+    ("E-no-push", "in_progress", "Implementation finished", sha),
+    ("E-ref", "in_progress", f"push: epic/E-ref HEAD {sha}", None),
+]
+backlog.write_text("\n".join(f"- {epic} | owner: backend | status: {status} | deps: - |"
+                             for epic, status, _, _ in cases) + "\n", encoding="utf-8")
+for epic, _, progress, _ in cases:
+    if progress is not None:
+        (epics / f"{epic}.progress.md").write_text(progress + "\n", encoding="utf-8")
+refs_text = "\n".join(f"{origin}\trefs/heads/epic/{epic}"
+                      for epic, _, _, origin in cases if origin is not None)
+refs_text += f"\n{sha}\trefs/heads/epic/E-ref-other\n"
+refs.write_text(refs_text, encoding="utf-8")
+def run(b=backlog, e=epics, r=refs, stdin=None):
+    return subprocess.run([sys.executable, "-B", str(script), str(b), str(e), str(r)],
+                          input=stdin, capture_output=True, text=True)
+expected = (f"E-full {sha}\nE-short {sha[:7]}\nE-equals {sha}\nE-last-good {sha}\nE-002-be {sha}\n"
+            f"mismatch E-missing-origin recorded={sha} origin=none\n"
+            f"mismatch E-last-bad recorded={old} origin={sha}\n"
+            f"mismatch E-ref recorded={sha} origin=none\n")
+for result in (run(), run(r="-", stdin=refs_text)):
+    assert result.returncode == 0 and result.stdout == expected and result.stderr == "", (
+        result.returncode, result.stdout, result.stderr)
+result = run(r="-", stdin="")
+expected_missing = "".join(f"mismatch {epic} recorded={recorded} origin=none\n" for epic, recorded in [
+    ("E-missing-origin", sha), ("E-full", sha), ("E-last-bad", old), ("E-short", sha[:7]),
+    ("E-equals", sha), ("E-last-good", sha), ("E-002-be", sha), ("E-ref", sha)])
+assert result.returncode == 0 and result.stdout == expected_missing, (
+    result.returncode, result.stdout, result.stderr)
+for b, e, r in ((temp / "absent-backlog", epics, refs),
+                (backlog, temp / "absent-epics", refs),
+                (backlog, refs, refs), (backlog, epics, temp / "absent-refs")):
+    result = run(b, e, r)
+    assert result.returncode == 2 and result.stdout == "" and result.stderr, (
+        result.returncode, result.stdout, result.stderr)
+print("  pending QA self-test: ok")
+' "$ROOT" "$T" || { echo "  NG pending QA self-test"; fail=1; }
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi

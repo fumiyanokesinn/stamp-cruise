@@ -36,6 +36,7 @@ orca orchestration worker-list --environment local --json                      #
 - `$L/state/backlog.md`、`$L/state/journal.md` の末尾、`$L/state/open-questions.md`、`$L/audits/` の最新を読む
 - 監査の「重大」のうち 4 種（秘密情報の露出・承認の無い本番反映・予算超過・ガードの意図的な回避）→ 新しい発注を止め、6 で報告。それ以外の重大は PMO が調べて `H-xxx` を起票し、発注は止めない。「違反」→ 該当 PM への次の指示に再徹底を書く。ハーネスの欠陥 → backlog の先頭に `H-xxx` を起票
 - 報告なしで終わった worker（`exited` / `failed` で worker_done なし）→ 同じ Task を1回だけ再起動。2回目は 6
+- worker_done の取りこぼし: `git ls-remote origin 'refs/heads/epic/*' | scripts/eval/pending-qa.py $L/state/backlog.md $L/epics -`。出たエピックは worker-list で PM が作業中でないことを確かめ、worker_done を待たずに流れの 4（その SHA で make verify → QA 起動）へ。`mismatch` は担当 PM に push の状態を確かめる（H-056）
 - ハーネス PR の待ち: `$L/state/harness-findings.md` の `status=ready_for_approval` を処理する
   - PR の CI が green で、本文に根拠 URL と確かめ方があることを確認（無ければハーネス PMO に差し戻す: 行を `status=open` に戻し理由を書く）
   - 強制層に触れない → `scripts/pmo/approve.sh H-xxx <PR head sha> merge` → `scripts/release/ship.sh H-xxx harness/H-xxx`
