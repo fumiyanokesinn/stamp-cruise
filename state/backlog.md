@@ -23,7 +23,8 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-011-ios | owner: ios | status: todo | deps: E-002-ios, E-011-be の契約 | needs: - | ルーティン編集（画面）
 - E-012-be | owner: backend | status: todo | deps: E-011-be | needs: - | 押印・取消・全達成ボーナス（サーバー）
 - E-012-ios | owner: ios | status: todo | deps: E-011-ios, E-012-be の契約 | needs: - | 押印の演出と取消（画面）
-- E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
+- E-013-be | owner: backend | status: todo | deps: E-012-be | needs: - | スタンプ帳と週の振り返り（サーバー）
+- E-013-ios | owner: ios | status: todo | deps: E-012-ios, E-013-be の契約 | needs: - | スタンプ帳と週の振り返り（画面）
 - E-020-be | owner: backend | status: todo | deps: E-012-be | needs: - | 航行と到着（サーバー、3 惑星）
 - E-020-ios | owner: ios | status: todo | deps: E-014, E-020-be の契約 | needs: - | 宇宙マップ・航行・到着（画面）
 - E-021-be | owner: backend | status: todo | deps: E-020-be | needs: - | 探索・抽選・救済・図鑑（サーバー、18 種）
@@ -32,7 +33,8 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-015 | owner: ios | status: todo | deps: E-010-ios, E-011, E-014 | needs: - | はじめての起動（タイトル → この iPhone はどちら？ → 最初のルーティン → ハミー紹介と練習スタンプ 1 E → 出航）と初使用の短い案内
 - E-016 | owner: ios | status: todo | deps: E-010-ios | needs: - | メニューと設定（家族の表示名・アイコン、ルーティン、BGM・効果音・振動の ON/OFF、アプリ情報、持ち主の切り替え）
 - E-033 | owner: asset | status: todo | deps: - | needs: - | BGM と効果音（無料素材。押印・全達成・到着・発見・UI 音とアンビエント BGM。ライセンスを記録）
-- E-034 | owner: backend+ios | status: todo | deps: E-013, E-022 | needs: - | 報酬（見た目だけ）: 累計スタンプ・全達成累計 → スタンプデザイン、惑星初到着・基本種コンプ → 水槽の飾り。家族共有・条件明示・性能差なし
+- E-034-be | owner: backend | status: todo | deps: E-013-be, E-021-be | needs: - | 報酬（サーバー）
+- E-034-ios | owner: ios | status: todo | deps: E-013-ios, E-022, E-034-be の契約 | needs: - | 報酬（画面）
 - E-030 | owner: asset | status: done | deps: - | needs: - (Q-006 欠番: D-017・design-mood.md) | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
 - E-030-trial | owner: asset | status: done（経路・台帳は成功、画像の合否は D-065 で E-031 へ） | deps: E-030, H-016 | needs: - | E-030 受入条件 12（B）: お試し生成 2 枚以内（D-102 (PdM provisional) E-030）と人の確認、H-001 への検査仕様の返却
 - E-031 | owner: asset | status: done | deps: E-030 | needs: - | ハミーの 2D 素材（立ち絵と、うなずき・拍手・両手を上げるの差分）。見た目は human gate
