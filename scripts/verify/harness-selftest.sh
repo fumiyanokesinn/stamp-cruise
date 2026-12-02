@@ -46,9 +46,91 @@ HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 0.01 -- true >/dev
 echo '{"monthly_usd": 1, "per_call_usd": 1}' > "$T/h/Workspace/stamp-cruise-harness/config/ai-budget.json"
 HOME="$T/h" "$ROOT/scripts/ai/run" --service t --estimate-usd 999 -- true >/dev/null 2>&1
 [ $? = 4 ] || { echo "  NG ai/run: 月上限超過を拒否しない"; fail=1; }
+# 画像生成の入口の単体テスト（鍵の取得と送信は差し替え）
+(cd "$ROOT" && python3 -B -m unittest scripts/ai/test_image_openai.py) || { echo "  NG ai/image-openai"; fail=1; }
+# 画像生成の入口: 引数の形は正しいがパスは存在しない（台帳検査が抜けてもパス検査で止まり、鍵の読み取りに進まない）
+image_args=(--kind hammy --prompt-file "$T/none.txt" --size 1024x1024 --background transparent --quality high --model gpt-image-2.5-sunburst --out "$T/none.png")
+image_err=$(env -u STAMPCRUISE_AI_CALL HOME="$T/h" "$ROOT/scripts/ai/image-openai" "${image_args[@]}" 2>&1 >/dev/null)
+image_rc=$?
+{ [ "$image_rc" = 2 ] && [[ "$image_err" == *"scripts/ai/run"* ]]; } || { echo "  NG ai/image-openai: 直接起動を拒否しない (rc=${image_rc})"; fail=1; }
+# run 経由なら台帳検査を通り、パス検査で止まる（run の call id の受け渡しと、既定の台帳の場所を確かめる）
+image_err=$(HOME="$T/h" "$ROOT/scripts/ai/run" --service openai-image --estimate-usd 0.01 -- "$ROOT/scripts/ai/image-openai" "${image_args[@]}" 2>&1 >/dev/null)
+image_rc=$?
+{ [ "$image_rc" = 2 ] && [[ "$image_err" == *"assets/work/"* && "$image_err" != *"直接起動"* ]]; } || { echo "  NG ai/run: image-openai が run 経由で台帳検査を通らない (rc=${image_rc})"; fail=1; }
 # 権限つきスクリプト: PMO の作業場所以外では拒否（ネットワークに出る前に止まる）
 (cd "$T" && "$ROOT/scripts/pmo/approve.sh" E-000 0000000000000000000000000000000000000000 merge >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG approve.sh: 作業場所の検査が効かない"; fail=1; }
 (cd "$T" && "$ROOT/scripts/release/ship.sh" E-000 epic/E-000 >/dev/null 2>&1); [ $? = 3 ] || { echo "  NG ship.sh: 作業場所の検査が効かない"; fail=1; }
+# H-054: CI の再実行はスタブだけで検査する。限定 PATH で本物の gh には到達させない。
+mkdir -p "$T/bin" "$T/ci-wait"
+cat > "$T/bin/gh" <<'SH'
+#!/bin/bash
+set -eu
+dir="$CI_WAIT_TEST_DIR"
+scenario=$(cat "$dir/scenario")
+printf '%s\n' "$*" >> "$dir/calls"
+reruns=$(cat "$dir/reruns"); polls=$(cat "$dir/polls")
+case "$*" in
+  'pr checks 123 --json name -q .[].name') echo ci-success ;;
+  'pr checks 123 --watch --interval 1') exit 1 ;;
+  'pr checks 123 --json name,state -q '* )
+    if [ "$scenario" = e ] || { [ "$scenario" = a ] && [ "$polls" -ge 3 ]; }; then
+      echo SUCCESS
+    elif [ "$scenario" = unknown ]; then echo PENDING
+    else echo FAILURE; fi ;;
+  'pr checks 123') : ;;
+  'run list --commit test-sha --workflow CI --json databaseId,event -q '* )
+    [ "$scenario" != list-error ] || exit 1
+    # CI の push run を選ばず、最新の PR run を選ぶクエリかも確かめる。
+    [ "${*: -1}" = '[.[] | select(.event=="pull_request")][0].databaseId // empty' ] || exit 99
+    echo 456 ;;
+  'run view 456 --json jobs')
+    case "$scenario" in
+      b) extra=',{"name":"db","conclusion":"failure","steps":[{}]}' ;;
+      timed-out) extra=',{"name":"db","conclusion":"timed_out","steps":[{}]}' ;;
+      *) extra=',{"name":"db","conclusion":"success","steps":[{}]}' ;;
+    esac
+    steps='[]'; [ "$scenario" != d ] || steps='[{}]'
+    printf '{"jobs":[{"name":"core","conclusion":"cancelled","steps":%s},{"name":"ci-success","conclusion":"failure","steps":[{}]}%s]}\n' "$steps" "$extra" ;;
+  'run view 456 --json attempt -q .attempt')
+    if [ "$reruns" = 0 ]; then echo 1
+    else
+      polls=$((polls + 1)); echo "$polls" > "$dir/polls"
+      if [ "$polls" = 1 ] || [ "$scenario" = attempt-stuck ]; then echo 1; else echo 2; fi
+    fi ;;
+  'run view 456 --json jobs -q '* )
+    if [ "$polls" -ge 3 ]; then echo completed; else echo in_progress; fi ;;
+  'run rerun 456 --failed') echo $((reruns + 1)) > "$dir/reruns" ;;
+  *) echo "unexpected gh: $*" >&2; exit 99 ;;
+esac
+SH
+chmod +x "$T/bin/gh"
+ci_wait_case() {  # シナリオ、終了コード、再実行回数
+  echo "$1" > "$T/ci-wait/scenario"
+  echo 0 > "$T/ci-wait/reruns"; echo 0 > "$T/ci-wait/polls"; : > "$T/ci-wait/calls"
+  PATH="$T/bin:/usr/bin:/bin" CI_WAIT_INTERVAL=0 CI_WAIT_TEST_DIR="$T/ci-wait" \
+    "$ROOT/scripts/release/ci-wait.sh" 123 test-sha > "$T/ci-wait/output" 2>&1
+  ci_rc=$?; ci_reruns=$(cat "$T/ci-wait/reruns")
+  if [ "$ci_rc" != "$2" ] || [ "$ci_reruns" != "$3" ]; then
+    echo "  NG ci-wait: $1 (exit=${ci_rc}, rerun=${ci_reruns}; expected $2/$3)"; fail=1
+    cat "$T/ci-wait/output"
+  else echo "  PASS ci-wait: $1 (exit=${ci_rc}, rerun=${ci_reruns})"; fi
+  if [ "$1" = a ]; then
+    # 古い attempt の FAILURE と、新 attempt の未完了を飛ばしてから再判定したこと。
+    ci_polls=$(cat "$T/ci-wait/polls")
+    if [ "$ci_polls" != 3 ] || ! grep -q 'ランナー未割当.*core' "$T/ci-wait/output"; then
+      echo "  NG ci-wait: a (新 attempt の完了待ち・ジョブ名の表示)"; fail=1
+    fi
+  fi
+}
+ci_wait_case a 0 1
+ci_wait_case b 10 0
+ci_wait_case c 10 1
+ci_wait_case d 10 0
+ci_wait_case e 0 0
+ci_wait_case timed-out 10 0
+ci_wait_case list-error 4 0
+ci_wait_case unknown 4 0
+ci_wait_case attempt-stuck 4 1
 # 共有資源のロック（VERIFY_LOCK_DIR は一時ディレクトリ。本物のロックに触れない）
 LOCK="$ROOT/scripts/verify/with-lock.py"; LD="$T/locks"
 wait_file() { for _ in $(seq 50); do [ -s "$1" ] && return 0; sleep 0.1; done; return 1; }
@@ -173,6 +255,63 @@ expect_summary_failure '{"result":"Failed","totalTestCount":3,"passedTests":2,"f
 expect_summary_failure '{broken' "壊れた JSON"
 expect_summary_failure '{"result":"unknown","totalTestCount":0,"passedTests":0,"failedTests":0,"skippedTests":0,"expectedFailures":0,"testFailures":[]}' "unknown / total 0"
 expect_summary_failure '{"result":"Passed","totalTestCount":3}' "項目欠落"
+# Claude usage: 公開可能な合成ログだけを使い、collect のネットワーク検査は呼ばない
+HOME="$T/claude-home" python3 -c '
+import datetime as dt, importlib.util, json, pathlib, sys
+spec = importlib.util.spec_from_file_location("collect", pathlib.Path(sys.argv[1]) / "scripts/audit/collect.py")
+collect = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(collect)
+log = pathlib.Path.home() / ".claude/projects/x-stamp-cruise-y/s.jsonl"
+log.parent.mkdir(parents=True)
+since = dt.datetime(2000, 1, 1, tzinfo=dt.timezone.utc)
+def usage(i, r, c, o, **extra):
+    return dict(input_tokens=i, cache_read_input_tokens=r, cache_creation_input_tokens=c, output_tokens=o, **extra)
+def row(u, content, mid=None):
+    msg = {"usage": u, "content": content}
+    if mid is not None: msg["id"] = mid
+    return {"type": "assistant", "message": msg}
+def session(rows):
+    log.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    result = collect.claude_sessions(since)
+    assert len(result) == 1, result
+    return result[0]
+plain = usage(2, 30, 5, 7)
+# (a) 使用量と応答数だけを重複除去し、全 content 行を監査する
+s = session([
+    row(plain, [{"type": "tool_use", "name": "Bash", "input": {"command": "echo synthetic"}}], "same"),
+    row(plain, [{"type": "tool_use", "name": "Edit", "input": {"file_path": "synthetic.py"}},
+                {"type": "tool_use", "name": "Agent", "input": {}},
+                {"type": "text", "text": "synthetic final"}], "same"),
+])
+assert (s["tokens_in"], s["tokens_out"], s["turns"]) == (37, 7, 1), ("a: dedup", s)
+assert s["bash"] == ["echo synthetic"] and s["edits"] == ["synthetic.py"], ("a: tools", s)
+assert s["subagents"] == 1 and s["last_text"] == "synthetic final", ("a: content", s)
+assert (s["tokens_input_uncached"], s["tokens_cache_read"], s["tokens_cache_creation"]) == (2, 30, 5), ("a: breakdown", s)
+# (b) 最上位は本体の合計、文脈は本体の sampling ごとの最大、advisor は別枠
+advisor = usage(4, 148902, 13763, 5925, iterations=[
+    usage(2, 71182, 6538, 5572, type="message"),
+    usage(79197, 0, 0, 17618, type="advisor_message", model="claude-fable-5-2"),
+    usage(2, 77720, 7225, 353, type="message"),
+])
+s = session([row(advisor, [], "advisor"), row(advisor, [], "advisor")])
+assert s["ctx_peak"] == 84947, ("b: iterations context", s)
+assert (s["tokens_in"], s["tokens_out"], s["turns"]) == (162669, 5925, 1), ("b: body", s)
+assert (s["tokens_input_uncached"], s["tokens_cache_read"], s["tokens_cache_creation"]) == (4, 148902, 13763), ("b: breakdown", s)
+assert s["tokens_by_iter"] == {"advisor_message/claude-fable-5-2": {"in": 79197, "cache_read": 0, "cache_creation": 0, "out": 17618}}, ("b: advisor", s)
+# (c) iterations が無い・空の記録は従来の文脈計算
+for u in (plain, dict(plain, iterations=[])):
+    s = session([row(u, [], "plain")])
+    assert s["ctx_peak"] == 37 and s["tokens_by_iter"] == {}, ("c: fallback", s)
+# (d) ID が無い記録は同一内容でも両方数える
+s = session([row(plain, []), row(plain, [])])
+assert (s["tokens_in"], s["tokens_out"], s["turns"]) == (74, 14, 2), ("d: missing id", s)
+# 本体以外の iteration は文脈に含めず、同じ type/model は内訳ごと合算
+other = usage(1, 2, 3, 4, type="advisor_message", model="synthetic-model")
+s = session([row(usage(2, 30, 5, 7, iterations=[other, other]), [])])
+assert s["ctx_peak"] == 0, ("non-message context", s)
+assert s["tokens_by_iter"] == {"advisor_message/synthetic-model": {"in": 2, "cache_read": 4, "cache_creation": 6, "out": 8}}, ("iteration sum", s)
+print("  Claude usage self-test: a-d ok")
+' "$ROOT" || { echo "  NG Claude usage self-test"; fail=1; }
 # 素材検査の配線: 本物の Deno を使わず、引数と終了コードを検査する。
 mkdir -p "$T/bin" "$T/assets-missing" "$T/assets-present/tools"
 touch "$T/assets-present/tools/check.ts"
