@@ -27,3 +27,10 @@ logic・security・sc-spec・sc-principles・sc-negative・sc-rls すべて appr
 
 ## 人の確認
 なし（2 台の iPhone での確認は E-010-ios 条件 10）。本番の家族・2 アカウントの作成は E-050 で未実施。
+
+## 環境の衝突（共有スタック。各 1 回だけ再実行）
+- ロック外で受入テスト 4 本を試走 → `function public.setup_fixed_family(...) does not exist`（他 worktree の db reset で main のスキーマだった）。db ロックの中で自分の reset の後に 6 本を流し直して PASS（208 件）
+- mutation 確認の 1 回目 → `column m.client_id does not exist`（他 worktree の reset）。db ロックの中で reset してから流し直し、6 種とも検出
+- サインアップの curl の 1 回目 → HTTP 503 `name resolution failed`（e-031-asset の db reset で auth 再作成中）。1 回だけ再実行して 422 `signup_disabled`
+- 共有スタックは QA worktree（enable_signup = false）から db ロックの中で 2 回 stop/start したので、今はサインアップ無効の config で動いている
+- QA ブランチは brief の SHA 89c80cbb + 受入テスト 1 コミット。ハーネス更新（main cfacb1a）は取り込んでいない（検証した SHA から離さないため）
