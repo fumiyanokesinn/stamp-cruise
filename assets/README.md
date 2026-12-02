@@ -288,3 +288,16 @@ deno run --no-config --no-lock --allow-read assets/tools/species_check.ts [--con
 | `size` | 「約 N cm」「約 N m」の形でない |
 | `display-name` | カタカナ 3〜10 文字でない、標準和名などの禁止語を含む、または重複 |
 | `description` | 40〜80 文字・2 文以内・文末「です。」「ます。」でない、標準和名や性格・感情・セリフを示す語を含む |
+
+## 音の検査
+
+効果音（CAF）と BGM（M4A）の形式・長さ・音量・ライセンスを検査する（D-146・D-420）。macOS の `afinfo`・`afconvert` を使う。ネットワークは使わない。
+
+```bash
+deno run --no-config --no-lock --no-prompt --no-remote --allow-read --allow-write --allow-run=afinfo,afconvert --allow-env assets/tools/audio_check.ts [--assets <dir>] [--only <format|volume|license|file-set>...] [--files <path>...]
+```
+
+- `--assets`: 既定は repo の `assets/`。`<assets>/audio/` の file-set・format・size・duration・volume（peak・rms・lead-silence）・license を全部検査する。`audio/` が無ければ `NG assets/audio file-set ...`
+- `--files`: 個別のファイルだけを format・size・duration・volume で検査する下見用。種類は拡張子（.caf＝効果音、.m4a＝BGM）、長さの範囲は名前（stamp・alldone・arrival・discovery・tap・lounge・voyage）で決まる
+- `--only`: 検査の群を絞る（`format`＝format・size・duration、`volume`＝peak・rms・lead-silence、`license`＝license-*、`file-set`）
+- 出力は 1 行 1 件。`MEASURE <path> duration_s=… peak_dbfs=…`（違反が無くても常に出す）、違反は `NG <path> <rule> <説明>`、最後に `PASS` か `FAIL <件数>`。終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り
