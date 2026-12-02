@@ -21,7 +21,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-010-ios | owner: ios | status: in_progress | deps: E-002-ios, E-010-be の契約 | needs: - | 端末の持ち主の選択（D-067）: はじめての起動で「この iPhone はどちら？」、認証情報はビルド時にローカルファイルから、セッション保持
 - E-011-be | owner: backend | status: done | deps: E-002-be | needs: - | ルーティン編集（サーバー）
 - E-011-ios | owner: ios | status: todo | deps: E-002-ios, E-011-be の契約 | needs: - | ルーティン編集（画面）
-- E-012-be | owner: backend | status: todo | deps: E-011-be | needs: - | 押印・取消・全達成ボーナス（サーバー）
+- E-012-be | owner: backend | status: in_progress | deps: E-011-be | needs: - | 押印・取消・全達成ボーナス（サーバー）
 - E-012-ios | owner: ios | status: todo | deps: E-011-ios, E-012-be の契約 | needs: - | 押印の演出と取消（画面）
 - E-013-be | owner: backend | status: todo | deps: E-012-be | needs: - | スタンプ帳と週の振り返り（サーバー）
 - E-013-ios | owner: ios | status: todo | deps: E-012-ios, E-013-be の契約 | needs: - | スタンプ帳と週の振り返り（画面）
