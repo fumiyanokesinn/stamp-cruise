@@ -270,7 +270,7 @@ Deno.test("three kinds pass D-400 arguments in order; ledger and sidecar", () =>
         kind,
         name: null,
         prompt: call.prompt,
-        template_id: `${kind}-v1`,
+        template_id: `${kind}-${kind === "hammy" ? "v1" : "v2"}`,
         model: "gpt-image-2.5-sunburst",
         size,
         quality: "high",

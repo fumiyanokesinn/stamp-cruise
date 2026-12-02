@@ -16,8 +16,8 @@ E-031（ハミー）・E-032（生物・背景）はこの手順を使う。仕�
 
 | kind | 書き出し寸法（px） | 透過 |
 | --- | --- | --- |
-| hammy | 1024×1536 | 四隅の alpha が 0、不透明画素の割合が 5〜95% |
-| creature | 1024×1024 | 四隅の alpha が 0、不透明画素の割合が 5〜95% |
+| hammy | 1024×1536 | 四隅の alpha が 8 以下、不透明画素の割合が 5〜95% |
+| creature | 1024×1024 | 四隅の alpha が 8 以下、不透明画素の割合が 5〜95% |
 | background | 1184×2560 | 全画素の alpha が 255 |
 
 不透明画素は alpha ≥ 128 の画素。PNG のみ、単一スケール（@2x・@3x は作らない）、上限は長辺 3840px・8MiB（8,388,608 バイト、D-100 の 8MB）。拡大・トリミングはしない。ハミーはポーズ違いでも位置をそろえる。規定寸法より大きく、縦横比が整数比較で一致する source だけを縮小できる。小さい画像や比率違いは作り直す。
@@ -47,7 +47,7 @@ deno run --no-config --no-lock --allow-read --allow-write --allow-run assets/too
 
 成功時に表示される PNG パスと同名の JSON を確認する。作業中は `assets/work/.run-<乱数>/`、成功後は `assets/work/<kind>-<YYYYMMDD-HHMMSS>-<乱数 6 桁>.png` と `.json` になる。失敗時は途中のファイルを残さない。ただし中断（シグナル）では `assets/work/.run-*` が残ることがある（git 管理外。消してよい）。
 
-`background` の雛形は、深いネイビー〜群青を基調にする宇宙の背景向け。水中（アクアリス）・ラウンジの背景を作る前に、E-032 で雛形の色の扱いを決めて版（id の `v`）を上げる。
+`background` の雛形（`background-v2`）は、場面を `--subject` に書いた 1 つだけに限定する（宇宙・水中・ラウンジのどれか 1 つ。D-065）。雛形の共通文に他の場面の語は入れない。色の扱い（深いネイビー〜群青の基調など）は v1 のまま。水中（アクアリス）・ラウンジの背景を作る前に、E-032 で色の扱いを決め、変えるなら版（id の `v`）を上げる。
 
 ### 2. 目視
 
@@ -103,7 +103,7 @@ deno run --no-config --no-lock --allow-read assets/tools/check.ts --assets asset
 | rule（D-401） | 違反条件（値は D-100・D-101） |
 | --- | --- |
 | `not-png` | 拡張子が PNG でも中身が PNG でない、壊れている、対応形式でない（対応は 8bit・非インターレースの RGB/RGBA） |
-| `corner-opaque` | hammy・creature の四隅のどれかの alpha が 0 でない |
+| `corner-opaque` | hammy・creature の四隅のどれかの alpha が 8 超（発光の裾の 1 画素で落とさないため。D-065） |
 | `coverage` | hammy・creature の alpha ≥ 128 の画素の割合が 5% 未満、または 95% 超 |
 | `bg-translucent` | background に alpha < 255 の画素がある |
 | `size-mismatch` | kind ごとの規定寸法と異なる |
@@ -180,6 +180,7 @@ H-001 前は `make verify-assets` の assets が SKIP になる場合がある�
 | 既存作品に似せない | 既存作品に似せない。 | 32 行 |
 | 避ける質感 | グロテスクな表現・リアルすぎる質感を避ける。 | 32 行 |
 | 背景透過 | 背景は透過にする。 | 33 行、D-100 |
+| 発光は被写体の内側だけ | 発光は被写体の内側だけにし、周囲の背景に光や色を残さない。 | D-065 |
 | 1 体・中央・四隅・余白 | 被写体を 1 体だけ中央に置き、四隅には何も描かず、周囲に余白を取る。四隅は完全に透明にし、不透明画素（アルファ値 128 以上）が全体の 5〜95% に収まる構図にする。 | Task E-030-2、D-100 |
 | 文字・ロゴなし | 画像の中に文字・ロゴを入れない。 | E-030 受入条件 10 |
 
@@ -188,7 +189,7 @@ H-001 前は `make verify-assets` の assets が SKIP になる場合がある�
 | 項目 | `prompts/background.txt` の文 | 根拠 |
 | --- | --- | --- |
 | 場面の差し込み | 場面：`{{subject}}` | D-401 |
-| 宇宙・水中・ラウンジの雰囲気 | 宇宙・水中・ラウンジの場面に合わせて、夜の水族館のような、静かで温かい雰囲気の 2D イラストにする。 | 6 行、場面は 10・37・38 行、2D は 3 行 |
+| 場面を 1 つに限定・雰囲気 | 場面は上の 1 つだけを描き、別の場面の要素（室内・水槽・生き物・建物）を入れない。静かで温かい雰囲気の 2D イラストにする。 | 6 行、2D は 3 行、場面の限定は D-065 |
 | 基調色 | 深いネイビー〜群青を背景の基調にする。 | 10 行 |
 | 真っ黒にしない | 真っ黒にはしない。 | 10 行 |
 | シアン | シアンの光を使う。 | 11 行 |
@@ -198,3 +199,28 @@ H-001 前は `make verify-assets` の assets が SKIP になる場合がある�
 | 強いコントラスト・ネオンを避ける | 強いコントラストやネオンのギラつきは避ける。 | 13 行 |
 | 縦長・全面不透明 | 縦長の画面の背景として、画面全体を不透明に塗る。全画素のアルファ値を 255 にし、透明な部分を残さない。 | Task E-030-2、D-100 |
 | 文字・ロゴなし | 画像の中に文字・ロゴを入れない。 | E-030 受入条件 10 |
+
+## ハミーの検査
+
+ハミー 7 名の素材一式を検査する（D-403）。`check.ts` の検査とは別で、ネットワークと API キーを使わない。
+
+```bash
+deno run --no-config --no-lock --allow-read assets/tools/hammy_check.ts [--assets <dir>] [--progress <E-031.progress.md>] [--ledger <ai-ledger.jsonl 形式のファイル>]
+```
+
+終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--progress` と `--ledger` は、両方渡したときだけ生成の記録を検査する。
+
+| rule | 違反条件 |
+| --- | --- |
+| `file-set` | 7 名の PNG・sidecar・export の過不足、余計なファイル |
+| `sidecar-keys` | sidecar の項目が決まりと違う |
+| `sidecar-value` | sidecar の値が決まりと違う |
+| `sidecar-refs` | sidecar の `references` が決まりと違う |
+| `sidecar-prompt` | `prompt` に hammy 雛形の必須の文とポーズ語が無い |
+| `reaction-bottom` | alpha ≥ 128 の外接矩形の下端の差が 32px 超 |
+| `reaction-height` | 外接矩形の高さの差が、高さの最大の 15% 超 |
+| `progress-rows` | `--progress` の `## 生成の記録` 節の表が決まりと違う、または行数が 28 超 |
+| `progress-ledger` | `--progress` と `--ledger` が合わない |
+| `progress-cost` | 採用の行の `settled usd` が、同名の sidecar の `cost_usd` と一致しない |
+
+`reaction-bottom`・`reaction-height` は測った値を常に出力する。
