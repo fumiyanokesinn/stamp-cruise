@@ -64,3 +64,5 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-067-audio | owner: ios | status: done | deps: E-066-audio | needs: - | 演出に合わせた新しい音 7 つに入れ替え（D-439。出荷は E-064-ios にまとめる）
 - E-068-be | owner: backend | status: done | deps: E-062-be | needs: - | 判断をサーバーに寄せる（D-441・D-545。E-061-be・E-062-be・E-063-be の分もこの 1 本で出荷）
 - E-069-ios | owner: ios | status: in_progress | deps: E-064-ios | needs: - | 後回しの見た目: 大きい文字で見出しが惑星に重なる、探検中の時計の文字、小さい iPhone での一覧の狭さ
+- E-070-be | owner: backend | status: in_progress | deps: E-068-be | needs: - | 選んだ人になる（ログインなし、D-442・D-550）サーバー
+- E-070-ios | owner: ios | status: in_progress | deps: E-064-ios | needs: - | 選んだ人になる（ログインなし、D-442・D-550）iPhone
