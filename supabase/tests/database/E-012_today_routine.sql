@@ -4,7 +4,7 @@
 -- 押印の分は、reason が stamp・unstamp の台帳の行の合計で見る（ボーナスは含めない）
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(56);
+select plan(65);
 
 -- 補助（pg_temp。このファイルの中だけ）。id は uid(n)・mid(n)・fid(n)・rid(n) で作る
 create function pg_temp.uid(p_n integer) returns uuid language sql as $$ select ('e0128100-0000-4000-8000-' || lpad(p_n::text, 12, '0'))::uuid $$;
@@ -86,6 +86,14 @@ begin
 end;
 $$;
 
+-- 条件 0 (f) の方法で残高を使う: 台帳に test_spend の行を足し、同じ額だけ残高を減らす
+create function pg_temp.spend(p_f integer, p_amount integer) returns void language plpgsql as $$
+begin
+  insert into public.energy_ledger (family_id, amount, reason, ref_id) values (pg_temp.fid(p_f), -p_amount, 'test_spend', null);
+  update public.family_state set energy_balance = energy_balance - p_amount where family_id = pg_temp.fid(p_f);
+end;
+$$;
+
 create function pg_temp.balance(p_f integer) returns integer language sql as $$
   select energy_balance from public.family_state where family_id = pg_temp.fid(p_f);
 $$;
@@ -111,8 +119,8 @@ create function pg_temp.ledger_mismatch() returns bigint language sql as $$
     and s.energy_balance <> coalesce((select sum(l.amount) from public.energy_ledger l where l.family_id = s.family_id), 0);
 $$;
 
--- 家族 1〜3: 条件 15。家族 4〜11: 条件 17 (ア)〜(キ)
-select pg_temp.mkfam(n) from generate_series(1, 11) n;
+-- 家族 1〜3: 条件 15。家族 4〜11: 条件 17 (ア)〜(キ)。家族 12・13: 条件 15 の押し直し
+select pg_temp.mkfam(n) from generate_series(1, 13) n;
 select pg_temp.mkmem(1, 1);
 select pg_temp.mkmem(2, 2);
 select pg_temp.mkmem(3, 3);
@@ -125,6 +133,8 @@ select pg_temp.mkmem(8, 9);
 select pg_temp.mkmem(9, 10);
 select pg_temp.mkmem(10, 11);
 select pg_temp.mkmem(11, 12);
+select pg_temp.mkmem(12, 13);
+select pg_temp.mkmem(13, 14);
 
 -- 条件 15: 数 1 > 数 2 → +1、数 1 = 数 2 → +0、数 1 < 数 2 → +0 --------------------------------------------
 -- 家族 1: 大人 1 は今日の予定の組をもう 1 つ（古いやること z。押さない）持ち、+0 の押印が全達成にならないようにする
@@ -141,7 +151,8 @@ select set_config('t.before', pg_temp.snap(1), true);
 select is(pg_temp.arc(1, 'f1-a') ->> 'outcome', 'archived', 'AC15: the stamped routine is archived');
 select is(pg_temp.snap(1), current_setting('t.before'), 'AC15: archiving changes no ledger row, balance or daily_bonuses');
 
--- 数 1 (1) = 数 2 (1) → +0。それでも created で、押印は残る
+-- 数 1 (1) = 数 2 (1) → +0。それでも created で、押印は残る（台帳に行は書かない）
+select set_config('t.lr', pg_temp.lrows(1)::text, true);
 select set_config('t.b1', pg_temp.stm(1, 1, 'f1-b', 1)::text, true);
 select is(current_setting('t.b1')::jsonb ->> 'outcome', 'created', 'AC15: number 1 (1) = number 2 (1): still created');
 select is(current_setting('t.b1')::jsonb ->> 'energy_added', '0', 'AC15: number 1 = number 2 is +0');
@@ -150,6 +161,7 @@ select is(
   'AC15: the +0 stamp is kept'
 );
 select is(pg_temp.ssum(1), 1, 'AC15: the stamp part is still +1 in total');
+select is(pg_temp.lrows(1)::text, current_setting('t.lr'), 'AC15: the +0 stamp writes no ledger row');
 
 -- +0 の押印の取消は何も引かず、台帳に行が増えない
 select set_config('t.before', pg_temp.snap(1), true);
@@ -199,6 +211,33 @@ select pg_temp.mkold(3, 31, 'f3-old', array[3]);
 select is(pg_temp.stm(3, 3, 'f3-old', 3) ->> 'energy_added', '1',
   'AC15: a routine made before today is +1 even when number 1 (0) <= number 2 (1)');
 select is(pg_temp.ssum(3), 2, 'AC15: the stamp part is +2 in total');
+
+-- 家族 12: 取消で引けた分でも、数 1 が数 2 以下なら押し直しは +0（条件 8・D-128 (4) の「引けた分は再加算」より、この決まりが先）
+select pg_temp.cr(13, 12, 'f12-a', array[13]);
+select pg_temp.cr(13, 12, 'f12-b', array[13]);
+select pg_temp.stm(13, 12, 'f12-a', 13);
+select set_config('t.rb', pg_temp.stm(13, 12, 'f12-b', 13)::text, true);
+select pg_temp.arc(13, 'f12-a');
+select is(pg_temp.un(13, (current_setting('t.rb')::jsonb -> 'stamp' ->> 'id')::uuid) ->> 'energy_removed', '1',
+  'AC15: the cancel took the +1 of b back (nothing is left over)');
+select is(pg_temp.stm(13, 12, 'f12-b', 13) ->> 'energy_added', '0',
+  'AC15: the re-stamp is +0 although the +1 was taken back, because number 1 (1) <= number 2 (1)');
+select is(pg_temp.ssum(12), 1, 'AC15: the stamp part is +1 in total (a only)');
+
+-- 家族 13: 引けずに残った分がある組は、数 1 > 数 2 でも、その日はずっと +0（D-507 (2)）
+select pg_temp.cr(14, 13, 'f13-x', array[14]);
+select pg_temp.cr(14, 13, 'f13-y', array[14]);
+select set_config('t.sx', pg_temp.stm(14, 13, 'f13-x', 14)::text, true);
+select pg_temp.spend(13, 1);
+select is(pg_temp.un(14, (current_setting('t.sx')::jsonb -> 'stamp' ->> 'id')::uuid) ->> 'energy_removed', '0',
+  'AC15: the balance was spent, so the +1 of x could not be taken back');
+select is(pg_temp.stm(14, 13, 'f13-y', 14) ->> 'energy_added', '0', 'AC15: y is +0 (number 1 (1) <= number 2 (1, the +1 of x that stayed))');
+select set_config('t.sr', (select count(*) from public.energy_ledger where family_id = pg_temp.fid(13) and reason = 'stamp')::text, true);
+select is(pg_temp.stm(14, 13, 'f13-x', 14) ->> 'energy_added', '0',
+  'AC15: x is +0 for the rest of the day (a +1 stayed) although number 1 (2) > number 2 (1)');
+select is((select count(*) from public.energy_ledger where family_id = pg_temp.fid(13) and reason = 'stamp')::text, current_setting('t.sr'),
+  'AC15: that stamp writes no stamp ledger row');
+select is(pg_temp.ssum(13), 1, 'AC15: the stamp part stays +1 in total');
 
 -- 条件 17 --------------------------------------------------------------------
 -- (ア) 今日 6 件作って 6 件押すと +6。担当者が 2 人のやることを 2 人とも押すと +2
