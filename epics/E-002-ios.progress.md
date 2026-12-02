@@ -43,3 +43,4 @@
 - PMO 連絡（D-074）: 完成図 03 ホームを仕上げの visual-qa の基準に加える。範囲は変えない（完成形は E-014）。基準ファイルを scratchpad/design-ref/project/Home.dc.html に保存済み
 - ハーネス更新 f14247a（H-064 image-openai planet ほか）: AGENTS.md・org.md・pm SKILL.md 変更なし。mark-rev。origin/main を merge（コンフリクトなし）、verify-static PASS。転送先メンバーなし
 - ハーネス更新 aa186fa（H-074: ハーネス PMO・評価役の処理順）: PM の手順に影響なし。mark-rev。origin/main を merge（コンフリクトなし）、verify-static PASS。転送先メンバーなし
+- E-002-be が main に入った（242c06f、PR #18、PMO 連絡）。origin/main を merge → 8fe22d6（コンフリクトなし。migrations・seed は epic/E-002-be と同一）。仕上げの make verify を実行中
