@@ -2,7 +2,7 @@
 -- 自分の家族をファイル内で作る（D-201）。予定の計算は E-011 の private.is_scheduled。ここは stamp が使うかどうか
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(32);
+select plan(39);
 
 -- 準備 -----------------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -212,6 +212,62 @@ select is(pg_temp.call('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql
   'created', 'time_of_day 00:00 does not matter');
 select is(pg_temp.call('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql(pg_temp.rid(40), 'e0125200-0000-4000-8000-0000000000a1')) ->> 'outcome',
   'created', 'time_of_day 23:59 does not matter');
+
+-- 月末・毎月 N 日・第 N 曜日・最後の曜日（受入条件 1。D-140・D-141）-------------------------------
+-- 期待値は private.is_scheduled を使わず、今日の日付から別に計算する（日付の足し算と月の変わり目だけ）。
+-- 今日が月末かどうか・第 N のどれか・最後の曜日かどうかは実行日で変わるので、期待値もテストの中で決める
+select set_config('t.dom', extract(day from pg_temp.today())::integer::text, true);
+-- 今日が月末: 明日が 1 日
+select set_config('t.month_end', (extract(day from pg_temp.today() + 1) = 1)::text, true);
+-- その月の日数 = 来月 1 日の前の日
+select set_config('t.dim', extract(day from date_trunc('month', pg_temp.today()) + interval '1 month' - interval '1 day')::integer::text, true);
+-- 今日は第 nth（1〜5）
+select set_config('t.nth', (((current_setting('t.dom')::integer - 1) / 7) + 1)::text, true);
+-- 今日が最後の曜日: 7 日後が別の月
+select set_config('t.last_dow', (extract(month from pg_temp.today() + 7) <> extract(month from pg_temp.today()))::text, true);
+select set_config('t.today_dow', extract(isodow from pg_temp.today())::integer::text, true);
+
+create function pg_temp.exp(p_stampable boolean) returns text language sql as $$
+  select case when p_stampable then 'no error' else 'SC002 not_assignable not_scheduled' end;
+$$;
+
+-- 毎月 31 日: 今日が月末なら押せる（30 日の月・2 月も月末に寄る）。月末でなければ SC002
+select pg_temp.mk(51, pg_temp.rule('monthly', pg_temp.today() - 60, 1, null, 31));
+-- 毎月 30 日: 30 日がある月は 30 日、2 月は月末。今日がその日なら押せる
+select pg_temp.mk(52, pg_temp.rule('monthly', pg_temp.today() - 60, 1, null, 30));
+-- 第 N 曜日: 今日と同じ曜日の、今日の第 N
+select pg_temp.mk(53, private.rule_json('monthly', 1, null, null, current_setting('t.nth')::integer, current_setting('t.today_dow')::integer,
+  null, pg_temp.today() - 60, null, null));
+-- 今日と同じ曜日で、第 N だけが違う（1〜5 のうち今日の第 N 以外）
+select pg_temp.mk(54, private.rule_json('monthly', 1, null, null, (current_setting('t.nth')::integer % 5) + 1, current_setting('t.today_dow')::integer,
+  null, pg_temp.today() - 60, null, null));
+-- 今日の第 N だが曜日が違う
+select pg_temp.mk(55, private.rule_json('monthly', 1, null, null, current_setting('t.nth')::integer, current_setting('t.other_dow')::integer,
+  null, pg_temp.today() - 60, null, null));
+-- 最後の曜日: 今日と同じ曜日。今日が最後のその曜日なら押せる
+select pg_temp.mk(56, private.rule_json('monthly', 1, null, null, -1, current_setting('t.today_dow')::integer,
+  null, pg_temp.today() - 60, null, null));
+
+select is(pg_temp.err('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql(pg_temp.rid(51), 'e0125200-0000-4000-8000-0000000000a1')),
+  pg_temp.exp(current_setting('t.month_end')::boolean), '(ア)(カ): month_day 31 is stampable only at the end of the month');
+select is(pg_temp.err('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql(pg_temp.rid(52), 'e0125200-0000-4000-8000-0000000000a1')),
+  pg_temp.exp(current_setting('t.dom')::integer = least(30, current_setting('t.dim')::integer)),
+  '(ア)(カ): month_day 30 is stampable on the 30th (the last day in a shorter month)');
+select is(pg_temp.err('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql(pg_temp.rid(53), 'e0125200-0000-4000-8000-0000000000a1')),
+  'no error', '(カ): the Nth weekday of today (same weekday, today''s N) is stampable');
+select is(pg_temp.err('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql(pg_temp.rid(54), 'e0125200-0000-4000-8000-0000000000a1')),
+  'SC002 not_assignable not_scheduled', '(ア): the same weekday with only the N different is rejected');
+select is(pg_temp.err('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql(pg_temp.rid(55), 'e0125200-0000-4000-8000-0000000000a1')),
+  'SC002 not_assignable not_scheduled', '(ア): today''s N on another weekday is rejected');
+select is(pg_temp.err('e0125000-0000-4000-8000-0000000000a1', pg_temp.stamp_sql(pg_temp.rid(56), 'e0125200-0000-4000-8000-0000000000a1')),
+  pg_temp.exp(current_setting('t.last_dow')::boolean), '(ア)(カ): the last weekday is stampable only when today is the last of its weekday in the month');
+-- 押せたものだけ押印が残り、断られたものは何も書かない
+select is(
+  (select count(*) from public.stamps s where s.routine_id in (pg_temp.rid(51), pg_temp.rid(52), pg_temp.rid(53), pg_temp.rid(54), pg_temp.rid(55), pg_temp.rid(56))),
+  (current_setting('t.month_end')::boolean::integer
+   + (current_setting('t.dom')::integer = least(30, current_setting('t.dim')::integer))::integer
+   + 1 + current_setting('t.last_dow')::boolean::integer)::bigint,
+  '(ア)(カ): a stamp exists exactly for the routines that were expected to be stampable');
 
 -- 台帳の合計と残高の一致（D-201 (4)）
 select is(
