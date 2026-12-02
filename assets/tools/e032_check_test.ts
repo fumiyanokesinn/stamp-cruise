@@ -1,7 +1,7 @@
 import { deepStrictEqual as equal, ok } from "node:assert";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkE032, NAMES } from "./e032_check.ts";
+import { checkE032, MUST, NAMES } from "./e032_check.ts";
 import { encodePng } from "./lib/png.ts";
 
 const cli = fileURLToPath(new URL("./e032_check.ts", import.meta.url));
@@ -16,9 +16,9 @@ const FRONT = [
 // repo の雛形に依存しない固定の文（検査の必須の語句＋向きの語）。repo の実物は acceptance 側が見る。
 const BASE: Record<keyof typeof NAMES, string> = {
   creature:
-    "実在の生物。自然な骨格・目・口・比率。キャラクター化しない。既存作品に似せない。グロテスク・リアルすぎる質感は避ける。発光は被写体の内側だけ。画像の中に文字・ロゴを入れない。",
+    "実在の生物。自然な骨格・目・口・比率。キャラクター化しない。既存作品に似せない。グロテスク・リアルすぎる質感は避ける。発光は被写体の内側だけ。少しだけ不思議な適応を加える。被写体を 1 体だけ中央に置き、周囲に余白を取る。画像の中に文字・ロゴを入れない。",
   background:
-    "深いネイビー〜群青。真っ黒にはしない。シアン。ゴールド。紫。柔らかい発光。場面・色味・明るさは上の 1 つだけに従い描く。画像の中に文字・ロゴを入れない。",
+    "深いネイビー〜群青。真っ黒にはしない。シアン。ゴールド。紫。柔らかい発光。場面・色味・明るさは上の 1 つだけに従い描く。画面の下 40% は落ち着いた明るさにする。画像の中に文字・ロゴを入れない。",
   planet:
     "ガラス玉のように光る球体。発光は球体の内側だけ。既存作品に似せない。リング・衛星・ハミー・生物を入れない。背景は透過にする。画像の中に文字・ロゴを入れない。",
 };
@@ -718,5 +718,29 @@ Deno.test("sidecar-prompt: 1 枚 1 場面などの必須の語句の欠落は NG
       throw new Error(`${target} ${word}: ${e.message}`);
     });
     ok(r.violations.some((v) => v.message.includes(word)));
+  }
+});
+
+Deno.test("sidecar-prompt: MUST の全語句について、消すと NG になる", async () => {
+  for (const kind of Object.keys(MUST) as (keyof typeof MUST)[]) {
+    const target = `${kind}/${NAMES[kind][0]}`;
+    for (const word of MUST[kind]) {
+      const r = await expectRule(
+        (f) =>
+          editSidecar(f, target, (s) => {
+            s.prompt = (s.prompt as string).replaceAll(word, "");
+          }),
+        "sidecar-prompt",
+        target,
+      ).catch((e) => {
+        throw new Error(`${target} 「${word}」: ${e.message}`);
+      });
+      ok(
+        r.violations.some((v) =>
+          v.rule === "sidecar-prompt" && v.message.includes(`「${word}」`)
+        ),
+        `${target} 「${word}」`,
+      );
+    }
   }
 });

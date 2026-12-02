@@ -63,9 +63,9 @@ const HEADER = [
   "reserved usd",
   "settled usd",
 ];
-// 出どころ: E-030 acceptance の MUST（creature・background）と、E-032 受入条件 2（D-065 の 1 枚 1 場面など）。
+// 出どころ: E-030 acceptance の MUST（creature・background）と、E-032 受入条件 2（D-065 の 1 枚 1 場面、D-124 の構図など）。
 // 現行の雛形と 26 個の sidecar の prompt に実在する短い語句だけを置く
-const MUST: Record<KindName, string[]> = {
+export const MUST: Record<KindName, string[]> = {
   creature: [
     "実在の生物",
     "自然な骨格・目・口・比率",
@@ -75,6 +75,9 @@ const MUST: Record<KindName, string[]> = {
     "リアルすぎる質感",
     "避ける",
     "発光は被写体の内側だけ",
+    "不思議な適応",
+    "1 体だけ中央に置き",
+    "余白を取る",
     "画像の中に文字・ロゴを入れない",
   ],
   background: [
@@ -85,6 +88,7 @@ const MUST: Record<KindName, string[]> = {
     "紫",
     "柔らかい発光",
     "場面・色味・明るさは上の 1 つだけに従い",
+    "下 40%",
     "画像の中に文字・ロゴを入れない",
   ],
   planet: [
