@@ -1,0 +1,22 @@
+# git diff --name-only origin/main...HEAD のうち、決められた場所の外のもの
+(ここまで)
+# assets/tools の変更
+ assets/tools/acceptance/E-030_acceptance_test.ts   |   2 +
+ assets/tools/acceptance/E-032_acceptance_test.ts   |  18 +
+ .../tools/acceptance/E-032_qa_acceptance_test.ts   | 297 ++++++++
+ assets/tools/check_test.ts                         |  15 +-
+ assets/tools/e032_check.ts                         | 590 +++++++++++++++
+ assets/tools/e032_check_test.ts                    | 790 +++++++++++++++++++++
+ assets/tools/export_test.ts                        |   4 +-
+ assets/tools/generate_test.ts                      |  71 +-
+ assets/tools/import_test.ts                        |   1 +
+ assets/tools/lib/kinds.ts                          |   3 +-
+ assets/tools/species_check.ts                      | 384 ++++++++++
+ assets/tools/species_check_test.ts                 | 360 ++++++++++
+ 12 files changed, 2523 insertions(+), 12 deletions(-)
+# ios・scripts の差分
+(ここまで)
+# 禁止語の検索
+rc=1
+# hammy の sidecar・export を変えていないか
+(ここまで)

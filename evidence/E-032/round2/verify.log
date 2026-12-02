@@ -1,0 +1,33 @@
+# HEAD e9a6e654693cab5cbabae89a849209afed3bd131
+# 見出しだけ（全文の末尾は下）
+RESULT static PASS 
+PASS 33
+ok | 196 passed | 0 failed (1m27s)
+PASS 33
+RESULT assets PASS 
+# 末尾 25 行
+running 19 tests from ./assets/tools/species_check_test.ts
+本物の 3 ファイルは違反なし ... ok (2ms)
+本物のデータ: 18 種・number 1〜18・文言の長さ ... ok (1ms)
+file: ファイルなし・JSON 不正・配列でない ... ok (5ms)
+keys: 余計なキー・欠け・型 ... ok (12ms)
+count: 件数 ... ok (2ms)
+number: 範囲外・重複・順序・欠け ... ok (13ms)
+rarity: 値・順序・内訳 ... ok (13ms)
+asset: 接頭辞・名前・重複 ... ok (7ms)
+habitat: 惑星と違う値 ... ok (2ms)
+size: 形式 ... ok (3ms)
+display-name: 文字種・長さ・重複・禁止語 ... ok (26ms)
+description: 長さ・文末・文数・標準和名・性格感情 ... ok (26ms)
+CLI: 終了コード 0 / 1 / 2 ... ok (117ms)
+種ごとの割り当て: clione が通常・comb-jelly がレア（spec 05） ... ok (3ms)
+asset 一覧は e032_check の NAMES.creature と同じ集合 ... ok (81µs)
+境界: display_name 3・10 文字は通り 2・11 文字は落ちる ... ok (7ms)
+境界: description 40・80 文字は通り 39・81 文字は落ちる ... ok (13ms)
+禁止語 18 個は 1 語ずつ display_name の違反になる ... ok (45ms)
+標準和名 13 個は 1 語ずつ description の違反になる ... ok (30ms)
+
+ok | 196 passed | 0 failed (1m27s)
+
+PASS 33
+RESULT assets PASS 

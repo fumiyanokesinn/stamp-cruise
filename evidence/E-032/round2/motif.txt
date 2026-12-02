@@ -1,0 +1,20 @@
+OK aquaris-fish 小魚 | モチーフ：小魚（浅い海にいる小さな魚）
+OK aquaris-jellyfish ミズクラゲ | モチーフ：ミズクラゲ
+OK aquaris-shrimp エビ | モチーフ：エビ（小さな海のエビ）
+OK aquaris-garden-eel チンアナゴ | モチーフ：チンアナゴ（砂から体を出した姿）
+OK aquaris-ray エイ | モチーフ：小型のエイ
+OK sangorum-clownfish クマノミ | モチーフ：クマノミ（サンゴ礁の小魚）
+OK sangorum-butterflyfish チョウチョウウオ | モチーフ：チョウチョウウオ
+OK sangorum-crab カニ | モチーフ：カニ（サンゴ礁の小さなカニ）
+OK sangorum-nudibranch ウミウシ | モチーフ：ウミウシ
+OK sangorum-seahorse タツノオトシゴ | モチーフ：タツノオトシゴ
+OK sangorum-seadragon リーフィーシードラゴン | モチーフ：リーフィーシードラゴン
+OK bubbleleaf-pufferfish フグ | モチーフ：フグ
+OK bubbleleaf-flyingfish トビウオ | モチーフ：トビウオ
+OK bubbleleaf-clione クリオネ | モチーフ：クリオネ（小さな透明な海の巻貝の仲間）
+OK bubbleleaf-shell 貝 | モチーフ：浮遊する貝（泡のいかだにぶら下がる小さな巻貝）
+OK bubbleleaf-comb-jelly クシクラゲ | モチーフ：クシクラゲ
+OK bubbleleaf-man-o-war カツオノエボシ | モチーフ：カツオノエボシ
+OK bubbleleaf-siphonophore クダクラゲ | モチーフ：クダクラゲ
+NG の数 0
+space: 場面：深いネイビー〜群青の星空と、遠くの銀河。縦長の画面いっぱいに、小さな星が散り、淡い紫〜マゼンタとシアンのやわらかい星雲と、うっすらゴールドの星の粒。真っ黒にせず、全体を群青の濃淡で満たす。主役の惑星や天体は描かない。画面の下 40% は、星と星雲の密度を落とした落ち着いた群青の模様で、強い光を置かない（白い文字やガラスのカードが重なっても読める）。

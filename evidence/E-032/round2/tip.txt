@@ -1,0 +1,27 @@
+sangorum-nudibranch.png (506, 322) count [87, 79, 69, 11, 0, 0, 0, 0] max [124, 71, 37, 16, 0, 0, 0, 0]
+sangorum-nudibranch.png (400, 362) count [86, 77, 52, 7, 0, 0, 0, 0] max [127, 63, 35, 16, 0, 0, 0, 0]
+sangorum-nudibranch.png (508, 380) count [82, 70, 54, 15, 2, 0, 0, 0] max [127, 81, 49, 24, 11, 0, 0, 0]
+sangorum-nudibranch.png (630, 380) count [84, 80, 64, 32, 0, 0, 0, 0] max [127, 85, 42, 18, 0, 0, 0, 0]
+sangorum-nudibranch.png (282, 451) count [86, 74, 46, 10, 2, 0, 0, 0] max [126, 68, 36, 18, 9, 0, 0, 0]
+sangorum-nudibranch.png (370, 422) count [81, 76, 65, 15, 0, 0, 0, 0] max [126, 71, 38, 16, 0, 0, 0, 0]
+sangorum-nudibranch.png うすい画素(距離3以上) 839 / 輪郭の長さ 4423 = 0.19
+sangorum-nudibranch.png (388, 343) count [71, 71, 68, 45, 24, 5, 0, 0] max [124, 82, 51, 34, 21, 12, 0, 0]
+sangorum-nudibranch.png (535, 303) count [69, 70, 71, 50, 15, 0, 0, 0] max [127, 84, 48, 23, 14, 0, 0, 0]
+sangorum-nudibranch.png うすい画素(距離3以上) 1606 / 輪郭の長さ 4204 = 0.382
+aquaris-fish.png うすい画素(距離3以上) 66 / 輪郭の長さ 2439 = 0.027
+aquaris-garden-eel.png うすい画素(距離3以上) 149 / 輪郭の長さ 2534 = 0.059
+aquaris-jellyfish.png うすい画素(距離3以上) 774 / 輪郭の長さ 8168 = 0.095
+aquaris-ray.png うすい画素(距離3以上) 44 / 輪郭の長さ 2920 = 0.015
+aquaris-shrimp.png うすい画素(距離3以上) 979 / 輪郭の長さ 5569 = 0.176
+bubbleleaf-clione.png うすい画素(距離3以上) 25 / 輪郭の長さ 2092 = 0.012
+bubbleleaf-comb-jelly.png うすい画素(距離3以上) 139 / 輪郭の長さ 3057 = 0.045
+bubbleleaf-flyingfish.png うすい画素(距離3以上) 114 / 輪郭の長さ 3221 = 0.035
+bubbleleaf-man-o-war.png うすい画素(距離3以上) 1867 / 輪郭の長さ 10213 = 0.183
+bubbleleaf-pufferfish.png うすい画素(距離3以上) 63 / 輪郭の長さ 2191 = 0.029
+bubbleleaf-shell.png うすい画素(距離3以上) 91 / 輪郭の長さ 3346 = 0.027
+bubbleleaf-siphonophore.png うすい画素(距離3以上) 6746 / 輪郭の長さ 8805 = 0.766
+sangorum-butterflyfish.png うすい画素(距離3以上) 190 / 輪郭の長さ 3151 = 0.06
+sangorum-clownfish.png うすい画素(距離3以上) 81 / 輪郭の長さ 2356 = 0.034
+sangorum-crab.png うすい画素(距離3以上) 182 / 輪郭の長さ 6467 = 0.028
+sangorum-seadragon.png うすい画素(距離3以上) 2976 / 輪郭の長さ 9486 = 0.314
+sangorum-seahorse.png うすい画素(距離3以上) 272 / 輪郭の長さ 3724 = 0.073
