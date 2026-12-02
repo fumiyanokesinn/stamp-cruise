@@ -1,0 +1,5 @@
+reaction nod top=131 bottom=1401 height=1271
+reaction clap top=106 bottom=1400 height=1295
+reaction cheer top=100 bottom=1396 height=1297
+reaction bottom-diff=5 (limit 32) height-diff=26 (limit 15% of 1297)
+PASS 7
