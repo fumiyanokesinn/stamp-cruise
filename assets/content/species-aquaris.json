@@ -1,0 +1,47 @@
+[
+  {
+    "asset": "creature-aquaris-fish",
+    "number": 1,
+    "rarity": "common",
+    "display_name": "ミルフィン",
+    "habitat": "アクアリス浅海",
+    "size": "約 6 cm",
+    "description": "銀青色の体に、細く光るシアンの筋が一本通っています。泳ぐたびに、筋が水中でちらちらと瞬きます。"
+  },
+  {
+    "asset": "creature-aquaris-jellyfish",
+    "number": 2,
+    "rarity": "common",
+    "display_name": "ポヤリア",
+    "habitat": "アクアリス浅海",
+    "size": "約 15 cm",
+    "description": "淡いシアン色の半透明の傘に、四つ葉のような輪が浮かんでいます。傘のふちはやわらかく光ります。"
+  },
+  {
+    "asset": "creature-aquaris-shrimp",
+    "number": 3,
+    "rarity": "common",
+    "display_name": "コハクル",
+    "habitat": "アクアリス浅海",
+    "size": "約 5 cm",
+    "description": "サンゴ色の体は殻が透きとおり、内側を淡い金色の光の筋が走ります。小さな体で岩かげを進みます。"
+  },
+  {
+    "asset": "creature-aquaris-garden-eel",
+    "number": 4,
+    "rarity": "rare",
+    "display_name": "スナニョロ",
+    "habitat": "アクアリス浅海",
+    "size": "約 40 cm",
+    "description": "白地に黒い斑点のある細長い体を、砂から出してゆらゆらと揺らします。斑点は淡く光ります。"
+  },
+  {
+    "asset": "creature-aquaris-ray",
+    "number": 5,
+    "rarity": "super_rare",
+    "display_name": "アオヒラリ",
+    "habitat": "アクアリス浅海",
+    "size": "約 30 cm",
+    "description": "背に青い結晶のような光る模様があり、広いひれのふちは透けています。ひれを波打たせて、水中をゆったりと進みます。"
+  }
+]
