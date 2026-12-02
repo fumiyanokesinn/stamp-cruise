@@ -1,0 +1,27 @@
+creature aquaris-fish creature-v2 不足なし 参照ある
+creature aquaris-garden-eel creature-v2 不足なし 参照ある
+creature aquaris-jellyfish creature-v2 不足なし 参照ある
+creature aquaris-ray creature-v2 不足なし 参照ある
+creature aquaris-shrimp creature-v2 不足なし 参照ある
+creature bubbleleaf-clione creature-v2 不足なし 参照ある
+creature bubbleleaf-comb-jelly creature-v2 不足なし 参照ある
+creature bubbleleaf-flyingfish creature-v2 不足なし 参照ある
+creature bubbleleaf-man-o-war creature-v2 不足なし 参照ある
+creature bubbleleaf-pufferfish creature-v2 不足なし 参照ある
+creature bubbleleaf-shell creature-v2 不足なし 参照ある
+creature bubbleleaf-siphonophore creature-v2 不足なし 参照ある
+creature sangorum-butterflyfish creature-v2 不足なし 参照ある
+creature sangorum-clownfish creature-v2 不足なし 参照ある
+creature sangorum-crab creature-v2 不足なし 参照ある
+creature sangorum-nudibranch creature-v2 不足なし 参照ある
+creature sangorum-seadragon creature-v2 不足なし 参照ある
+creature sangorum-seahorse creature-v2 不足なし 参照ある
+background aquaris background-v3 不足なし 参照ある
+background bubbleleaf background-v3 不足なし 参照ある
+background lounge background-v3 不足なし 参照ある
+background sangorum background-v3 不足なし 参照ある
+background space background-v3 不足なし 参照ある
+planet aquaris planet-v1 不足なし 参照ある
+planet bubbleleaf planet-v1 不足なし 参照ある
+planet sangorum planet-v1 不足なし 参照ある
+問題のある sidecar 0

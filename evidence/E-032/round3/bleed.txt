@@ -1,0 +1,24 @@
+aquaris-fish.png うすい画素(距離3以上) 66 / 輪郭 2439 = 0.027  距離1〜8の最大alpha 127 81 29 12 10 4 3 3  距離9以上の最大alpha 2
+aquaris-garden-eel.png うすい画素(距離3以上) 149 / 輪郭 2497 = 0.060  距離1〜8の最大alpha 127 102 103 102 94 30 4 3  距離9以上の最大alpha 10
+aquaris-jellyfish.png うすい画素(距離3以上) 774 / 輪郭 8168 = 0.095  距離1〜8の最大alpha 127 124 109 101 89 54 60 77  距離9以上の最大alpha 60
+aquaris-ray.png うすい画素(距離3以上) 44 / 輪郭 2917 = 0.015  距離1〜8の最大alpha 127 113 21 12 7 5 4 3  距離9以上の最大alpha 3
+aquaris-shrimp.png うすい画素(距離3以上) 979 / 輪郭 5555 = 0.176  距離1〜8の最大alpha 127 118 74 77 76 54 29 23  距離9以上の最大alpha 9
+bubbleleaf-clione.png うすい画素(距離3以上) 25 / 輪郭 2088 = 0.012  距離1〜8の最大alpha 127 38 25 12 4 3 3 2  距離9以上の最大alpha 2
+bubbleleaf-comb-jelly.png うすい画素(距離3以上) 139 / 輪郭 3045 = 0.046  距離1〜8の最大alpha 127 74 41 21 14 9 5 4  距離9以上の最大alpha 3
+bubbleleaf-flyingfish.png うすい画素(距離3以上) 72 / 輪郭 3225 = 0.022  距離1〜8の最大alpha 127 47 22 8 7 5 4 3  距離9以上の最大alpha 3
+bubbleleaf-man-o-war.png うすい画素(距離3以上) 1867 / 輪郭 10219 = 0.183  距離1〜8の最大alpha 127 127 119 121 89 86 23 9  距離9以上の最大alpha 7
+bubbleleaf-pufferfish.png うすい画素(距離3以上) 63 / 輪郭 2187 = 0.029  距離1〜8の最大alpha 127 76 25 16 10 7 4 3  距離9以上の最大alpha 3
+bubbleleaf-shell.png うすい画素(距離3以上) 91 / 輪郭 3346 = 0.027  距離1〜8の最大alpha 127 32 21 9 7 5 4 4  距離9以上の最大alpha 3
+bubbleleaf-siphonophore.png うすい画素(距離3以上) 6759 / 輪郭 8749 = 0.773  距離1〜8の最大alpha 127 125 115 124 125 114 123 121  距離9以上の最大alpha 78
+sangorum-butterflyfish.png うすい画素(距離3以上) 190 / 輪郭 3149 = 0.060  距離1〜8の最大alpha 127 77 41 20 11 7 6 5  距離9以上の最大alpha 4
+sangorum-clownfish.png うすい画素(距離3以上) 81 / 輪郭 2356 = 0.034  距離1〜8の最大alpha 127 58 40 12 8 7 4 3  距離9以上の最大alpha 3
+sangorum-crab.png うすい画素(距離3以上) 182 / 輪郭 6464 = 0.028  距離1〜8の最大alpha 127 98 68 19 8 7 7 6  距離9以上の最大alpha 5
+sangorum-nudibranch.png うすい画素(距離3以上) 12 / 輪郭 2946 = 0.004  距離1〜8の最大alpha 127 25 15 8 6 5 3 3  距離9以上の最大alpha 2
+sangorum-seadragon.png うすい画素(距離3以上) 2976 / 輪郭 9490 = 0.314  距離1〜8の最大alpha 127 118 86 52 31 18 12 9  距離9以上の最大alpha 8
+sangorum-seahorse.png うすい画素(距離3以上) 272 / 輪郭 3720 = 0.073  距離1〜8の最大alpha 127 57 49 32 16 8 6 5  距離9以上の最大alpha 4
+aquaris.png うすい画素(距離3以上) 0 / 輪郭 2105 = 0.000  距離1〜8の最大alpha 127 14 7 3 2 2 1 1  距離9以上の最大alpha 1
+bubbleleaf.png うすい画素(距離3以上) 0 / 輪郭 1922 = 0.000  距離1〜8の最大alpha 127 11 8 4 3 2 3 1  距離9以上の最大alpha 1
+sangorum.png うすい画素(距離3以上) 1 / 輪郭 2098 = 0.000  距離1〜8の最大alpha 127 16 9 5 3 3 3 2  距離9以上の最大alpha 2
+--- 2 回目（9fe483a5）の絵
+old-nudi.png うすい画素(距離3以上) 839 / 輪郭 4420 = 0.190  距離1〜8の最大alpha 127 85 49 24 11 6 5 4  距離9以上の最大alpha 4
+old-fly.png うすい画素(距離3以上) 114 / 輪郭 3218 = 0.035  距離1〜8の最大alpha 127 74 30 12 8 6 5 5  距離9以上の最大alpha 3

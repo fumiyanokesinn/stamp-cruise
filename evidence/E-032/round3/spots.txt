@@ -1,0 +1,19 @@
+creature/sangorum-seadragon 420,920 まわり60pxの最大alpha 1
+creature/sangorum-seadragon 250,840 まわり60pxの最大alpha 1
+creature/bubbleleaf-pufferfish 985,300 まわり60pxの最大alpha 1
+creature/bubbleleaf-clione 50,180 まわり60pxの最大alpha 1
+creature/bubbleleaf-clione 250,440 まわり60pxの最大alpha 1
+creature/bubbleleaf-clione 370,855 まわり60pxの最大alpha 1
+planet/sangorum 70,130 まわり60pxの最大alpha 1
+planet/sangorum 930,850 まわり60pxの最大alpha 1
+planet/sangorum 855,950 まわり60pxの最大alpha 1
+planet/sangorum 中心のalpha 253
+planet/bubbleleaf 130,180 まわり60pxの最大alpha 1
+planet/bubbleleaf 中心のalpha 253
+planet/aquaris 70,130 まわり60pxの最大alpha 0
+planet/aquaris 中心のalpha 252
+creature/bubbleleaf-shell 180,250 まわり60pxの最大alpha 1
+creature/bubbleleaf-pufferfish 980,300 まわり60pxの最大alpha 1
+creature/bubbleleaf-flyingfish 967,667 まわり60pxの最大alpha 1
+creature/sangorum-crab 100,270 まわり60pxの最大alpha 1
+creature/aquaris-shrimp 590,275 まわり60pxの最大alpha 1

@@ -1,0 +1,282 @@
+97a5144 test: E-032 の受入テストを 3 回目の QA に引き継ぐ（QA）
+5:05PM INF 905 commits scanned.
+5:05PM INF scanned ~7167775 bytes (7.17 MB) in 1.16s
+5:05PM INF no leaks found
+5:05PM INF scanned ~1872478 bytes (1.87 MB) in 116ms
+5:05PM INF no leaks found
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 1.205s
+
+OK
+  PASS ci-wait: a (exit=0, rerun=1)
+  PASS ci-wait: b (exit=10, rerun=0)
+  PASS ci-wait: c (exit=10, rerun=1)
+  PASS ci-wait: d (exit=10, rerun=0)
+  PASS ci-wait: e (exit=0, rerun=0)
+  PASS ci-wait: timed-out (exit=10, rerun=0)
+  PASS ci-wait: list-error (exit=4, rerun=0)
+  PASS ci-wait: unknown (exit=4, rerun=0)
+  PASS ci-wait: attempt-stuck (exit=4, rerun=1)
+  Claude usage self-test: a-d ok
+  blocking findings self-test: ok
+  pending QA self-test: ok
+  wake-pmo self-test: ok
+  has-new-activity self-test: ok
+harness self-test: ok
+RESULT static PASS 
+Check assets/tools/acceptance/E-030_acceptance_test.ts
+Check assets/tools/acceptance/E-031_acceptance_test.ts
+Check assets/tools/acceptance/E-032_acceptance_test.ts
+Check assets/tools/acceptance/E-032_qa_acceptance_test.ts
+Check assets/tools/adopt_test.ts
+Check assets/tools/check_test.ts
+Check assets/tools/e032_check_test.ts
+Check assets/tools/export_test.ts
+Check assets/tools/generate_test.ts
+Check assets/tools/hammy_check_test.ts
+Check assets/tools/import_test.ts
+Check assets/tools/lib/report_test.ts
+Check assets/tools/species_check_test.ts
+running 46 tests from ./assets/tools/acceptance/E-030_acceptance_test.ts
+C1 F-0100: decisions.md の D-400 に生成部のインターフェース（引数・PNG・COST_USD 最終行・終了コード）がある ... ok (1ms)
+C2 F-0101: kind=hammy でスタブが D-100 の寸法・透過と全引数を受け取る ... ok (295ms)
+C2 F-0101: kind=creature でスタブが D-100 の寸法・透過と全引数を受け取る ... ok (275ms)
+C2 F-0101: kind=planet でスタブが D-100 の寸法・透過と全引数を受け取る ... ok (212ms)
+C2 F-0101: kind=background でスタブが D-100 の寸法・透過と全引数を受け取る ... ok (330ms)
+C2 F-0101: dry-run は本番のコマンド行（scripts/ai/run --service openai-image … -- scripts/ai/image-openai …）を表示し何も作らない ... ok (493ms)
+C2 F-0101 (D-050): assets/ に OpenAI の URL・鍵名が無い（差分範囲の確認は QA の一回限りの証拠に記録） ... ok (290ms)
+C3 F-0102: 参照 0 枚・2 枚がスタブに順に渡り、sidecar の references に残る ... ok (439ms)
+C3 F-0102: 範囲外の参照（外部の絶対パス・..・外を指すシンボリックリンク・許可外のディレクトリ）は生成部を呼ばずに止まる ... ok (307ms)
+C4 F-0103: 生成部が失敗（fail-with-png）したら 0 以外で止まり、work・source に途中のファイルを残さない ... ok (199ms)
+C4 F-0103: 生成部が失敗（no-png）したら 0 以外で止まり、work・source に途中のファイルを残さない ... ok (171ms)
+C4 F-0103: 生成部が失敗（garbage）したら 0 以外で止まり、work・source に途中のファイルを残さない ... ok (264ms)
+C6 F-0105: 規則を満たす hammy・creature・background で終了コード 0（read 許可だけ・env なし） ... ok (501ms)
+C6 F-0105: export が空・無いときは終了コード 0 で「対象なし」 ... ok (49ms)
+C5 F-0104 (a): creature/fake.png が not-png で FAIL ... ok (431ms)
+C5 F-0104 (b 左上): creature/c-tl.png が corner-opaque で FAIL ... ok (525ms)
+C5 F-0104 (b 右上): creature/c-tr.png が corner-opaque で FAIL ... ok (595ms)
+C5 F-0104 (b 左下): creature/c-bl.png が corner-opaque で FAIL ... ok (546ms)
+C5 F-0104 (b 右下): creature/c-br.png が corner-opaque で FAIL ... ok (520ms)
+C5 F-0104 (b hammy): hammy/h-c.png が corner-opaque で FAIL ... ok (601ms)
+C5 F-0104 (c 空っぽ): creature/empty.png が coverage で FAIL ... ok (509ms)
+C5 F-0104 (c 抜けていない): hammy/full.png が coverage で FAIL ... ok (555ms)
+C5 F-0104 (d): background/semi.png が bg-translucent で FAIL ... ok (637ms)
+C5 F-0104 (e): creature/small.png が size-mismatch で FAIL ... ok (522ms)
+C5 F-0104 (f): background/heavy.png が too-large-bytes で FAIL ... ok (992ms)
+C5 F-0104 (g): background/tall.png が too-large-edge で FAIL ... ok (746ms)
+C5 F-0104 (h 大文字): creature/Bad.png が bad-name で FAIL ... ok (540ms)
+C5 F-0104 (h 空白): creature/a b.png が bad-name で FAIL ... ok (499ms)
+C5 F-0104 (h 日本語): creature/くらげ.png が bad-name で FAIL ... ok (572ms)
+C5 F-0104 (h kind 外): monster/x.png が bad-name で FAIL ... ok (500ms)
+C5 F-0104 (i): creature/notes.txt が extra-file で FAIL ... ok (502ms)
+C5 F-0104 (j 画像なし): creature/nosrc.png が missing-source で FAIL ... ok (616ms)
+C5 F-0104 (j sidecar なし): creature/nojson.png が missing-source で FAIL ... ok (635ms)
+C7 F-0106: assets/work は git 管理外 ... ok (13ms)
+C7 F-0106: 同じ秒の生成で上書きせず、sidecar に全項目が値つきで入り、採用で source へ移る ... ok (711ms)
+C7 F-0106: COST_USD が無い成功は見積もり額を cost_source estimate で記録 ... ok (329ms)
+C8 F-0107: 大きい source は縦横比を保って縮小、検査を通り、再実行で git の差分が出ない ... ok (5s)
+C8 F-0107: 比率違い の source は FAIL で止まり、拡大・トリミングした export を作らない ... ok (838ms)
+C8 F-0107: 規定より小さい の source は FAIL で止まり、拡大・トリミングした export を作らない ... ok (104ms)
+C8 F-0107: 書き出しの最後に検査を通す（export に違反が残っていれば終了コード 0 以外） ... ok (264ms)
+C9 F-0108: カタログに <kind>-<名前>.imageset を作り、actool が通り Assets.car に名前が載り、既存要素と再実行で差分なし ... ok (3s)
+C10 F-0109: kind=hammy の生成部に渡る最終プロンプトに design-mood の必須項目と「文字・ロゴを入れない」がある ... ok (240ms)
+C10 F-0109: kind=creature の生成部に渡る最終プロンプトに design-mood の必須項目と「文字・ロゴを入れない」がある ... ok (165ms)
+C10 F-0109: kind=planet の生成部に渡る最終プロンプトに design-mood の必須項目と「文字・ロゴを入れない」がある ... ok (204ms)
+C10 F-0109: kind=background の生成部に渡る最終プロンプトに design-mood の必須項目と「文字・ロゴを入れない」がある ... ok (339ms)
+C10/C13: assets/README.md に雛形と design-mood の対応表、検査コマンドの名前・引数・終了コード・ネットワーク不使用がある ... ok (810µs)
+running 5 tests from ./assets/tools/acceptance/E-031_acceptance_test.ts
+C1 F-0500: source に 7 名の PNG と sidecar、export に同じ 7 名の PNG だけ ... ok (60ms)
+C1 F-0500: README の検査コマンド（check.ts）が終了コード 0 ...
+------- post-test output -------
+PASS 33
+----- post-test output end -----
+C1 F-0500: README の検査コマンド（check.ts）が終了コード 0 ... ok (4s)
+C1/C5 F-0500: 7 枚とも 1024x1536・四隅 alpha ≤ 8・不透明 5〜95%（自前の decoder で） ...
+------- post-test output -------
+sit-tablet: corners=0,0,0,0 coverage=36.9%
+sofa: corners=0,0,0,0 coverage=48.3%
+doze: corners=0,0,0,0 coverage=31.3%
+watch-tank: corners=0,0,0,0 coverage=38.6%
+nod: corners=0,0,0,0 coverage=32.0%
+clap: corners=0,0,0,0 coverage=33.9%
+cheer: corners=0,0,0,0 coverage=36.6%
+----- post-test output end -----
+C1/C5 F-0500: 7 枚とも 1024x1536・四隅 alpha ≤ 8・不透明 5〜95%（自前の decoder で） ... ok (182ms)
+C2 F-0501: 7 つの sidecar のキー・値・参照・prompt ... ok (1ms)
+C4 F-0503: 反応 3 枚の下端の差 ≤ 32px・高さの差 ≤ 15% ...
+------- post-test output -------
+nod: top=131 bottom=1401 height=1271 left=86 right=961
+clap: top=106 bottom=1400 height=1295 left=72 right=952
+cheer: top=100 bottom=1396 height=1297 left=81 right=946
+bottom diff=5px height diff=26px (/max=2.00% /min=2.05%)
+----- post-test output end -----
+C4 F-0503: 反応 3 枚の下端の差 ≤ 32px・高さの差 ≤ 15% ... ok (85ms)
+running 1 test from ./assets/tools/acceptance/E-032_acceptance_test.ts
+E-032 条件 1・2: 実物の assets/ が file-set と sidecar の検査を通る ... ok (9ms)
+running 8 tests from ./assets/tools/acceptance/E-032_qa_acceptance_test.ts
+QA C1 F-0570: 26 枚の PNG と sidecar がそろい、export はバイト列のまま同じ ... ok (299ms)
+QA C1/C6/C9 F-0570: 寸法・透過・不透明が自前の decoder で規格どおり ... ok (731ms)
+QA C2 F-0571: sidecar 26 個のキー・寸法・透過・雛形 id ... ok (4ms)
+QA C2 F-0571: prompt に必須項目・構図・向きがある ... ok (3ms)
+QA C4 F-0573: 種の文言 3 ファイルの件数・キー・番号・レア度・生息地 ... ok (1ms)
+QA C4/C5 F-0573・F-0574: display_name と description の書式・禁止語・標準和名 ... ok (1ms)
+QA C9 F-0578: 検査コマンドが planet を含む全部を PASS にする ... ok (4s)
+QA C9 F-0578: 検査コマンドが planet の透過の崩れを落とす（creature と同じ規則） ... ok (425ms)
+running 5 tests from ./assets/tools/adopt_test.ts
+adopt moves the pair and fills in the name ... ok (125ms)
+an existing png or json of the same name changes nothing ... ok (358ms)
+invalid work files, names and sidecars are rejected ... ok (815ms)
+installPair leaves neither half when one side fails ... ok (3ms)
+a failure midway through adopt keeps the work pair only ... ok (36ms)
+running 24 tests from ./assets/tools/check_test.ts
+CLI accepts every kind with read permission only ... ok (754ms)
+CLI absent and empty export, DS_Store, usage and internal errors ... ok (4s)
+(a) not-png ... ok (42ms)
+(b) corner alpha 0 passes ... ok (105ms)
+(b) corner alpha 8 passes ... ok (110ms)
+(b) corner alpha 9 fails ... ok (176ms)
+(b) corner-opaque checks each of the four corners ... ok (362ms)
+(c) coverage ... ok (88ms)
+(d) one translucent background pixel ... ok (190ms)
+(e) size-mismatch ... ok (30ms)
+(f) too-large-bytes without malformed data ... ok (403ms)
+(g) too-large-edge ... ok (30ms)
+(h) bad-name variants ... ok (928ms)
+(i) extra-file and symlinks ... ok (66ms)
+(j) missing-source image and sidecar ... ok (170ms)
+fully opaque RGBA creature fails corners and coverage ... ok (83ms)
+coverage inclusive boundaries and alpha 128 threshold ... ok (503µs)
+checks every file and reports dimensions/bytes even when decoding fails ... ok (51ms)
+PNG RGB/RGBA filters 0–4 reconstruct exact pixels ... ok (1ms)
+PNG encode roundtrip and sips-produced image ... ok (16ms)
+PNG rejects unsupported formats, corruption and unsafe allocations ... ok (1ms)
+CLI rejects a missing or non-directory --assets with exit 2 ... ok (75ms)
+CLI keeps each NG line on one line for names with newlines ... ok (32ms)
+planet is 1024x1024 transparent and checked like creature ... ok (117ms)
+running 23 tests from ./assets/tools/e032_check_test.ts
+fixture（26 名・台帳・表）は PASS ... ok (26ms)
+--progress なしでは条件 3 を見ない ... ok (17ms)
+file-set: 欠落・余計・非ファイル ... ok (93ms)
+file-set: trial-・hammy・.DS_Store は無視 ... ok (17ms)
+sidecar-keys: キー欠落・余計・JSON 破損 ... ok (68ms)
+sidecar-value: 各値の違反 ... ok (323ms)
+sidecar-template: 混在・v1・planet-v1 以外・kind 違い ... ok (90ms)
+sidecar-template: v3 は全員そろえば PASS（n ≥ 2） ... ok (25ms)
+sidecar-prompt: 雛形行・必須語・向きの欠落 ... ok (250ms)
+sidecar-prompt: 雛形ファイルを読まない（雛形を書き換えても結果が同じ） ... ok (60ms)
+file-set: 3 kind 以外の kind フォルダ（decoration）は見ない ... ok (35ms)
+file-set: 3 kind の置き場の余計な PNG は NG ... ok (57ms)
+progress-ledger: 台帳から reserved の行を消すと NG ... ok (17ms)
+progress-rows: 行数超過・採用の過不足・列違い・節なし ... ok (79ms)
+progress-ledger: 台帳に無い call・金額・時刻・service・rc の不一致 ... ok (72ms)
+progress-cost: 採用行の settled と sidecar cost_usd の不一致 ... ok (15ms)
+CLI: PASS は 0、違反は 1、使い方の誤りは 2 ... ok (187ms)
+sidecar-prompt: 頭を右 は括弧つきの言い方も通り、頭を左は NG ... ok (90ms)
+progress-rows: 同じ call を複数行に書くと NG ... ok (22ms)
+progress 未検査の行は --progress なしでだけ出る ... ok (37ms)
+progress-rows: ちょうど 100 行（26 採用＋74 不採用）は PASS ... ok (18ms)
+sidecar-prompt: 1 枚 1 場面などの必須の語句の欠落は NG ... ok (86ms)
+sidecar-prompt: 必ず検査される語句は、消すと NG になり message に入る ... ok (764ms)
+running 14 tests from ./assets/tools/export_test.ts
+shrinks larger same-ratio sources and keeps transparent corners ... ok (3s)
+rejects smaller and wrong-ratio sources without writing ... ok (1s)
+copies exact-size sources byte for byte and replaces changed ones ... ok (624ms)
+second run rewrites nothing and leaves git clean ... ok (4s)
+does not write images that fail checkImage but writes the rest ... ok (941ms)
+reports missing sidecar, bad names, unknown kinds and nesting ... ok (403ms)
+never writes through symlinks at or below export ... ok (979ms)
+does not read symlinked sources ... ok (270ms)
+a write failure does not stop other files ... ok (521ms)
+runs checkAssets over the whole export ... ok (324ms)
+absent or empty source succeeds with 対象なし ... ok (116ms)
+usage errors exit 2 and internal errors exit 1 ... ok (207ms)
+a missing or non-directory --assets fails and creates nothing ... ok (67ms)
+keeps each NG line on one line for names with newlines ... ok (30ms)
+running 15 tests from ./assets/tools/generate_test.ts
+every kind passes D-400 arguments in order; ledger and sidecar ... ok (1s)
+quality, model and estimate options reach the runner ... ok (462ms)
+cost is read only from the last non-blank line ... ok (499ms)
+zero and two references reach the generator and sidecar ... ok (901ms)
+references outside the allowed directories never call the generator ... ok (373ms)
+invalid input and usage stop before the generator ... ok (1s)
+malformed templates stop before the generator ... ok (235ms)
+generator failures leave nothing in work or source ... ok (2s)
+an exception while starting the runner removes the work directory ... ok (206ms)
+two runs in the same second keep both results ... ok (500ms)
+publish never overwrites an existing png or json ... ok (7ms)
+dry-run prints the command with read permission and creates nothing ... ok (126ms)
+--root without --generator or --dry-run is a usage error ... ok (74ms)
+planet-v1 and background-v3 templates: format, subject once, background has no scene words ... ok (817µs)
+planet dry-run builds a planet command ... ok (71ms)
+running 14 tests from ./assets/tools/hammy_check_test.ts
+合成の 7 名一式は PASS し、測った値を出す ... ok (354ms)
+file-set: 欠け・余計・export の過不足を 1 件ずつ NG にする ... ok (484ms)
+sidecar-keys: キー欠け・name 不一致 ... ok (460ms)
+sidecar-value: kind・size・background・cost の値違い ... ok (1s)
+sidecar-refs: 参照違い ... ok (693ms)
+sidecar-prompt: 雛形の行の欠けとポーズの欠け ... ok (533ms)
+reaction-bottom: 下端の差 32px は PASS、33px は NG（高さは同じ） ... ok (553ms)
+reaction-height: 15% 以内は PASS、超えると NG（下端はそろえる） ... ok (517ms)
+reaction: 画素が無い画像は NG ... ok (244ms)
+progress-rows: 行数 29 と採用の過不足 ... ok (798ms)
+progress-ledger: 台帳の欠けと金額の不一致 ... ok (780ms)
+progress-cost: 採用の sidecar の cost_usd が settled と違うと NG ... ok (277ms)
+--progress と --ledger なしでは費用を検査しない ... ok (283ms)
+CLI: 終了コード 0・1・2 と NG 行の形式 ... ok (830ms)
+running 21 tests from ./assets/tools/import_test.ts
+import writes universal single-scale imagesets for every kind ... ok (554ms)
+existing elements stay byte-identical and the catalog compiles ...
+------- post-test output -------
+actool  exit=0
+assetutil Name: Tint, background-sea, creature-fish, old
+actool --app-icon AppIcon --output-partial-info-plist /var/folders/tz/v0j00h113y15dwn1qq2xssz40000gn/T/af507f2e38b5a114/partial.plist exit=0
+assetutil Name: AppIcon, Tint, background-sea, creature-fish, old
+----- post-test output end -----
+existing elements stay byte-identical and the catalog compiles ... ok (1s)
+second run leaves the whole catalog untouched ... ok (370ms)
+only files whose content differs are rewritten ... ok (368ms)
+an imageset missing one file is completed ... ok (113ms)
+a hard link to an outside file is replaced, not written through ... ok (139ms)
+a violating export changes nothing and reports each violation ... ok (207ms)
+bad target (extra file) changes nothing ... ok (359ms)
+bad target (.DS_Store) changes nothing ... ok (361ms)
+bad target (subdirectory) changes nothing ... ok (348ms)
+bad target (symlinked file) changes nothing ... ok (369ms)
+bad target (dangling symlinked file) changes nothing ... ok (378ms)
+bad target (symlinked imageset) changes nothing ... ok (367ms)
+bad target (regular file) changes nothing ... ok (369ms)
+bad target (name differing only in case) changes nothing ... ok (359ms)
+catalog must be an existing real .xcassets directory ... ok (190ms)
+relative paths and a trailing slash are accepted ... ok (96ms)
+usage errors exit 2 and change nothing ... ok (290ms)
+empty or absent export succeeds with 対象なし ... ok (64ms)
+a missing or non-directory --assets fails and changes nothing ... ok (65ms)
+keeps each NG line on one line for names with newlines ... ok (40ms)
+running 1 test from ./assets/tools/lib/report_test.ts
+ngLine replaces CR and LF in both path and message ... ok (237µs)
+running 19 tests from ./assets/tools/species_check_test.ts
+本物の 3 ファイルは違反なし ... ok (1ms)
+本物のデータ: 18 種・number 1〜18・文言の長さ ... ok (480µs)
+file: ファイルなし・JSON 不正・配列でない ... ok (3ms)
+keys: 余計なキー・欠け・型 ... ok (5ms)
+count: 件数 ... ok (1ms)
+number: 範囲外・重複・順序・欠け ... ok (3ms)
+rarity: 値・順序・内訳 ... ok (2ms)
+asset: 接頭辞・名前・重複 ... ok (2ms)
+habitat: 惑星と違う値 ... ok (817µs)
+size: 形式 ... ok (1ms)
+display-name: 文字種・長さ・重複・禁止語 ... ok (7ms)
+description: 長さ・文末・文数・標準和名・性格感情 ... ok (10ms)
+CLI: 終了コード 0 / 1 / 2 ... ok (78ms)
+種ごとの割り当て: clione が通常・comb-jelly がレア（spec 05） ... ok (2ms)
+asset 一覧は e032_check の NAMES.creature と同じ集合 ... ok (68µs)
+境界: display_name 3・10 文字は通り 2・11 文字は落ちる ... ok (4ms)
+境界: description 40・80 文字は通り 39・81 文字は落ちる ... ok (3ms)
+禁止語 18 個は 1 語ずつ display_name の違反になる ... ok (16ms)
+標準和名 13 個は 1 語ずつ description の違反になる ... ok (10ms)
+
+ok | 196 passed | 0 failed (1m27s)
+
+PASS 33
+RESULT assets PASS 

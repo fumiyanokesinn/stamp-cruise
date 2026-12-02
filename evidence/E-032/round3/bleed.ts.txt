@@ -1,0 +1,23 @@
+// 使い方: deno run --allow-read bleed.ts <png>...  背景の透明度を測る。距離は輪郭（alpha>=128 の画素）からの 4 近傍の歩数
+import { inflateSync } from "node:zlib";
+function dec(b: Uint8Array) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength); let i = 8, w = 0, h = 0, bpp = 4; const idat: Uint8Array[] = [];
+  while (i < b.length) { const n = v.getUint32(i), t = new TextDecoder().decode(b.subarray(i + 4, i + 8)), d = b.subarray(i + 8, i + 8 + n);
+    if (t === "IHDR") { w = v.getUint32(i + 8); h = v.getUint32(i + 12); bpp = d[9] === 6 ? 4 : 3; } else if (t === "IDAT") idat.push(d); i += 12 + n; }
+  const z = new Uint8Array(idat.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of idat) { z.set(x, o); o += x.length; }
+  const raw = new Uint8Array(inflateSync(z)), st = w * bpp, out = new Uint8Array(st * h);
+  for (let y = 0; y < h; y++) { const f = raw[y * (st + 1)], s = raw.subarray(y * (st + 1) + 1, (y + 1) * (st + 1)), c = out.subarray(y * st, (y + 1) * st), p = y ? out.subarray((y - 1) * st, y * st) : new Uint8Array(st);
+    for (let x = 0; x < st; x++) { const a = x >= bpp ? c[x - bpp] : 0, u = p[x], q = x >= bpp ? p[x - bpp] : 0; let g = 0;
+      if (f === 1) g = a; else if (f === 2) g = u; else if (f === 3) g = (a + u) >> 1; else if (f === 4) { const e = a + u - q, pa = Math.abs(e - a), pb = Math.abs(e - u), pc = Math.abs(e - q); g = pa <= pb && pa <= pc ? a : pb <= pc ? u : q; }
+      c[x] = (s[x] + g) & 255; } }
+  const al = new Uint8Array(w * h); for (let k = 0; k < al.length; k++) al[k] = bpp === 4 ? out[k * 4 + 3] : 255; return { w, h, al };
+}
+for (const p of Deno.args) {
+  const { w, h, al } = dec(Deno.readFileSync(p)); const D = new Int16Array(w * h).fill(-1); let cur: number[] = [], per = 0;
+  for (let k = 0; k < al.length; k++) if (al[k] >= 128) { D[k] = 0; cur.push(k); }
+  for (const k of cur) { const x = k % w; if ((x && al[k - 1] < 128) || (x < w - 1 && al[k + 1] < 128) || al[k - w] < 128 || al[k + w] < 128) per++; }
+  const bins: number[] = []; let d = 0;
+  while (cur.length && d < 8) { d++; const nx: number[] = []; for (const k of cur) { const x = k % w; for (const j of [x ? k - 1 : -1, x < w - 1 ? k + 1 : -1, k - w, k + w]) if (j >= 0 && j < al.length && D[j] < 0) { D[j] = d; nx.push(j); } } cur = nx; bins.push(nx.reduce((m, k) => Math.max(m, al[k]), 0)); }
+  let thin = 0, far = 0; for (let k = 0; k < al.length; k++) { if (D[k] < 0 && al[k] > far) far = al[k]; if ((D[k] < 0 || D[k] >= 3) && al[k] >= 9 && al[k] < 128) thin++; }
+  console.log(`${p.split("/").pop()} うすい画素(距離3以上) ${thin} / 輪郭 ${per} = ${(thin / per).toFixed(3)}  距離1〜8の最大alpha ${bins.join(" ")}  距離9以上の最大alpha ${far}`);
+}

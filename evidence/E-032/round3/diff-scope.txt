@@ -1,0 +1,105 @@
+$ git diff --stat origin/main...e7e97da4
+ assets/README.md                                    |  78 ++++++++++++--
+ assets/content/species-aquaris.json                 |  47 +++++++++
+ assets/content/species-bubbleleaf.json              |  65 ++++++++++++
+ assets/content/species-sangorum.json                |  56 ++++++++++
+ assets/export/background/aquaris.png                | Bin 0 -> 4496063 bytes
+ assets/export/background/bubbleleaf.png             | Bin 0 -> 4240452 bytes
+ assets/export/background/lounge.png                 | Bin 0 -> 4311643 bytes
+ assets/export/background/sangorum.png               | Bin 0 -> 5408251 bytes
+ assets/export/background/space.png                  | Bin 0 -> 5368865 bytes
+ assets/export/creature/aquaris-fish.png             | Bin 0 -> 851817 bytes
+ assets/export/creature/aquaris-garden-eel.png       | Bin 0 -> 896545 bytes
+ assets/export/creature/aquaris-jellyfish.png        | Bin 0 -> 1129841 bytes
+ assets/export/creature/aquaris-ray.png              | Bin 0 -> 1129069 bytes
+ assets/export/creature/aquaris-shrimp.png           | Bin 0 -> 1003563 bytes
+ assets/export/creature/bubbleleaf-clione.png        | Bin 0 -> 916617 bytes
+ assets/export/creature/bubbleleaf-comb-jelly.png    | Bin 0 -> 989881 bytes
+ assets/export/creature/bubbleleaf-flyingfish.png    | Bin 0 -> 1123165 bytes
+ assets/export/creature/bubbleleaf-man-o-war.png     | Bin 0 -> 1258238 bytes
+ assets/export/creature/bubbleleaf-pufferfish.png    | Bin 0 -> 1054451 bytes
+ assets/export/creature/bubbleleaf-shell.png         | Bin 0 -> 1069189 bytes
+ assets/export/creature/bubbleleaf-siphonophore.png  | Bin 0 -> 921556 bytes
+ assets/export/creature/sangorum-butterflyfish.png   | Bin 0 -> 1310167 bytes
+ assets/export/creature/sangorum-clownfish.png       | Bin 0 -> 1008823 bytes
+ assets/export/creature/sangorum-crab.png            | Bin 0 -> 1308978 bytes
+ assets/export/creature/sangorum-nudibranch.png      | Bin 0 -> 926449 bytes
+ assets/export/creature/sangorum-seadragon.png       | Bin 0 -> 1173180 bytes
+ assets/export/creature/sangorum-seahorse.png        | Bin 0 -> 1136181 bytes
+ assets/export/planet/aquaris.png                    | Bin 0 -> 1161552 bytes
+ assets/export/planet/bubbleleaf.png                 | Bin 0 -> 1060734 bytes
+ assets/export/planet/sangorum.png                   | Bin 0 -> 1309835 bytes
+ assets/prompts/background.txt                       |   7 +-
+ assets/prompts/planet.txt                           |  11 ++
+ assets/source/background/aquaris.json               |  14 +++
+ assets/source/background/aquaris.png                | Bin 0 -> 4496063 bytes
+ assets/source/background/bubbleleaf.json            |  14 +++
+ assets/source/background/bubbleleaf.png             | Bin 0 -> 4240452 bytes
+ assets/source/background/lounge.json                |  14 +++
+ assets/source/background/lounge.png                 | Bin 0 -> 4311643 bytes
+ assets/source/background/sangorum.json              |  14 +++
+ assets/source/background/sangorum.png               | Bin 0 -> 5408251 bytes
+ assets/source/background/space.json                 |  14 +++
+ assets/source/background/space.png                  | Bin 0 -> 5368865 bytes
+ assets/source/creature/aquaris-fish.json            |  14 +++
+ assets/source/creature/aquaris-fish.png             | Bin 0 -> 851817 bytes
+ assets/source/creature/aquaris-garden-eel.json      |  16 +++
+ assets/source/creature/aquaris-garden-eel.png       | Bin 0 -> 896545 bytes
+ assets/source/creature/aquaris-jellyfish.json       |  14 +++
+ assets/source/creature/aquaris-jellyfish.png        | Bin 0 -> 1129841 bytes
+ assets/source/creature/aquaris-ray.json             |  14 +++
+ assets/source/creature/aquaris-ray.png              | Bin 0 -> 1129069 bytes
+ assets/source/creature/aquaris-shrimp.json          |  16 +++
+ assets/source/creature/aquaris-shrimp.png           | Bin 0 -> 1003563 bytes
+ assets/source/creature/bubbleleaf-clione.json       |  16 +++
+ assets/source/creature/bubbleleaf-clione.png        | Bin 0 -> 916617 bytes
+ assets/source/creature/bubbleleaf-comb-jelly.json   |  16 +++
+ assets/source/creature/bubbleleaf-comb-jelly.png    | Bin 0 -> 989881 bytes
+ assets/source/creature/bubbleleaf-flyingfish.json   |  16 +++
+ assets/source/creature/bubbleleaf-flyingfish.png    | Bin 0 -> 1123165 bytes
+ assets/source/creature/bubbleleaf-man-o-war.json    |  16 +++
+ assets/source/creature/bubbleleaf-man-o-war.png     | Bin 0 -> 1258238 bytes
+ assets/source/creature/bubbleleaf-pufferfish.json   |  16 +++
+ assets/source/creature/bubbleleaf-pufferfish.png    | Bin 0 -> 1054451 bytes
+ assets/source/creature/bubbleleaf-shell.json        |  16 +++
+ assets/source/creature/bubbleleaf-shell.png         | Bin 0 -> 1069189 bytes
+ assets/source/creature/bubbleleaf-siphonophore.json |  16 +++
+ assets/source/creature/bubbleleaf-siphonophore.png  | Bin 0 -> 921556 bytes
+ assets/source/creature/sangorum-butterflyfish.json  |  16 +++
+ assets/source/creature/sangorum-butterflyfish.png   | Bin 0 -> 1310167 bytes
+ assets/source/creature/sangorum-clownfish.json      |  16 +++
+ assets/source/creature/sangorum-clownfish.png       | Bin 0 -> 1008823 bytes
+ assets/source/creature/sangorum-crab.json           |  16 +++
+ assets/source/creature/sangorum-crab.png            | Bin 0 -> 1308978 bytes
+ assets/source/creature/sangorum-nudibranch.json     |  16 +++
+ assets/source/creature/sangorum-nudibranch.png      | Bin 0 -> 926449 bytes
+ assets/source/creature/sangorum-seadragon.json      |  16 +++
+ assets/source/creature/sangorum-seadragon.png       | Bin 0 -> 1173180 bytes
+ assets/source/creature/sangorum-seahorse.json       |  16 +++
+ assets/source/creature/sangorum-seahorse.png        | Bin 0 -> 1136181 bytes
+ assets/source/planet/aquaris.json                   |  16 +++
+ assets/source/planet/aquaris.png                    | Bin 0 -> 1161552 bytes
+ assets/source/planet/bubbleleaf.json                |  16 +++
+ assets/source/planet/bubbleleaf.png                 | Bin 0 -> 1060734 bytes
+ assets/source/planet/sangorum.json                  |  16 +++
+ assets/source/planet/sangorum.png                   | Bin 0 -> 1309835 bytes
+ assets/tools/acceptance/E-030_acceptance_test.ts    |   2 +
+ assets/tools/acceptance/E-032_acceptance_test.ts    |  18 ++++
+ assets/tools/check_test.ts                          |  15 ++-
+ assets/tools/e032_check.ts                          | 590 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ assets/tools/e032_check_test.ts                     | 790 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ assets/tools/export_test.ts                         |   4 +-
+ assets/tools/generate_test.ts                       |  71 +++++++++++--
+ assets/tools/import_test.ts                         |   1 +
+ assets/tools/lib/kinds.ts                           |   3 +-
+ assets/tools/species_check.ts                       | 384 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ assets/tools/species_check_test.ts                  | 360 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 95 files changed, 2880 insertions(+), 22 deletions(-)
+
+$ 許可範囲の外の変更
+なし
+
+$ ios/ scripts/ の差分
+       0
+$ git grep api
+0件
