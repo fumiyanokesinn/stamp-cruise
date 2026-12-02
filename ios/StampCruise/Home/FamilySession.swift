@@ -49,13 +49,12 @@ final class FamilySession {
         signIn: @escaping @MainActor () async throws -> Void
     ) {
         let store = CoreStore(gateway: gateway, cache: cache, now: clock.now)
+        let acks = MomentAcks(store: store, gateway: gateway)
         let director = VoyageDirector(
-            arrivalCue: ArrivalCue(store: UserDefaultsArrivalMark()),
-            allReportedCue: AllReportedCue(store: UserDefaultsAllReportedMark()),
+            ack: { id in Task { await acks.send(id) } },
             onCue: { SoundPlayer.shared.follow($0) },
             announce: announce
         )
-        let acks = MomentAcks(store: store, gateway: gateway)
         self.store = store
         self.director = director
         self.signals = signals
@@ -71,12 +70,12 @@ final class FamilySession {
                     } catch {
                         throw error == .transport ? ReportSendError.transport : .refused
                     }
-                    guard let state = store.state else { throw ReportSendError.transport }
-                    return VoyageSnapshot(state)
+                    guard let snapshot = VoyageSnapshot(store) else { throw ReportSendError.transport }
+                    return snapshot
                 },
                 refresh: {
                     await store.refresh()
-                    return store.state.map(VoyageSnapshot.init)
+                    return VoyageSnapshot(store)
                 }
             ),
             onEvent: { director.handle($0) }
@@ -187,12 +186,10 @@ final class FamilySession {
     // MARK: 状態を配る
 
     private func distribute() {
-        guard let state = store.state else { return }
-        let voyage = VoyageSnapshot(state)
+        guard let state = store.state, let voyage = VoyageSnapshot(store) else { return }
         sender.sync(voyage)
         director.update(
-            voyage.voyage,
-            memberId: state.me,
+            voyage,
             routineIds: state.sections(for: state.me).flatMap(\.routines).map(\.id),
             isFresh: !store.isStale
         )
@@ -245,18 +242,36 @@ private final class MomentAcks {
             try await store.send { [gateway] in try await gateway.ackMoment(momentId, clientId: clientId) }
             clientIds[momentId] = nil
         } catch {
-            if error != .transport { clientIds[momentId] = nil }
+            guard error != .transport else { return }
+            clientIds[momentId] = nil
+            await store.refresh()
+        }
+    }
+}
+
+/// サーバーの moments の 1 つ
+private struct ServerMoment: Decodable {
+    let id: UUID
+    let kind: String
+
+    var voyageKind: VoyageMoment.Kind? {
+        switch kind {
+        case "arrived": .arrived
+        case "all_reported": .allReported
+        default: nil
         }
     }
 }
 
 private extension VoyageSnapshot {
-    init(_ state: CoreState) {
-        self.init(
-            today: state.today,
-            reports: (try? state.decode(.reports, as: [ReportItem].self)) ?? [],
-            voyage: try? state.decode(.voyage, as: VoyageState.self)
-        )
+    @MainActor
+    init?(_ store: CoreStore) {
+        guard let state = store.state else { return nil }
+        let moments = (try? state.decode(.moments, as: [ServerMoment].self)) ?? []
+        guard let snapshot = try? state.voyageSnapshot(moments: moments.compactMap { moment in
+            moment.voyageKind.map { VoyageMoment(id: moment.id, kind: $0) }
+        }) else { return nil }
+        self = snapshot
     }
 }
 

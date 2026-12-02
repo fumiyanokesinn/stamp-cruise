@@ -92,8 +92,11 @@ private struct ConstellationView: View {
                     .shadow(color: VoyageStyle.sea, radius: 10)
                     .shadow(color: VoyageStyle.gold.opacity(0.8), radius: 3)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: proxy.size.width * 0.7, alignment: .leading)
-                    .offset(x: proxy.size.width * 0.27, y: proxy.size.height * 0.36)
+                    .frame(
+                        width: proxy.size.width * 0.7,
+                        height: max(0, constellation.bannerBottom - origin.y), alignment: .bottomLeading
+                    )
+                    .offset(x: proxy.size.width * 0.27)
                     .opacity(constellation.showsBanner ? 1 : 0)
                     .animation(.easeOut(duration: reduceMotion ? 0.2 : 1.1), value: constellation.showsBanner)
             }

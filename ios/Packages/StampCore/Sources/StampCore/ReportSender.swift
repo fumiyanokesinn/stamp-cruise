@@ -44,8 +44,8 @@ public struct ReportActions: Sendable {
 public enum ReportEvent: Sendable, Equatable {
     /// 送り始めた（送り直しを含む）
     case started(PendingReport)
-    /// サーバーが確定した。previous は、送る前のサーバーの値
-    case confirmed(PendingReport, previous: ReportOutcome, snapshot: VoyageSnapshot)
+    /// サーバーが確定した
+    case confirmed(PendingReport, snapshot: VoyageSnapshot)
     /// 届いたか分からない、断られた、または日付が変わって捨てた
     case ended(PendingReport)
 }
@@ -56,8 +56,6 @@ public enum ReportEvent: Sendable, Equatable {
 public final class ReportSender {
     private struct Slot {
         var report: PendingReport
-        /// 送る前のサーバーの値
-        var previous: ReportOutcome
         var isInFlight = false
         /// 次に送りたい値。最後に選んだ 1 つだけ
         var next: ReportOutcome?
@@ -147,8 +145,7 @@ public final class ReportSender {
         Slot(
             report: PendingReport(
                 routineId: routineId, date: today, outcome: outcome, clientId: makeClientId()
-            ),
-            previous: serverOutcome(routineId)
+            )
         )
     }
 
@@ -166,7 +163,7 @@ public final class ReportSender {
                 guard isCurrent, let current = slots[routineId], current.report == report else { return }
                 let next = current.next
                 slots[routineId] = nil
-                onEvent(.confirmed(report, previous: slot.previous, snapshot: new))
+                onEvent(.confirmed(report, snapshot: new))
                 if let next, next != serverOutcome(routineId) {
                     slots[routineId] = makeSlot(routineId, next, new.today)
                 }

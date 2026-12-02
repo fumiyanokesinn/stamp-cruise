@@ -20,7 +20,7 @@ struct ArrivalView: View {
                     .offset(y: stage >= .hammy || reduceMotion ? 0 : -160)
                     .animation(reduceMotion ? nil : .timingCurve(0.15, 0.8, 0.3, 1, duration: 1.5), value: stage >= .hammy)
                     .accessibilityHidden(true)
-                Spacer(minLength: 24)
+                    .padding(.bottom, 56)
                 Text(VoyageText.arrivalTitle(planetName))
                     .font(VoyageStyle.largeTitle)
                     .multilineTextAlignment(.center)
@@ -49,6 +49,7 @@ struct ArrivalView: View {
                 .accessibilityIdentifier("voyage.startExploring")
             }
             .padding(24)
+            .padding(.bottom, 32)
         }
         .foregroundStyle(.white)
         .background { background }
