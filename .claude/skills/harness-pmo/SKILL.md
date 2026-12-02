@@ -19,7 +19,7 @@ rev=$(scripts/harness/check-rev.sh harness-pmo) || true
 
 ## 1. 指摘を選ぶ
 
-- `~/Workspace/stamp-cruise-loop/state/harness-findings.md` の `status=open` を、(a) `scripts/eval/blocking-findings.py` が出す指摘（backlog の `blocked(H-xxx)`・`deps:` の H 番号、または指摘行の `blocks=E-xxx` が未完了のエピックを指すもの）→ (b) severity（high → mid）→ (c) 同じ原因の指摘の数の順に並べ、1 回の実行で扱うのは 1 件（関連する指摘はまとめてよい）。試作品の間は (a) と、公開済み・秘密情報に関わる安全装置の穴だけに着手し、ほかは open のまま残す
+- `~/Workspace/stamp-cruise-loop/state/harness-findings.md` の `status=open` を、(a) `scripts/eval/blocking-findings.py` が出す指摘（backlog の `blocked(H-xxx)`・`deps:` の H 番号、または指摘行の `blocks=E-xxx` が未完了のエピックを指すもの）→ (b) severity（high → mid）→ (c) 同じ原因の指摘の数の順に並べ、1 回の実行で扱うのは 1 件（関連する指摘はまとめてよい）。試作品の間は (a)、公開済み・秘密情報に関わる安全装置の穴、監査で「再発: あり」の違反だけに着手し、ほかは open のまま残す
 - 承認待ちの上限: `status=ready_for_approval` の行の PR（重複を除く）が 2 件以上なら、(a) に当たる指摘以外は新規に着手しない。その回は手順 5 の効果確認だけを行い、PMO に承認待ち PR の一覧と各 PR の作成からの経過時間（`gh pr list --json number,createdAt`）を送って終える。上限は承認する PMO が 1 体で ship.sh が 1 本ずつのため（https://dora.dev/capabilities/wip-limits/ ）
 - `source=audit|eval` の行は、元の報告（`audits/`・`evaluations/`）を読み、指摘が今も成り立つかを最新の metrics とセッション要約で確かめる。成り立たなければ `status=rejected`（理由）
 - `source=pmo` の行は PMO からの依頼（backlog の owner: harness のエピック。根拠は backlog の行）。成り立つかの確認は不要で、依頼の範囲を実装する

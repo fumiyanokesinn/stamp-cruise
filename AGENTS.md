@@ -11,7 +11,7 @@
 
 ## 役割
 
-- Orca の Task spec を受け取った worker は、spec の Role 行に従う（PM・PdM は該当スキル、メンバーは spec の指示だけ）
+- Orca の Task spec を受け取った worker は、spec の Role 行に従う（ios・backend は `/pm`）
 - Role 行が無い Codex worker はメンバー（実装担当）。spec の Ownership に書かれたパスだけを編集する
 
 ## 決まり（全員）
