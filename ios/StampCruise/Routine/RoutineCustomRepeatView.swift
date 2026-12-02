@@ -69,10 +69,16 @@ struct RoutineCustomRepeatView: View {
         RoutineEditorKit.Panel {
             RoutineEditorKit.Row {
                 VStack(alignment: .leading, spacing: 12) {
+                    heading("繰り返す間隔")
                     stepper(
                         value: draft.interval, range: 1...99, suffix: draft.unit.title,
                         identifier: "routine.customInterval"
                     ) { draft.interval = $0 }
+                    Text(RoutineRepeat.intervalSentence(unit: draft.unit, interval: draft.interval))
+                        .font(Theme.font(.body))
+                        .foregroundStyle(Theme.cyan)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("routine.customIntervalSentence")
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 8)], spacing: 8) {
                         ForEach(RoutineCustomDraft.Unit.allCases, id: \.self) { unit in
                             RoutineEditorKit.ChoiceChip(
@@ -127,6 +133,7 @@ struct RoutineCustomRepeatView: View {
             RoutineEditorKit.Panel {
                 RoutineEditorKit.Row(showsDivider: false) {
                     VStack(alignment: .leading, spacing: 10) {
+                        heading("曜日（複数えらべる）")
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: circleSize), spacing: 8)], spacing: 8) {
                             ForEach(RoutineWeekday.displayOrder, id: \.rawValue) { weekday in
                                 weekdayCircle(weekday)
@@ -189,6 +196,7 @@ struct RoutineCustomRepeatView: View {
 
     private func choicePanel(_ choices: [(title: String, isSelected: Bool, pick: () -> Void)]) -> some View {
         RoutineEditorKit.Panel {
+            RoutineEditorKit.Row { heading("日の決め方") }
             ForEach(Array(choices.enumerated()), id: \.offset) { index, choice in
                 RoutineEditorKit.Row(showsDivider: index < choices.count - 1) {
                     Button(action: choice.pick) {
@@ -221,6 +229,7 @@ struct RoutineCustomRepeatView: View {
         RoutineEditorKit.Panel {
             RoutineEditorKit.Row(showsDivider: false) {
                 VStack(alignment: .leading, spacing: 12) {
+                    heading("終わり")
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 8)], spacing: 8) {
                         endChip("なし", isSelected: draft.end == .none) { draft.end = .none }
                         endChip("終了日", isSelected: isUntil) { if !isUntil { draft.end = .until(start) } }
@@ -272,6 +281,14 @@ struct RoutineCustomRepeatView: View {
                     .accessibilityIdentifier("routine.customSummary")
             }
         }
+    }
+
+    private func heading(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.font(.subheadline))
+            .foregroundStyle(.white)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func note(_ text: String) -> some View {

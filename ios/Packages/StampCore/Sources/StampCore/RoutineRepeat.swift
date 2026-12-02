@@ -49,6 +49,16 @@ public enum RoutineRepeat: Sendable {
         presets(start: rule.startDate).first { $0.rule == rule }
     }
 
+    /// カスタムの間隔の文。1 は「毎日」、2 以上は「2 週間ごと」の形
+    public static func intervalSentence(unit: RoutineCustomDraft.Unit, interval: Int) -> String {
+        switch unit {
+        case .day: interval == 1 ? "毎日" : "\(interval) 日ごと"
+        case .week: interval == 1 ? "毎週" : "\(interval) 週間ごと"
+        case .month: interval == 1 ? "毎月" : "\(interval) か月ごと"
+        case .year: interval == 1 ? "毎年" : "\(interval) 年ごと"
+        }
+    }
+
     public static func summary(_ rule: RoutineRule) -> String {
         let text: String
         switch rule.freq {

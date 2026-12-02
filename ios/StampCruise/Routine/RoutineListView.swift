@@ -11,6 +11,8 @@ struct RoutineListView<Editor: View>: View {
 
     @State private var store: RoutineListStore
     @State private var editing: EditingSession?
+    /// 下へ払って閉じたときに読み直すか決めるため、開いている編集の store を覚える
+    @State private var openedEditor: RoutineEditorStore?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(gateway: any RoutineGateway, onClose: @escaping () -> Void, @ViewBuilder editor: @escaping EditorBuilder) {
@@ -32,8 +34,13 @@ struct RoutineListView<Editor: View>: View {
             content
         }
         .task { await store.load() }
-        .sheet(item: $editing) { session in
+        .sheet(item: $editing, onDismiss: {
+            // 保存・閉じるボタンは下で読み直し済み。下へ払った場合だけここで読み直す
+            if let opened = openedEditor, opened.shouldReloadList { Task { await store.reload() } }
+            openedEditor = nil
+        }) { session in
             editor(session.store, { reload in
+                openedEditor = nil
                 editing = nil
                 if reload { Task { await store.reload() } }
             }, {
@@ -241,7 +248,9 @@ struct RoutineListView<Editor: View>: View {
 
     private func open(_ mode: RoutineEditorMode, source: RoutineItem?) {
         guard let data = store.data else { return }
-        editing = EditingSession(store: RoutineEditorStore(gateway: gateway, data: data, mode: mode, source: source))
+        let opened = RoutineEditorStore(gateway: gateway, data: data, mode: mode, source: source)
+        openedEditor = opened
+        editing = EditingSession(store: opened)
     }
 
     /// 今の編集の値を元に、新規作成の編集の画面を開き直す
@@ -249,7 +258,9 @@ struct RoutineListView<Editor: View>: View {
         guard let data = store.data else { return }
         guard case .edit(let id) = current.mode,
               let source = data.routines.first(where: { $0.id == id }) else { return }
-        editing = EditingSession(store: RoutineEditorStore(gateway: gateway, data: data, mode: .duplicate, source: source))
+        let opened = RoutineEditorStore(gateway: gateway, data: data, mode: .duplicate, source: source)
+        openedEditor = opened
+        editing = EditingSession(store: opened)
     }
 }
 
