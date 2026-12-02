@@ -1,0 +1,106 @@
+== static
+[90m11:32AM[0m [32mINF[0m [1m493 commits scanned.[0m
+[90m11:32AM[0m [32mINF[0m [1mscanned ~3325225 bytes (3.33 MB) in 278ms[0m
+[90m11:32AM[0m [32mINF[0m [1mno leaks found[0m
+[90m11:32AM[0m [32mINF[0m [1mscanned ~362542 bytes (362.54 KB) in 44.4ms[0m
+[90m11:32AM[0m [32mINF[0m [1mno leaks found[0m
+harness self-test: ok
+RESULT static PASS 
+== db
+Target: local stack (127.0.0.1:54322)
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-000_foundation.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-000_foundation.sql .... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_concurrency.sql:8: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_concurrency.sql ... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_family_today.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_family_today.sql .. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_rls.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_rls.sql ........... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_schema.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_schema.sql ........ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_seed.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_seed.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_stamp.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_stamp.sql ......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-000_sample.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_concurrency.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_concurrency.sql ..... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_family_today.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_family_today.sql .... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls_guard.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls_guard.sql ....... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_schema.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_schema.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_seed.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_seed.sql ............ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_stamp.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_stamp.sql ........... ok
+All tests successful.
+Files=15, Tests=429,  0 wallclock secs ( 0.03 usr  0.02 sys +  0.04 cusr  0.02 csys =  0.11 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.4.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+RESULT db PASS 
+== functions
+RESULT functions SKIP supabase/functions なし
+== core
+Building for debugging...
+[1 / 5]
+Build complete! (0.25秒)
+Test Suite 'All tests' started at 2026-12-02 11:33:03.259.
+Test Suite 'StampCoreTests.xctest' started at 2026-12-02 11:33:03.261.
+Test Suite 'AppIdentityTests' started at 2026-12-02 11:33:03.261.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' started.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' passed (0.002 seconds).
+Test Suite 'AppIdentityTests' passed at 2026-12-02 11:33:03.263.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'StampCoreTests.xctest' passed at 2026-12-02 11:33:03.263.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'All tests' passed at 2026-12-02 11:33:03.264.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.002 (0.005) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+RESULT core PASS 
+== app
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/artifacts/app.xcresult
+
+2026-12-02 11:34:15.452 xcodebuild[75993:67918500] [MT] IDETestOperationsObserverDebug: 69.798 elapsed -- Testing started completed.
+2026-12-02 11:34:15.452 xcodebuild[75993:67918500] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 11:34:15.452 xcodebuild[75993:67918500] [MT] IDETestOperationsObserverDebug: 69.798 sec, +69.798 sec -- end
+Testing started
+tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+== e2e
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/artifacts/e2e.xcresult
+
+2026-12-02 11:35:21.470 xcodebuild[96524:67965980] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 11:35:21.471 xcodebuild[96524:67965980] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 11:35:33.312 xcodebuild[96524:67965980] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 11:35:33.312 xcodebuild[96524:67965980] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 11:35:38.639 xcodebuild[96524:67965980] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 11:35:38.639 xcodebuild[96524:67965980] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 11:35:44.215 xcodebuild[96524:67965980] [MT] IDETestOperationsObserverDebug: 82.527 elapsed -- Testing started completed.
+2026-12-02 11:35:44.215 xcodebuild[96524:67965980] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 11:35:44.215 xcodebuild[96524:67965980] [MT] IDETestOperationsObserverDebug: 82.527 sec, +82.527 sec -- end
+Testing started
+screenshots: 2 files in artifacts/screenshots/
+RESULT e2e PASS 2 screenshots
+== assets
+RESULT assets SKIP assets/export/*.usdz なし
+
+== summary
+RESULT static PASS 
+RESULT db PASS 
+RESULT functions SKIP supabase/functions なし
+RESULT core PASS 
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT e2e PASS 2 screenshots
+RESULT assets SKIP assets/export/*.usdz なし
+VERIFY: PASS (SKIP は上の一覧を参照)

@@ -1,0 +1,4 @@
+date: 2026-12-02T02:32:45Z / JST 2026-12-02T11:32:45
+signin test-papa@example.com: http=200 {"user_email":"test-papa@example.com","user_id":"40000000-0000-4000-8000-000000000001","access_token_present":true,"token_type":"bearer"}
+signin test-mama@example.com: http=200 {"user_email":"test-mama@example.com","user_id":"40000000-0000-4000-8000-000000000002","access_token_present":true,"token_type":"bearer"}
+signin test-empty@example.com: http=200 {"user_email":"test-empty@example.com","user_id":"40000000-0000-4000-8000-000000000003","access_token_present":true,"token_type":"bearer"}

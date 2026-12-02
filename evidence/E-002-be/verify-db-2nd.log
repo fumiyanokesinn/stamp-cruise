@@ -1,0 +1,37 @@
+Target: local stack (127.0.0.1:54322)
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-000_foundation.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-000_foundation.sql .... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_concurrency.sql:8: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_concurrency.sql ... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_family_today.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_family_today.sql .. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_rls.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_rls.sql ........... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_schema.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_schema.sql ........ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_seed.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_seed.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_stamp.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/acceptance/E-002_stamp.sql ......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-000_sample.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_concurrency.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_concurrency.sql ..... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_family_today.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_family_today.sql .... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls_guard.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls_guard.sql ....... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_rls.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_schema.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_schema.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_seed.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_seed.sql ............ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_stamp.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-002-be-qa/supabase/tests/database/E-002_stamp.sql ........... ok
+All tests successful.
+Files=15, Tests=429,  0 wallclock secs ( 0.03 usr  0.02 sys +  0.05 cusr  0.03 csys =  0.13 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.4.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+RESULT db PASS 
