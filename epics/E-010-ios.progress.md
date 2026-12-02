@@ -148,3 +148,7 @@
 - ハーネスの版が f0585bc になった（H-057）。正本を読み直し、mark-rev 済み。pm の文書に変更なし。main を epic に取り込んだ
 - E-010-ios-4: worker_done e65771f（check-ownership ok。まだ取り込んでいない）。できなかったこと: home.stampNotice を最大の文字で開く（テスト用の家族のデータを変えずに出せない）
 - e65771f の差し戻し: (1) D-510 の「直す前の画面で落ちる」が未確認（試した 3 画面は 1 画面に収まる）→ 選択の画面とホームの一覧でスクロールを止めて確かめる (2) testHome の確認が 4 件から 1 件に減った → 戻す
+- E-010-ios-4: worker_done 812c69c → check-ownership ok → merge 5c8312a（origin/main から遅れ 0）
+- D-510 の確認（メンバーの報告）: 長い画面でスクロールを止めると、新しいテストは 8 本中 4 本が落ちた（testHome・testOwnerChoice・testOwnerError・testOwnerOffline）。残り 4 本は 1 画面に収まるので落ちない。古いテスト（75ed2f7）は 5 本中 3 本が落ち、testOwnerChoiceReachableAtLargestText と testMissingConfigurationReachableAtLargestText は通った
+- round 3 の採否: fixed 9、rejected 1（consistency-3.2）
+- recheck round 4（5 役とも Claude、--diff 87cfc42..HEAD。main の H-057 は除いた）と、検査 final-4（5c8312a）を開始
