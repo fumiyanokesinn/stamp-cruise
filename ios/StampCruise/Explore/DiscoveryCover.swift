@@ -214,7 +214,7 @@ struct DiscoveryCover: View {
                 field.burst(at: spots.creature, color: color, count: burst.count, speed: burst.speed)
             }
             if rarity == .superRare {
-                field.rain(in: spots.screen, color: color, count: 44, over: 2.4)
+                field.flakes(in: spots.screen, color: ExploreStyle.goldFlake, count: 70, over: 2.4)
             }
         })
         // ふつうは、星から光を散らさない

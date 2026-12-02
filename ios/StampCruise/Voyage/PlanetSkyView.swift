@@ -10,6 +10,7 @@ struct PlanetSkyView: View {
     var isDiving = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isHomeCompact) private var isCompact
 
     var body: some View {
         GeometryReader { proxy in
@@ -20,8 +21,8 @@ struct PlanetSkyView: View {
                     stops: [
                         .init(color: VoyageStyle.navy.opacity(0.55), location: 0),
                         .init(color: .clear, location: 0.14),
-                        .init(color: .clear, location: 0.34),
-                        .init(color: VoyageStyle.navy.opacity(0.93), location: 0.5),
+                        .init(color: .clear, location: isCompact ? 0.25 : 0.34),
+                        .init(color: VoyageStyle.navy.opacity(0.93), location: isCompact ? 0.39 : 0.5),
                         .init(color: VoyageStyle.navy, location: 1)
                     ],
                     startPoint: .top, endPoint: .bottom
@@ -45,7 +46,7 @@ struct PlanetSkyView: View {
     }
 
     private func planet(in size: CGSize) -> some View {
-        let width = isDiving ? 1870 : 64 + 300 * nearness
+        let width = isDiving ? 1870 : (64 + 300 * nearness) * (isCompact ? 0.6 : 1)
         return VoyageArt(names: ["planet-aquaris"]) {
             Circle().fill(RadialGradient(
                 colors: [.white, VoyageStyle.sea, Theme.buttonFill],
@@ -60,7 +61,7 @@ struct PlanetSkyView: View {
         .transition(.opacity)
         .position(
             x: size.width * (isDiving ? 0.5 : 0.66 - 0.16 * nearness),
-            y: isDiving ? 372 : 225
+            y: isDiving ? 372 : (isCompact ? 130 : 225)
         )
         .animation(
             isDiving ? .timingCurve(0.6, 0, 0.9, 0.4, duration: 1.15) : VoyageStyle.spring(reduced: false),

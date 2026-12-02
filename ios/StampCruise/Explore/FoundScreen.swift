@@ -48,6 +48,7 @@ struct FoundScreen: View {
                 .ignoresSafeArea()
             }
             BottomShade()
+            TopShade()
             // 影だけが見える間は、画面を暗くする
             Color.black.opacity(0.55 * (1 - current.lit)).ignoresSafeArea()
         }

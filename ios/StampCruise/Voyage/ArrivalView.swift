@@ -73,6 +73,7 @@ struct ArrivalView: View {
             }
             .clipped()
             .ignoresSafeArea()
+            .overlay { TopShade() }
             .accessibilityHidden(true)
     }
 }

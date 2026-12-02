@@ -5,6 +5,8 @@ struct LightParticle: Identifiable {
     enum Motion {
         /// まっすぐ流れて消える光
         case spark(from: CGPoint, velocity: CGVector, twinkle: Double)
+        /// ふる粒。明るい背景でも見えるよう、光を足さずに色のまま描く
+        case flake(from: CGPoint, velocity: CGVector, twinkle: Double)
         /// 尾を引いて、曲がりながら目的地へ向かう光
         case orb(from: CGPoint, control: CGPoint, to: CGPoint)
         /// まわりから渦を巻いて集まる光
@@ -115,6 +117,24 @@ final class LightField {
                     twinkle: .random(in: 0..<6)
                 ),
                 color: color, radius: .random(in: 1.2...3),
+                born: .now.addingTimeInterval(.random(in: 0...span)), life: .random(in: 3.2...4.8)
+            )
+        }
+    }
+
+    /// area の上から、はっきり見える大きめの粒がふる。明るい背景で使う
+    func flakes(in area: CGRect, color: Color, count: Int, over span: TimeInterval) {
+        add(count) {
+            LightParticle(
+                motion: .flake(
+                    from: CGPoint(
+                        x: .random(in: area.minX...max(area.minX, area.maxX)),
+                        y: area.minY - .random(in: 12...50)
+                    ),
+                    velocity: CGVector(dx: .random(in: -12...12), dy: .random(in: 90...190)),
+                    twinkle: .random(in: 0..<6)
+                ),
+                color: color, radius: .random(in: 2.4...4.6),
                 born: .now.addingTimeInterval(.random(in: 0...span)), life: .random(in: 3.2...4.8)
             )
         }

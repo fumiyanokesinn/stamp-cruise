@@ -1,5 +1,6 @@
 import AVFoundation
 import Observation
+import os
 import UIKit
 
 /// 効果音。名前は Audio/ の CAF のファイル名と同じ（E-066-audio・E-067-audio）。
@@ -69,7 +70,19 @@ final class SoundPlayer {
     @ObservationIgnored private var playingBGM: BGMTrack?
     @ObservationIgnored private var isInForeground: Bool
     @ObservationIgnored private var isSessionActive = false
+    /// 準備の途中。終わると nil
+    @ObservationIgnored private var activation: Task<Bool, Never>?
+    /// 準備を待っている効果音
+    @ObservationIgnored private var waitingEffects: [SoundEffect: Task<Void, Never>] = [:]
+    /// BGM を切り替えるたびに変わる。準備を待つ間に変わった頼みを捨てる
+    @ObservationIgnored private var bgmRequest = 0
     @ObservationIgnored private var observers: [any NSObjectProtocol] = []
+
+    nonisolated private static let logger = Logger(subsystem: "io.github.fumiyanokesinn.stampcruise", category: "sound")
+    /// プレーヤーの操作を順に行う列。play() は中で音の準備をするので、画面の処理（メイン）の外で呼ぶ
+    nonisolated private static let queue = DispatchQueue(label: "sound-player", qos: .userInteractive)
+    /// 準備がこれより遅れたら、その効果音は鳴らさない（絵とずれて鳴るのを防ぐ）
+    private static let longestWait: Duration = .milliseconds(250)
 
     private enum Key {
         static let effects = "soundPlayer.effectsEnabled"
@@ -82,6 +95,7 @@ final class SoundPlayer {
         isBGMEnabled = defaults.object(forKey: Key.bgm) as? Bool ?? true
         isInForeground = UIApplication.shared.applicationState != .background
         observeLifecycle()
+        prepareSession()
     }
 
     // MARK: 呼び出し口
@@ -90,14 +104,26 @@ final class SoundPlayer {
     /// 最後の報告の印が灯る回は、reportDone を鳴らさず allReported か arrive だけを鳴らす（SoundEffect の説明を見る）
     func play(_ effect: SoundEffect) {
         guard isSoundEffectsEnabled, isInForeground else { return }
-        activateSession()
-        guard let player = voice(for: effect) else { return }
-        player.currentTime = 0
-        player.play()
+        if isSessionActive {
+            start(effect)
+            return
+        }
+        // ふだんは起動時と表に戻ったときに準備が終わっている。まだのときだけ、短く待つ
+        let asked = ContinuousClock.now
+        waitingEffects[effect]?.cancel()
+        waitingEffects[effect] = Task {
+            let isReady = await activateSession()
+            guard !Task.isCancelled else { return }
+            waitingEffects[effect] = nil
+            guard isReady, isSoundEffectsEnabled, isInForeground,
+                  asked.duration(to: .now) <= Self.longestWait else { return }
+            start(effect)
+        }
     }
 
     /// 鳴っている効果音を、短くフェードして止める。演出を飛ばしたときに使う。鳴っていなければ何もしない
     func stop(_ effect: SoundEffect, fade: TimeInterval = SoundPlayer.effectFadeDuration) {
+        waitingEffects.removeValue(forKey: effect)?.cancel()
         guard let voices = effectVoices.removeValue(forKey: effect) else { return }
         for player in voices { retire(player, fade: fade) }
     }
@@ -112,7 +138,7 @@ final class SoundPlayer {
         isSoundEffectsEnabled = isOn
         defaults.set(isOn, forKey: Key.effects)
         if !isOn {
-            for effect in Array(effectVoices.keys) { stop(effect, fade: 0.1) }
+            for effect in SoundEffect.allCases { stop(effect, fade: 0.1) }
         }
     }
 
@@ -132,37 +158,92 @@ final class SoundPlayer {
         let fade = isInForeground ? Self.fadeDuration : 0
         if let old = bgmPlayer { retire(old, fade: fade) }
         bgmPlayer = nil
-        playingBGM = nil
-        guard let wanted else { return }
-        activateSession()
-        guard let player = makeBGMPlayer(wanted) else { return }
-        bgmPlayer = player
         playingBGM = wanted
-        player.setVolume(1, fadeDuration: fade)
+        bgmRequest += 1
+        guard let wanted else { return }
+        let request = bgmRequest
+        Task {
+            let isReady = await activateSession()
+            // 待つ間に、止める・切り替えるを頼まれた
+            guard request == bgmRequest else { return }
+            guard isReady, let player = makeBGMPlayer(wanted) else {
+                // 次に頼まれたとき・表に戻ったときに、やり直せるようにする
+                playingBGM = nil
+                return
+            }
+            bgmPlayer = player
+            let isPlaying = await Self.begin(player, name: wanted.rawValue, fade: fade)
+            guard request == bgmRequest, !isPlaying else { return }
+            bgmPlayer = nil
+            playingBGM = nil
+        }
     }
 
     private func makeBGMPlayer(_ track: BGMTrack) -> AVAudioPlayer? {
-        guard let url = Bundle.main.url(forResource: track.rawValue, withExtension: track.fileExtension),
-              let player = try? AVAudioPlayer(contentsOf: url) else { return nil }
+        guard let player = makePlayer(track.rawValue, track.fileExtension) else { return nil }
         player.numberOfLoops = -1
         player.volume = 0
-        player.prepareToPlay()
-        return player.play() ? player : nil
+        return player
+    }
+
+    /// 列の中で鳴らし始め、音量を上げる。鳴ったかどうかを返す
+    private static func begin(_ player: AVAudioPlayer, name: String, fade: TimeInterval) async -> Bool {
+        let held = Held(player)
+        return await withCheckedContinuation { continuation in
+            queue.async {
+                held.player.prepareToPlay()
+                let isPlaying = held.player.play()
+                if isPlaying {
+                    held.player.setVolume(1, fadeDuration: fade)
+                } else {
+                    logger.error("音を再生できない: \(name, privacy: .public)")
+                }
+                continuation.resume(returning: isPlaying)
+            }
+        }
+    }
+
+    /// ファイルを開く。開けなければ記録に書く
+    private func makePlayer(_ name: String, _ fileExtension: String) -> AVAudioPlayer? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: fileExtension) else {
+            Self.logger.error("音のファイルが無い: \(name, privacy: .public).\(fileExtension, privacy: .public)")
+            return nil
+        }
+        do {
+            return try AVAudioPlayer(contentsOf: url)
+        } catch {
+            Self.logger.error(
+                "音のファイルを開けない: \(name, privacy: .public) \(error.localizedDescription, privacy: .public)"
+            )
+            return nil
+        }
     }
 
     private func retire(_ player: AVAudioPlayer, fade: TimeInterval) {
-        guard fade > 0, player.isPlaying else {
-            player.stop()
-            return
-        }
-        player.setVolume(0, fadeDuration: fade)
-        Task {
-            try? await Task.sleep(for: .seconds(fade + 0.1))
-            player.stop()
+        let held = Held(player)
+        // 鳴らす頼みの後ろに並ぶので、鳴り始める前に止めても、必ず止まる
+        Self.queue.async {
+            guard fade > 0, held.player.isPlaying else {
+                held.player.stop()
+                return
+            }
+            held.player.setVolume(0, fadeDuration: fade)
+            Self.queue.asyncAfter(deadline: .now() + fade + 0.1) { held.player.stop() }
         }
     }
 
     // MARK: 効果音
+
+    private func start(_ effect: SoundEffect) {
+        guard let player = voice(for: effect) else { return }
+        let held = Held(player)
+        Self.queue.async {
+            held.player.currentTime = 0
+            if !held.player.play() {
+                Self.logger.error("音を再生できない: \(effect.rawValue, privacy: .public)")
+            }
+        }
+    }
 
     /// 鳴らし終わったプレーヤーを使い回す。無ければ足し、上限なら一番古いのを短くフェードして替える。
     /// 返すプレーヤーは古い順の並びの最後に移す
@@ -177,12 +258,12 @@ final class SoundPlayer {
         if voices.count >= Self.maxOverlap {
             retire(voices.removeFirst(), fade: Self.effectFadeDuration)
         }
-        guard let url = Bundle.main.url(forResource: effect.rawValue, withExtension: "caf"),
-              let player = try? AVAudioPlayer(contentsOf: url) else {
+        guard let player = makePlayer(effect.rawValue, "caf") else {
             effectVoices[effect] = voices
             return nil
         }
-        player.prepareToPlay()
+        let held = Held(player)
+        Self.queue.async { held.player.prepareToPlay() }
         voices.append(player)
         effectVoices[effect] = voices
         return player
@@ -190,17 +271,40 @@ final class SoundPlayer {
 
     // MARK: セッションと表・裏
 
-    /// ambient: ほかのアプリの音楽と混ざり、消音スイッチで消える。失敗しても次の呼び出しでやり直す
-    private func activateSession() {
-        guard !isSessionActive else { return }
-        let session = AVAudioSession.sharedInstance()
-        do {
-            try session.setCategory(.ambient, mode: .default)
-            try session.setActive(true)
-            isSessionActive = true
-        } catch {
-            isSessionActive = false
+    /// 音を鳴らす前に準備しておく。どちらも OFF なら何もしない
+    private func prepareSession() {
+        guard isInForeground, isSoundEffectsEnabled || isBGMEnabled else { return }
+        Task { _ = await activateSession() }
+    }
+
+    /// ambient: ほかのアプリの音楽と混ざり、消音スイッチで消える。失敗しても次の呼び出しでやり直す。
+    /// 時間がかかることがあるので、画面の処理（メイン）の外で行う
+    private func activateSession() async -> Bool {
+        if isSessionActive { return true }
+        if let activation { return await activation.value }
+        let task = Task.detached(priority: .userInitiated) { () -> Bool in
+            let session = AVAudioSession.sharedInstance()
+            do {
+                try session.setCategory(.ambient, mode: .default)
+                try session.setActive(true)
+                return true
+            } catch {
+                Self.logger.error("音の準備に失敗: \(error.localizedDescription, privacy: .public)")
+                return false
+            }
         }
+        activation = task
+        let isReady = await task.value
+        // 待つ間に裏へ回った・割り込まれたときは、その準備を使わない
+        guard activation == task else { return false }
+        activation = nil
+        isSessionActive = isReady
+        return isReady
+    }
+
+    private func deactivate() {
+        activation = nil
+        isSessionActive = false
     }
 
     private func observeLifecycle() {
@@ -225,21 +329,33 @@ final class SoundPlayer {
 
     private func didEnterBackground() {
         isInForeground = false
-        isSessionActive = false
+        deactivate()
         syncBGM()
     }
 
     private func willEnterForeground() {
         isInForeground = true
+        prepareSession()
         syncBGM()
     }
 
     /// 電話などで止まった BGM を、終わったら続きから戻す
     private func interruption(endedRaw raw: UInt?) {
         guard let raw, AVAudioSession.InterruptionType(rawValue: raw) == .ended else { return }
-        isSessionActive = false
-        guard isInForeground, let bgmPlayer, !bgmPlayer.isPlaying else { return }
-        activateSession()
-        bgmPlayer.play()
+        deactivate()
+        guard isInForeground else { return }
+        let request = bgmRequest
+        Task {
+            guard await activateSession(), request == bgmRequest else { return }
+            guard let bgmPlayer, !bgmPlayer.isPlaying else { return }
+            _ = await Self.begin(bgmPlayer, name: "BGM（割り込みの後）", fade: 0)
+        }
     }
+}
+
+/// プレーヤーを列に渡すための入れ物。鳴らす・止める・音量は、SoundPlayer の列の中だけで行う
+private struct Held: @unchecked Sendable {
+    let player: AVAudioPlayer
+
+    init(_ player: AVAudioPlayer) { self.player = player }
 }
