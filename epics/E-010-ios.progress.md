@@ -154,3 +154,4 @@
 - recheck round 4（5 役とも Claude、--diff 87cfc42..HEAD。main の H-057 は除いた）と、検査 final-4（5c8312a）を開始
 - recheck round 4（5 役とも Claude、5c8312a）: 全員 approve、must 0、imo 3（logic-4.1・consistency-4.1・consistency-4.2。全部 LargeTextUITests）。round 3 の 10 件の対応は全部承認。3 件は deferred（追う先の案: E-012-ios）
 - 検査 final-4（5c8312a）: static・core・app（89 件）・db PASS。e2e は実行中
+- GATE: NG（見送り 3 件の承認に 5 巡目がいる）。D-510 の許可は 4 巡目の 1 回だけなので、PMO に質問中
