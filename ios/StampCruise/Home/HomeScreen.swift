@@ -65,7 +65,7 @@ struct HomeScreen: View {
         case .empty(let today):
             HomeDayView(today: today) {
                 Text(HomeText.empty)
-                    .font(.system(.body, design: .rounded, weight: .semibold))
+                    .font(Theme.font(.body))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("home.emptyMessage")
@@ -88,26 +88,27 @@ private struct HomeDayView<Content: View>: View {
             VStack(alignment: .leading, spacing: 20) {
                 HStack(spacing: 8) {
                     Image(systemName: "calendar")
-                        .fontWeight(.regular)
+                        .font(Theme.iconFont(.title2))
                         .foregroundStyle(Theme.cyan)
                         .accessibilityHidden(true)
                     Text(today.heading)
+                        .font(Theme.font(.title2))
                         .accessibilityIdentifier("home.dateHeading")
                 }
-                .font(.system(.title2, design: .rounded, weight: .bold))
                 .foregroundStyle(.white)
 
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
                         Image(systemName: "checkmark.square")
+                            .font(Theme.iconFont(.headline, weight: .bold))
                             .foregroundStyle(Theme.cyan)
                             .accessibilityHidden(true)
                         Text(HomeText.sectionTitle)
+                            .font(Theme.font(.headline))
                             .foregroundStyle(.white)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("home.sectionTitle")
                     }
-                    .font(.system(.headline, design: .rounded, weight: .bold))
 
                     content
                 }
@@ -126,14 +127,19 @@ private struct OfflineView: View {
     let retry: () -> Void
 
     var body: some View {
+        CenteredScroll { panel }
+    }
+
+    private var panel: some View {
         VStack(spacing: 20) {
             SentenceText(message)
+                .font(Theme.font(.body))
                 .foregroundStyle(.white)
                 .accessibilityIdentifier(messageID)
 
             Button(action: retry) {
                 Text(HomeText.retry)
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .font(Theme.font(.headline))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 24)
                     .frame(minWidth: 180, minHeight: 48)
@@ -159,7 +165,7 @@ private struct StampNoticeView: View {
 
     var body: some View {
         SentenceText(text)
-            .font(.system(.subheadline, design: .rounded, weight: .medium))
+            .font(Theme.font(.subheadline))
             .foregroundStyle(.white)
             .accessibilityIdentifier("home.stampNotice")
             .padding(.horizontal, 18)

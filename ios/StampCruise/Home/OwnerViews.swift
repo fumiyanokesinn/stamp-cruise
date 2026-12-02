@@ -46,13 +46,8 @@ struct OwnerChoiceView: View {
     private var isSigningIn: Bool { store.signingIn != nil }
 
     var body: some View {
-        GeometryReader { proxy in
-            ScrollView {
-                panel
-                    .padding(24)
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        CenteredScroll {
+            panel.padding(24)
         }
     }
 
@@ -60,18 +55,19 @@ struct OwnerChoiceView: View {
         VStack(spacing: 20) {
             HStack(spacing: 8) {
                 Image(systemName: "iphone")
+                    .font(Theme.iconFont(.title2, weight: .bold))
                     .foregroundStyle(Theme.cyan)
                     .accessibilityHidden(true)
                 Text(OwnerText.title)
+                    .font(Theme.font(.title2))
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("owner.title")
             }
-            .font(.system(.title2, design: .rounded, weight: .bold))
             .foregroundStyle(.white)
             .multilineTextAlignment(.center)
 
             Text(OwnerText.guidance)
-                .font(.system(.body, design: .rounded, weight: .semibold))
+                .font(Theme.font(.body))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("owner.guidance")
@@ -85,7 +81,7 @@ struct OwnerChoiceView: View {
                     .accessibilityIdentifier("owner.progress")
             } else if let message = store.message {
                 SentenceText(message)
-                    .font(.system(.body, design: .rounded, weight: .semibold))
+                    .font(Theme.font(.body))
                     .foregroundStyle(.white)
                     .accessibilityIdentifier("owner.message")
             }
@@ -122,11 +118,11 @@ private struct ChoiceCard: View {
         Button(action: action) {
             VStack(spacing: 14) {
                 Image(systemName: "person")
-                    .font(.system(size: 40, weight: .regular))
+                    .font(Theme.iconFont(size: 40))
                     .foregroundStyle(Theme.cyan)
                     .accessibilityHidden(true)
                 Text(name)
-                    .font(.system(.title3, design: .rounded, weight: .bold))
+                    .font(Theme.font(.title3))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
             }
@@ -147,18 +143,23 @@ private struct ChoiceCard: View {
 /// 2 アカウントが無いときの画面（D-123）
 struct MissingConfigurationView: View {
     var body: some View {
+        CenteredScroll { panel }
+    }
+
+    private var panel: some View {
         VStack(spacing: 16) {
             HStack(spacing: 8) {
                 Image(systemName: "gearshape")
+                    .font(Theme.iconFont(.title2, weight: .bold))
                     .foregroundStyle(Theme.cyan)
                     .accessibilityHidden(true)
                 Text(AppIdentity.displayName)
+                    .font(Theme.font(.title2))
             }
-            .font(.system(.title2, design: .rounded, weight: .bold))
             .foregroundStyle(.white)
 
             SentenceText(OwnerText.notConfigured)
-                .font(.system(.body, design: .rounded, weight: .semibold))
+                .font(Theme.font(.body))
                 .foregroundStyle(.white)
                 .accessibilityIdentifier("owner.missingMessage")
         }
