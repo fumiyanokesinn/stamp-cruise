@@ -4,7 +4,7 @@ import SwiftUI
 /// E4 アクアリウムと E5 生き物のカード
 struct AquariumScreen: View {
     /// まだ一度も取れていないときは nil（背景とくるくるだけ出す）
-    let items: [AquariumItem]?
+    let aquarium: AquariumState?
     /// メンバーの id から表示名（「ママの報告で届いた」）
     let memberName: (UUID) -> String?
 
@@ -12,15 +12,15 @@ struct AquariumScreen: View {
     @State private var selectedId: UUID?
     @AccessibilityFocusState private var isCardFocused: Bool
 
-    private var groups: [AquariumGroup] { AquariumGroup.groups(from: items ?? []) }
-    private var selected: AquariumItem? { items?.first { $0.id == selectedId } }
+    private var shown: AquariumState { aquarium ?? AquariumState(items: [], groups: []) }
+    private var selected: AquariumItem? { selectedId.flatMap(shown.item) }
 
     var body: some View {
         ZStack {
             ArtBackground(name: "background-aquaris")
             tank
-            if let items {
-                if items.isEmpty { AquariumEmptyView() }
+            if let aquarium {
+                if aquarium.items.isEmpty { AquariumEmptyView() }
             } else {
                 ProgressView()
                     .controlSize(.large)
@@ -34,14 +34,14 @@ struct AquariumScreen: View {
     }
 
     private var tank: some View {
-        AquariumTank(groups: groups) { select($0) }
+        AquariumTank(aquarium: shown) { select($0) }
             .accessibilityElement(children: .ignore)
             // 泳ぐ絵は押しにくいので、読み上げには種類ごとの並びを出す
             .accessibilityChildren {
                 VStack {
-                    ForEach(groups) { group in
+                    ForEach(shown.groups) { group in
                         Button(ExploreText.groupSpoken(group)) {
-                            guard let newest = group.swimming.last else { return }
+                            guard let newest = shown.swimming(in: group).last else { return }
                             select(newest)
                             isCardFocused = selectedId != nil
                         }
@@ -59,7 +59,7 @@ struct AquariumScreen: View {
                 .padding(.vertical, 10)
                 .glassEffect(in: .rect(cornerRadius: 22))
                 .accessibilityAddTraits(.isHeader)
-            ForEach(groups.filter { $0.hiddenCount > 0 }) { group in
+            ForEach(shown.groups.filter { $0.hiddenCount > 0 }) { group in
                 Text(ExploreText.hidden(group))
                     .font(Theme.font(.footnote))
                     .padding(.horizontal, 12)
@@ -115,27 +115,27 @@ private struct AquariumEmptyView: View {
 
 #if DEBUG
 #Preview("空") {
-    AquariumScreen(items: [], memberName: ExplorePreview.name)
+    AquariumScreen(aquarium: AquariumState(items: [], groups: []), memberName: ExplorePreview.name)
 }
 
 #Preview("1 匹") {
-    AquariumScreen(items: [ExplorePreview.item(.ray)], memberName: ExplorePreview.name)
+    AquariumScreen(aquarium: ExplorePreview.one, memberName: ExplorePreview.name)
 }
 
 #Preview("5 種") {
-    AquariumScreen(items: ExplorePreview.five, memberName: ExplorePreview.name)
+    AquariumScreen(aquarium: ExplorePreview.five, memberName: ExplorePreview.name)
 }
 
 #Preview("4 匹以上の種類がある") {
-    AquariumScreen(items: ExplorePreview.many, memberName: ExplorePreview.name)
+    AquariumScreen(aquarium: ExplorePreview.many, memberName: ExplorePreview.name)
 }
 
 #Preview("読み込み中") {
-    AquariumScreen(items: nil, memberName: ExplorePreview.name)
+    AquariumScreen(aquarium: nil, memberName: ExplorePreview.name)
 }
 
 #Preview("大きい文字") {
-    AquariumScreen(items: ExplorePreview.many, memberName: ExplorePreview.name)
+    AquariumScreen(aquarium: ExplorePreview.many, memberName: ExplorePreview.name)
         .environment(\.dynamicTypeSize, .accessibility5)
 }
 #endif

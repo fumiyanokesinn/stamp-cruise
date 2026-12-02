@@ -27,18 +27,21 @@ public struct ExplorationState: Codable, Sendable, Equatable {
     public let planetId: String
     public let progress: Int
     public let required: Int
+    /// あと何回ぶん。サーバーが決める
+    public let remaining: Int
     public let speciesTotal: Int
     public let speciesFound: Int
 
-    public init(planetId: String, progress: Int, required: Int, speciesTotal: Int, speciesFound: Int) {
+    public init(
+        planetId: String, progress: Int, required: Int, remaining: Int, speciesTotal: Int, speciesFound: Int
+    ) {
         self.planetId = planetId
         self.progress = progress
         self.required = required
+        self.remaining = remaining
         self.speciesTotal = speciesTotal
         self.speciesFound = speciesFound
     }
-
-    public var remaining: Int { max(0, required - progress) }
 
     /// バーの長さ。0〜1
     public var fraction: Double {
@@ -48,7 +51,7 @@ public struct ExplorationState: Codable, Sendable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case planetId = "planet_id"
-        case progress, required
+        case progress, required, remaining
         case speciesTotal = "species_total"
         case speciesFound = "species_found"
     }
@@ -150,70 +153,98 @@ public struct AquariumItem: Codable, Sendable, Equatable, Identifiable {
     private static let timestamp = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
 }
 
-/// get_core_state のうち explore の 3 つのキー。CoreState と同じ JSON からそのまま読める
-public struct ExploreSnapshot: Codable, Sendable, Equatable {
-    public let exploration: ExplorationState?
-    public let discovery: DiscoveryQueue
-    /// のぞいた順
-    public let aquarium: [AquariumItem]
-
-    public init(exploration: ExplorationState?, discovery: DiscoveryQueue, aquarium: [AquariumItem]) {
-        self.exploration = exploration
-        self.discovery = discovery
-        self.aquarium = aquarium
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case exploration, discovery, aquarium
-    }
-
-    private struct Aquarium: Codable {
-        let items: [AquariumItem]
-    }
-
-    public init(from decoder: any Decoder) throws {
-        let values = try decoder.container(keyedBy: CodingKeys.self)
-        exploration = try values.decodeIfPresent(ExplorationState.self, forKey: .exploration)
-        discovery = try values.decode(DiscoveryQueue.self, forKey: .discovery)
-        aquarium = try values.decode(Aquarium.self, forKey: .aquarium).items
-    }
-
-    public func encode(to encoder: any Encoder) throws {
-        var values = encoder.container(keyedBy: CodingKeys.self)
-        try values.encode(exploration, forKey: .exploration)
-        try values.encode(discovery, forKey: .discovery)
-        try values.encode(Aquarium(items: aquarium), forKey: .aquarium)
-    }
-}
-
-/// アクアリウムの 1 種類ぶん（D-539 の U-3: 種類ごとに 3 匹まで泳がせ、残りは数）
-public struct AquariumGroup: Sendable, Equatable, Identifiable {
-    public static let swimmingLimit = 3
-
+/// アクアリウムの 1 種類ぶん。並び・数・泳ぐ生き物はサーバーが決める（D-441）
+public struct AquariumGroup: Codable, Sendable, Equatable, Identifiable {
     public var id: String { speciesId }
     public let speciesId: String
     public let displayName: String
     public let rarity: Rarity
     public let count: Int
-    /// 泳がせる生き物。新しい 3 匹（今のぞいた 1 匹が必ず見える）
-    public let swimming: [AquariumItem]
+    /// 泳がせずに数だけ出す分
+    public let hiddenCount: Int
+    /// 泳ぐ生き物の discovery_id。最後が一番新しい
+    public let swimming: [UUID]
 
-    public var hiddenCount: Int { count - swimming.count }
+    public init(
+        speciesId: String, displayName: String, rarity: Rarity, count: Int, hiddenCount: Int, swimming: [UUID]
+    ) {
+        self.speciesId = speciesId
+        self.displayName = displayName
+        self.rarity = rarity
+        self.count = count
+        self.hiddenCount = hiddenCount
+        self.swimming = swimming
+    }
 
-    /// いつも同じ並び: ふつう・レア・超レアの順、その中は種類の id の順
-    public static func groups(from items: [AquariumItem]) -> [AquariumGroup] {
-        Dictionary(grouping: items, by: \.speciesId)
-            .compactMap { speciesId, members in
-                guard let first = members.first else { return nil }
-                return AquariumGroup(
-                    speciesId: speciesId,
-                    displayName: first.displayName,
-                    rarity: first.rarity,
-                    count: members.count,
-                    swimming: Array(members.sorted { $0.nth < $1.nth }.suffix(swimmingLimit))
-                )
-            }
-            .sorted { ($0.rarity.stars, $0.speciesId) < ($1.rarity.stars, $1.speciesId) }
+    private enum CodingKeys: String, CodingKey {
+        case speciesId = "species_id"
+        case displayName = "display_name"
+        case rarity, count
+        case hiddenCount = "hidden_count"
+        case swimming
+    }
+}
+
+/// get_core_state の aquarium
+public struct AquariumState: Codable, Sendable, Equatable {
+    /// のぞいた順
+    public let items: [AquariumItem]
+    public let groups: [AquariumGroup]
+
+    public init(items: [AquariumItem], groups: [AquariumGroup]) {
+        self.items = items
+        self.groups = groups
+    }
+
+    public func item(_ discoveryId: UUID) -> AquariumItem? {
+        items.first { $0.discoveryId == discoveryId }
+    }
+
+    /// 泳ぐ生き物。サーバーの並びのまま
+    public func swimming(in group: AquariumGroup) -> [AquariumItem] {
+        group.swimming.compactMap(item)
+    }
+}
+
+/// get_core_state の moments の 1 つ。kind が discovery のものだけを使う
+public struct ExploreMoment: Codable, Sendable, Equatable, Identifiable {
+    public static let discoveryKind = "discovery"
+
+    public let id: UUID
+    public let kind: String
+    public let discoveryId: UUID?
+
+    public init(id: UUID, kind: String, discoveryId: UUID?) {
+        self.id = id
+        self.kind = kind
+        self.discoveryId = discoveryId
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, kind
+        case discoveryId = "discovery_id"
+    }
+}
+
+/// get_core_state のうち explore が使う 4 つのキー。CoreState と同じ JSON からそのまま読める
+public struct ExploreSnapshot: Codable, Sendable, Equatable {
+    public let exploration: ExplorationState?
+    public let discovery: DiscoveryQueue
+    public let aquarium: AquariumState
+    /// 自分にまだ見せていない出来事。古い順
+    public let moments: [ExploreMoment]
+
+    public init(
+        exploration: ExplorationState?, discovery: DiscoveryQueue, aquarium: AquariumState, moments: [ExploreMoment]
+    ) {
+        self.exploration = exploration
+        self.discovery = discovery
+        self.aquarium = aquarium
+        self.moments = moments
+    }
+
+    public var discoveryMoments: [ExploreMoment] {
+        moments.filter { $0.kind == ExploreMoment.discoveryKind }
     }
 }
 

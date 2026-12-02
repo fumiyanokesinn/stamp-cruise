@@ -22,28 +22,24 @@ public enum ExploreOpenError: Error, Sendable, Equatable {
     case refused
 }
 
-/// 状態がどこから届いたか
-public enum ExploreUpdateSource: Sendable, Equatable {
-    /// この端末の報告の返事
-    case report
-    /// 読み込み・合図による取り直し・ほかの書き込みの返事
-    case refresh
-}
-
-/// explore が土台（CoreStore・CoreGateway）に頼む 2 つの操作
+/// explore が土台（CoreStore・CoreGateway）に頼む 3 つの操作
 public struct ExploreActions: Sendable {
     /// open_discovery を呼び、返った最新状態を土台に当ててから、その explore の部分を返す。
     /// 断られたら ExploreOpenError.refused、返事が無いときは ExploreOpenError.transport を投げる
     public let openDiscovery: @MainActor @Sendable (_ id: UUID, _ clientId: UUID) async throws -> ExploreSnapshot
     /// 最新状態を取り直す。取れなければ nil
     public let refresh: @MainActor @Sendable () async -> ExploreSnapshot?
+    /// 出来事を見せたことを知らせる（ack_moment）。client_id と送り直し、返った状態を当てることは、つなぐ側が持つ
+    public let ack: @MainActor @Sendable (_ momentId: UUID) async -> Void
 
     public init(
         openDiscovery: @escaping @MainActor @Sendable (UUID, UUID) async throws -> ExploreSnapshot,
-        refresh: @escaping @MainActor @Sendable () async -> ExploreSnapshot?
+        refresh: @escaping @MainActor @Sendable () async -> ExploreSnapshot?,
+        ack: @escaping @MainActor @Sendable (UUID) async -> Void
     ) {
         self.openDiscovery = openDiscovery
         self.refresh = refresh
+        self.ack = ack
     }
 }
 
@@ -55,8 +51,10 @@ public final class ExploreStore {
 
     /// サーバーの返事がまだの、のぞく操作の client_id。発見の id ごとに 1 つ
     private var pendingClientIds: [UUID: UUID] = [:]
-    /// 洞くつの画面を出すかどうかを比べる、前の未開封の数
-    private var knownWaitingCount: Int?
+    /// もう見せた出来事。サーバーに届く前に、同じ出来事で開き直さない
+    private var shownMomentIds: Set<UUID> = []
+    /// 見せたことを今送っている出来事
+    private var sendingAckIds: Set<UUID> = []
 
     private let actions: ExploreActions
     private let makeClientId: @Sendable () -> UUID
@@ -73,20 +71,15 @@ public final class ExploreStore {
     public var canPeek: Bool { snapshot?.discovery.nextId != nil }
 
     /// 土台の状態が変わるたびに呼ぶ
-    public func apply(_ new: ExploreSnapshot, from source: ExploreUpdateSource = .refresh) {
+    public func apply(_ new: ExploreSnapshot) {
         snapshot = new
-        let count = new.discovery.waitingCount
-        // 初めての状態では全画面を出さない。報告の返事でだけ、増えていたら出す
-        let increased = source == .report && knownWaitingCount.map { count > $0 } == true
-        // 取り直しで先に増えた分は、次の報告の返事で気づけるように、減ったときだけ当て直す
-        if source == .report {
-            knownWaitingCount = count
-        } else {
-            knownWaitingCount = min(knownWaitingCount ?? count, count)
-        }
         switch phase {
         case .idle:
-            if increased { showNext() }
+            // 洞くつを自動で出すかどうかは、サーバーの出来事が決める（D-441）
+            if let moment = new.discoveryMoments.first(where: { !shownMomentIds.contains($0.id) }), canPeek {
+                shownMomentIds.insert(moment.id)
+                showNext()
+            }
         case .waiting:
             // 相手が先にのぞいた。演出は出さず、次の 1 つか、閉じた状態に直す
             showNext()
@@ -94,12 +87,14 @@ public final class ExploreStore {
             // 送った操作の答えが出るまで、発見を見ている間は変えない
             break
         }
+        sendAcks()
     }
 
     /// ホームの「のぞいてみる」
     public func enterCave() {
         guard phase == .idle else { return }
         showNext()
+        sendAcks()
     }
 
     /// 洞くつの「のぞいてみる」
@@ -118,7 +113,7 @@ public final class ExploreStore {
             let new = try await actions.openDiscovery(id, clientId)
             pendingClientIds[id] = nil
             apply(new)
-            if let item = new.aquarium.first(where: { $0.discoveryId == id }) {
+            if let item = new.aquarium.item(id) {
                 phase = .revealed(item)
             } else {
                 showNext()
@@ -138,7 +133,9 @@ public final class ExploreStore {
     public func close() {
         switch phase {
         case .waiting, .retry: phase = .idle
-        case .revealed: showNext()
+        case .revealed:
+            showNext()
+            sendAcks()
         case .idle, .opening: break
         }
     }
@@ -151,5 +148,21 @@ public final class ExploreStore {
 
     private func showNext() {
         phase = snapshot?.discovery.nextId.map(ExplorePhase.waiting) ?? .idle
+        // 手で開いたときも、その発見の出来事は見せたことになる
+        guard case .waiting(let shownId) = phase else { return }
+        for moment in snapshot?.discoveryMoments ?? [] where moment.discoveryId == shownId {
+            shownMomentIds.insert(moment.id)
+        }
+    }
+
+    /// 見せた出来事がまだ残っていれば知らせる。届かなかったときは、次に状態が届いたときにもう一度知らせる
+    private func sendAcks() {
+        for moment in snapshot?.discoveryMoments ?? []
+        where shownMomentIds.contains(moment.id) && sendingAckIds.insert(moment.id).inserted {
+            Task {
+                await actions.ack(moment.id)
+                sendingAckIds.remove(moment.id)
+            }
+        }
     }
 }
