@@ -209,3 +209,14 @@ $$;
 
 revoke execute on function public.test_create_voyage_family(text, integer) from public;
 grant execute on function public.test_create_voyage_family(text, integer) to anon, authenticated;
+
+-- E-061-be: きっかけつきのやることの例。テスト家族のパパ 2 つ・ママ 1 つ。
+-- 標準のきっかけは members の trigger が作る。rule は routines の trigger が毎日で埋める
+insert into public.routines (id, family_id, member_id, cue_id, title, icon, sort_order)
+select s.id, c.family_id, c.member_id, c.id, s.title, 'circle', s.sort_order
+from (values
+  ('30000000-0000-4000-8000-000000000011'::uuid, '20000000-0000-4000-8000-000000000001'::uuid, 'wake', '水を飲む', 1),
+  ('30000000-0000-4000-8000-000000000012'::uuid, '20000000-0000-4000-8000-000000000001'::uuid, 'breakfast', '歯みがき', 2),
+  ('30000000-0000-4000-8000-000000000013'::uuid, '20000000-0000-4000-8000-000000000002'::uuid, 'bath', 'ストレッチ', 1)
+) as s (id, member_id, standard_key, title, sort_order)
+join public.cues c on c.member_id = s.member_id and c.standard_key = s.standard_key;
