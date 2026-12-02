@@ -152,3 +152,5 @@
 - D-510 の確認（メンバーの報告）: 長い画面でスクロールを止めると、新しいテストは 8 本中 4 本が落ちた（testHome・testOwnerChoice・testOwnerError・testOwnerOffline）。残り 4 本は 1 画面に収まるので落ちない。古いテスト（75ed2f7）は 5 本中 3 本が落ち、testOwnerChoiceReachableAtLargestText と testMissingConfigurationReachableAtLargestText は通った
 - round 3 の採否: fixed 9、rejected 1（consistency-3.2）
 - recheck round 4（5 役とも Claude、--diff 87cfc42..HEAD。main の H-057 は除いた）と、検査 final-4（5c8312a）を開始
+- recheck round 4（5 役とも Claude、5c8312a）: 全員 approve、must 0、imo 3（logic-4.1・consistency-4.1・consistency-4.2。全部 LargeTextUITests）。round 3 の 10 件の対応は全部承認。3 件は deferred（追う先の案: E-012-ios）
+- 検査 final-4（5c8312a）: static・core・app（89 件）・db PASS。e2e は実行中
