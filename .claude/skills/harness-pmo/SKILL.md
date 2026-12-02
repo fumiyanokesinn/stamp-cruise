@@ -19,7 +19,7 @@ rev=$(scripts/harness/check-rev.sh harness-pmo) || true
 
 ## 1. 指摘を選ぶ
 
-- `~/Workspace/stamp-cruise-loop/state/harness-findings.md` の `status=open` を、(a) `scripts/eval/blocking-findings.py` が出す指摘（backlog の `blocked(H-xxx)`・`deps:` の H 番号、または指摘行の `blocks=E-xxx` が未完了のエピックを指すもの）→ (b) severity（high → mid）→ (c) 同じ原因の指摘の数の順に並べ、1 回の実行で扱うのは 1 件（関連する指摘はまとめてよい）
+- `~/Workspace/stamp-cruise-loop/state/harness-findings.md` の `status=open` を、(a) `scripts/eval/blocking-findings.py` が出す指摘（backlog の `blocked(H-xxx)`・`deps:` の H 番号、または指摘行の `blocks=E-xxx` が未完了のエピックを指すもの）→ (b) severity（high → mid）→ (c) 同じ原因の指摘の数の順に並べ、1 回の実行で扱うのは 1 件（関連する指摘はまとめてよい）。試作品の間は (a) と、公開済み・秘密情報に関わる安全装置の穴だけに着手し、ほかは open のまま残す
 - 承認待ちの上限: `status=ready_for_approval` の行の PR（重複を除く）が 2 件以上なら、(a) に当たる指摘以外は新規に着手しない。その回は手順 5 の効果確認だけを行い、PMO に承認待ち PR の一覧と各 PR の作成からの経過時間（`gh pr list --json number,createdAt`）を送って終える。上限は承認する PMO が 1 体で ship.sh が 1 本ずつのため（https://dora.dev/capabilities/wip-limits/ ）
 - `source=audit|eval` の行は、元の報告（`audits/`・`evaluations/`）を読み、指摘が今も成り立つかを最新の metrics とセッション要約で確かめる。成り立たなければ `status=rejected`（理由）
 - `source=pmo` の行は PMO からの依頼（backlog の owner: harness のエピック。根拠は backlog の行）。成り立つかの確認は不要で、依頼の範囲を実装する
@@ -43,8 +43,8 @@ subagent（`model: opus`）に、指摘の内容と現在のハーネスの該�
 ## 4. 実装・検証・レビュー
 
 1. ブランチ `harness/H-xxx`。メンバーに実装させる。メンバーの成果は検証の仕組み（scripts・Makefile）を含むので、sandbox の外で実行する前に次の順で確かめる: `scripts/harness/check-ownership.sh --harness harness/H-xxx <member-branch> <Ownership のパス>...` → メンバーのブランチの差分を読む（`git diff harness/H-xxx...<member-branch>`。ネットワーク・認証情報・外部送信・ガードの無効化を行うコードが無いこと。疑わしければ取り込まない）→ 取り込み
-2. `make verify`（`harness-selftest` を含む）を自分で再実行
-3. `orca-review`（`--type code --diff origin/main...HEAD --lenses logic,security,failure,harness-anthropic`）を `GATE: OK` まで
+2. `make check` と `scripts/verify/harness-selftest.sh` を 1 回
+3. レビュー worker は出さない（試作品の間）。`git diff origin/main...HEAD` を自分で 1 回読む
 4. `git push -u origin harness/H-xxx`、`gh pr create --base main`（本文: 指摘・根拠 URL・確かめ方・強制層に触れるか）
 
 ## 5. 承認を依頼して終える

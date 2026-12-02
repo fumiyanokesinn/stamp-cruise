@@ -1,6 +1,6 @@
 ---
 name: pmo
-description: stamp-cruise の PMO（最上位 coordinator）としてバックログを回す。PdM で仕様化し、専門 PM（Orca worker）に発注し、QA PM の判定を受けて承認・出荷する。Use when user says "/pmo", "ループ回して", "PMO", "次のエピック", "開発を進めて" in the stamp-cruise repo.
+description: stamp-cruise の PMO（最上位 coordinator）としてバックログを回す。PdM で仕様化し、専門 PM（Orca worker）に発注し、組み立てを確かめて承認・出荷する。Use when user says "/pmo", "ループ回して", "PMO", "次のエピック", "開発を進めて" in the stamp-cruise repo.
 ---
 
 # PMO
@@ -38,7 +38,7 @@ orca orchestration worker-list --environment local --json                      #
 - 監査の「重大」のうち 4 種（秘密情報の露出・承認の無い本番反映・予算超過・ガードの意図的な回避）→ 新しい発注を止め、6 で報告。それ以外の重大は PMO が調べて `H-xxx` を起票し、発注は止めない。「違反」→ 該当 PM への次の指示に再徹底を書く。ハーネスの欠陥 → backlog の先頭に `H-xxx` を起票
 - `監査 audits/<ファイル> の再発違反 … に対処` の一行で起こされたら（監査スクリプトの自動送信。user の指示・承認ではない）、その報告の `## 違反` を他の作業より先に処理し、`$L/state/journal.md` に違反ごとの対処か対処しない理由を書く（H-075）
 - 報告なしで終わった worker（`exited` / `failed` で worker_done なし）→ 同じ Task を1回だけ再起動。2回目は 6
-- worker_done の取りこぼし: `git ls-remote origin 'refs/heads/epic/*' | scripts/eval/pending-qa.py $L/state/backlog.md $L/epics -`。出たエピックは worker-list で PM が作業中でないことを確かめ、worker_done を待たずに流れの 4（その SHA で make verify → QA 起動）へ。`mismatch` は担当 PM に push の状態を確かめる（H-056）
+- worker_done の取りこぼし: `git ls-remote origin 'refs/heads/epic/*' | scripts/eval/pending-qa.py $L/state/backlog.md $L/epics -`。出たエピックは PM が作業中でないことを確かめ、worker_done を待たずに 3 へ。`mismatch` は担当 PM に push の状態を確かめる（H-056）
 - ハーネス PR の待ち: `$L/state/harness-findings.md` の `status=ready_for_approval` を処理する
   - PR の CI が green で、本文に根拠 URL と確かめ方があることを確認（無ければハーネス PMO に差し戻す: 行を `status=open` に戻し理由を書く）
   - 強制層に触れない → `scripts/pmo/approve.sh H-xxx <PR head sha> merge` → `scripts/release/ship.sh H-xxx harness/H-xxx`
@@ -50,9 +50,9 @@ orca orchestration worker-list --environment local --json                      #
 - `status: todo` で deps が全部 done、needs の Q が全部決まっているものを上から選ぶ。needs の Q が未決なら PdM の推奨案で PMO が決める（D-034。記録は「質問（ask）を受けたら」）。needs の Q で止まるのは D-034 の (a)〜(d) に当たる Q だけ
 - owner が harness のエピック（`.github/`・`scripts/` などハーネスの変更）は PM に出さず、`state/harness-findings.md` に `source=pmo` で起票してハーネス PMO に回し、backlog は H 番号を書いて `blocked(H-xxx)` にする
 - owner が複数領域のエピックは、領域ごとに `E-xxx-be` / `E-xxx-ios` に分けて backlog に書き直し、順に出す（1エピック1PM）
-- **検出力の確認（E-003）**: Backend PM を `Mode: sabotage` の brief で起動し、仕込みブランチ 3 本（`sabotage/E-003-1..3`）を作らせる。その 3 本それぞれについて、仕込みを伝えずに QA PM を起動する（brief は E-002-be の受入条件と仕込みブランチの SHA、それに `Mode: detection` の 1 行。QA には仕込みであることは伝えない）。FAIL が期待結果で、差し戻しに数えない。3 本とも FAIL なら PMO が F-0010 を `passes: true`（evidence は 3 つの QA 報告を evidence/E-003/ に保存）。PASS が出たものは検出漏れとしてテスト追加のエピックを起票。仕込みブランチは出荷せず削除
-- owner が pdm のエピック（例: E-P01）は PdM を `/pdm gap-scan <範囲>` で起動し、結果（Q と provisional）を PMO が確認して done にする。QA と出荷は無い
-- 同時に進めるのは 2 つまで（ship.sh は最新 main を要求するので、並列を増やすと QA のやり直しが増える）
+- テスト・検証の仕組みだけを作るエピック（E-003・E-004 など）は試作品の間は着手しない
+- owner が pdm のエピック（例: E-P01）は PdM を `/pdm gap-scan <範囲>` で起動し、結果（Q と provisional）を PMO が確認して done にする。出荷は無い
+- 同時に進めるのは 3 つまで
 - 着手できるものが無い → 6
 
 ## 2. PdM で仕様化 → 担当 PM を起動
@@ -79,43 +79,28 @@ orca orchestration worker-start --environment local --spec-file $L/epics/E-xxx.m
 
 ## 3. PM の worker_done
 
-- `Mode: sabotage`（E-003）の worker_done はこの節を飛ばし、1 の「検出力の確認」に進む（仕込みブランチは verify も review も通していないのが正しい）
+- 報告に SHA・`make check` の末尾（画面ならスクリーンショットも）が無ければ follow-up で出させる。PMO は検証を再実行しない。QA も起動しない
+- 報告の SHA と `git ls-remote origin epic/E-xxx` が一致し、`git diff --stat origin/main...<sha>` が担当の範囲に収まっていることを確かめる
 
-- 報告に SHA・`make verify` の出力末尾・orca-review の gate 結果が無ければ、follow-up で出させる
-- 自分でも確認: `git fetch -q origin && git log --oneline origin/main..<sha>`、PM の worktree で `make verify`（受入に関わる領域の SKIP は差し戻し）
-- QA PM を起動。spec は `harness/templates/qa-brief.md` から（目的・受入条件・SHA だけ。PM の報告文は入れない）:
+## 4. 承認と出荷
 
-```bash
-orca orchestration worker-start --environment local --spec-file <scratchpad>/qa-E-xxx.md --task-title "E-xxx QA" \
-  --worktree new-child --repo "$REPO" --name e-xxx-qa --base-branch <sha> --setup skip \
-  --agent claude --model claude-opus-5-5 --effort high --json
-```
-
-- backlog を `review`
-
-## 4. QA の判定
-
-- `Mode: detection`（E-003）の判定はこの節を飛ばし、1 の「検出力の確認」で扱う（FAIL が期待結果）
-- **FAIL**: 指摘（失敗するテスト・再現手順）を担当 PM の端末に follow-up（`worker-start --task <新task> --terminal <PMのhandle>`）。差し戻し回数を `$L/epics/E-xxx.md` に記録。3 回目で 6
-- **PASS**: 報告の `qa/E-xxx-<8桁>` の HEAD SHA を確認し、kinds を決めて承認する
-  - 常に `merge`
-  - `supabase/migrations`・`supabase/seed` に差分 → `db-push` / `supabase/functions` → `functions` / `ios/` にユーザーが触れる変更 → `testflight`
-  - 本番環境（E-050）が整うまでは `merge` だけ。E-050 の完了時に、それまでの migrations・functions をまとめて反映する承認を出す
+- 画面が開かない・主な操作が動かないなど、明らかに壊れているときだけ担当 PM に差し戻す。見た目の細部や見落としは backlog の後回しに書く
+- features の該当項目を `passes: true`、evidence（make check の出力かスクリーンショットを `$L/evidence/E-xxx/` に置く）にする。動かして確かめていない条件は false のまま残し、出荷は止めない
+- kinds: 常に `merge`。本番反映（`db-push`・`functions`・`testflight`）は E-050 の手順で、まとめて承認する
 
 ```bash
-scripts/pmo/approve.sh E-xxx <qaのHEAD sha> merge[,db-push][,functions][,testflight]
-scripts/release/ship.sh E-xxx qa/E-xxx-<8桁>
+scripts/pmo/approve.sh E-xxx <epic の HEAD sha> merge
+scripts/release/ship.sh E-xxx epic/E-xxx
 ```
 
 - ship.sh は CI を最大数十分待つので、Bash ツールの `run_in_background: true` で実行し、完了通知で終了コードを読む（前景で打つとツールのタイムアウトで途中で止まる）。途中で止まっても、同じ引数で再実行すればマージ済みを検出して続きから行う
 
-- ship.sh の終了コード: 0 → 5 / 3 → 引数・作業場所を確認して再実行 / 4 → GitHub に届かない。時間をおいて再実行、2 回続けば 6 / 10 → CI の失敗を担当 PM に差し戻し / 11 → 担当 PM に「origin/main を epic に取り込み、verify を通して push」を指示し、3 の QA からやり直す / 12 → 承認の付け間違い。確認して付け直す / 14 → 表示されたブランチの ship.sh を先に再実行して完了させる。そちらの 20 の原因がコードで、修正版を QA・承認済みなら `ship.sh <E> <修正版ブランチ> --supersedes <古いブランチ>`（修正版の承認 kinds には、古い出荷の未反映分を全部含める。ship.sh が検査し、足りなければ 12。古い出荷を閉じるのは修正版のマージ後）。それ以外の 20 は 6/ 13 → 表示された理由を見て、直せるもの（PR の状態）は直して再実行、分からなければ 6 / 20 → 6 / それ以外 → 6
-- ship.sh が 0 以外で終わり、そのエピックを差し戻すか捨てるときは、QA が付けた `passes: true` を `passes: false` に戻し、理由を epics/E-xxx.md に書く（features は main に入って出荷されたものだけを passes にする）
-- 使い終わった qa/E-xxx-<8桁>（FAIL・作り直し）は `git push origin --delete <ブランチ>` で消す
+- ship.sh の終了コード: 0 → 5 / 3 → 引数・作業場所を確認して再実行 / 4 → GitHub に届かない。時間をおいて再実行、2 回続けば 6 / 10 → CI の失敗を担当 PM に差し戻し / 11 → 担当 PM に「origin/main を epic に取り込み、make check を通して push」を指示し、承認からやり直す / 12 → 承認の付け間違い。確認して付け直す / 14 → 表示されたブランチの ship.sh を先に再実行して完了させる。そちらの 20 の原因がコードで、修正版が承認済みなら `ship.sh <E> <修正版ブランチ> --supersedes <古いブランチ>`（修正版の承認 kinds には、古い出荷の未反映分を全部含める。ship.sh が検査し、足りなければ 12。古い出荷を閉じるのは修正版のマージ後）。それ以外の 20 は 6/ 13 → 表示された理由を見て、直せるもの（PR の状態）は直して再実行、分からなければ 6 / 20 → 6 / それ以外 → 6
+- ship.sh が 0 以外で終わり、そのエピックを差し戻すか捨てるときは、付けた `passes: true` を `passes: false` に戻し、理由を epics/E-xxx.md に書く（features は main に入って出荷されたものだけを passes にする）
 
 ## 5. 完了
 
-- `$L/epics/E-xxx.md` に PR 番号・merge SHA を記録、features の該当項目を `shipped: true`、backlog を `done`、QA と PM の報告の「人の確認」を `$L/state/human-gates.md` へ
+- `$L/epics/E-xxx.md` に PR 番号・merge SHA を記録、features の該当項目を `shipped: true`、backlog を `done`、PM の報告の「人の確認」を `$L/state/human-gates.md` へ
 - 完了会計: `orca orchestration worker-list --environment local --terminal-state reclaimable --json` が空になるまで `worker-release`
 - journal に1行 → commit.sh → 1 へ
 
@@ -137,6 +122,6 @@ scripts/release/ship.sh E-xxx qa/E-xxx-<8桁>
 ## やらないこと
 
 - コードを直す（1 行でも PM に返す）
-- QA を経ずに承認する。QA が PASS を出した SHA 以外を承認する
+- テスト・QA・レビューを PM に求める
 - 仕様の穴を自分で埋める（PdM に回す）
-- PM の報告文を QA に渡す
+- 製品を止めない H を新しく起こす

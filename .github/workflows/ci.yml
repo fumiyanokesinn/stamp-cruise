@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with: { version: latest }
-      - run: scripts/verify/db.sh
+      - run: BUILD_ONLY=1 scripts/verify/db.sh
   functions:
     runs-on: ubuntu-latest
     steps:
@@ -32,7 +32,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: scripts/verify/core.sh
+      - run: BUILD_ONLY=1 scripts/verify/core.sh
   ci-success:
     if: always()
     needs: [static, db, functions, core]

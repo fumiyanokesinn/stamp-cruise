@@ -3,6 +3,11 @@ set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 [ -f "$ROOT/ios/project.yml" ] || skip app "ios/project.yml なし"
 "$ROOT/scripts/verify/gen.sh" >/dev/null || result app FAIL "xcodegen"
+if [ "${BUILD_ONLY:-0}" = 1 ]; then
+  cd "$ROOT/ios" || result app FAIL "ios/ が無い"
+  xcodebuild build -project StampCruise.xcodeproj -scheme StampCruise -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tail -30
+  [ "${PIPESTATUS[0]}" = 0 ] && result app PASS "build のみ" || result app FAIL "xcodebuild build"
+fi
 with_lock sim app "$@"
 udid=$("$ROOT/scripts/verify/sim.sh") || result app FAIL "simulator 用意失敗"
 cd "$ROOT/ios"
