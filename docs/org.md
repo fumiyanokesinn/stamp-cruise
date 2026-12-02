@@ -4,14 +4,14 @@ Orca の入れ子オーケストレーションで動く。上位は下位を wo
 
 ```
 user（仕様・体験・予算・契約・人の確認）
- ├ Auditor  Claude / Orca automation（30 分ごと・動きがあるとき・独立）     skill: /audit
+ ├ Auditor  Claude / Orca automation（30 分ごと・製品が動いているとき・最長 2 時間・独立）     skill: /audit
  └ PMO      Claude Opus / Orca coordinator（~/Workspace/stamp-cruise, main）  skill: /pmo
      ├ PdM        Claude worker（仕様の穴・受入条件）          skill: /pdm
      ├ Backend PM Claude worker（epic worktree）              skill: /pm backend
      ├ iOS PM     Claude worker                               skill: /pm ios
      ├ Asset PM   Claude worker                               skill: /pm asset
      └ QA PM      Claude worker（独立検証）                    skill: /pm qa
- ├ Harness Evaluator  Claude / Orca automation（30 分ごと・動きがあるとき）  skill: /harness-eval
+ ├ Harness Evaluator  Claude / Orca automation（30 分ごと・製品が動いているとき・最長 2 時間）  skill: /harness-eval
  └ Harness PMO        Claude / Orca automation（1 時間ごと・指摘があるとき）  skill: /harness-pmo
           └ メンバー: Codex worker（実装。枠切れ時は Claude worker）/ orca-review の観点レビュー worker / subagent（rls-attacker, visual-qa）
 出荷: scripts/release/ship.sh（PMO が実行するスクリプト。人格を持つ役は置かない）
