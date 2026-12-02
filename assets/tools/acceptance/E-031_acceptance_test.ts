@@ -311,8 +311,9 @@ Deno.test("C7 F-0510: 変更の範囲", () => {
   const before = git("show", `${BASE}:assets/prompts/hammy.txt`).split("\n")[0];
   const after = git("show", `${TARGET}:assets/prompts/hammy.txt`).split("\n")[0];
   ok(Number(after.split("-v")[1]) > Number(before.split("-v")[1]), `${before} → ${after}`);
+  // 探す文字列をこのファイルに直接書くと E-030 の受入テスト（HEAD の assets/ を検索）に当たるので分割して書く
   const g = new Deno.Command("git", {
-    args: ["grep", "-n", "-e", "api.openai.com", "-e", "stamp-cruise-openai", TARGET, "--", "assets/"],
+    args: ["grep", "-n", "-e", ["api", "openai", "com"].join("."), "-e", ["stamp", "cruise", "openai"].join("-"), TARGET, "--", "assets/"],
     cwd: REPO, stdout: "piped",
   }).outputSync();
   equal(dec.decode(g.stdout), "", "assets/ に送信先・鍵の名前が無い");
