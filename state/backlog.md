@@ -8,7 +8,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 - E-000 | owner: backend | status: done | deps: - | needs: - | Supabase 土台（init、config、pgTAP 実行環境、`supabase/tests/acceptance/` 配下のテストも `make verify-db` で実行されることの確認、`make verify-db` が空でも PASS、`verify-functions` は functions が無いとき SKIP（exit 0）で合格。PASS と書かない）
 - E-001 | owner: ios | status: done | deps: - | needs: - | iOS 土台（XcodeGen、App / StampCore / StampCruiseUITests / StampCruiseAcceptanceTests（QA 用の空の UI テストターゲット。scheme に含める）、iOS 26、`make verify-core` / `verify-app` / `e2e` がサンプル画面で PASS し、スクリーンショットが出る）
-- E-002-be | owner: backend | status: review(QA ctx_d783406df6b4, 6ad2b09) | deps: E-000 | needs: - | 縦切り（サーバー）: 最小スキーマ（families / members / routines / stamps / energy_ledger / family_state）+ `stamp` RPC（冪等・家族チェック・ロック）+ pgTAP
+- E-002-be | owner: backend | status: done | deps: E-000 | needs: - | 縦切り（サーバー）: 最小スキーマ（families / members / routines / stamps / energy_ledger / family_state）+ `stamp` RPC（冪等・家族チェック・ロック）+ pgTAP
 - E-002-ios | owner: ios | status: in_progress | deps: E-001, E-002-be | needs: - | 縦切り（画面）: ホームに今日のタスクと押印ボタン（ローカル Supabase 接続）+ UI テスト + スクリーンショット
 - E-003 | owner: backend | status: todo | deps: E-002-ios | needs: - | 検出力の確認（特別な流れ: pmo SKILL.md「検出力の確認」）: Backend PM が Codex に仕込みバグ 3 種（家族チェック除去、再送で二重加算、ロック除去）を別ブランチで入れさせ、PMO がそれぞれを仕込みを知らせずに QA PM に出す。FAIL が期待結果で、差し戻し回数に数えない。3 つとも FAIL なら PMO が F-0010 を記録。仕込みブランチはマージせず削除
 - E-005 | owner: ios | status: done | deps: E-001 | needs: - | 実機への配布（D-019）: `make install-devices` で、Mac につながっている（ケーブル・同じ Wi-Fi）本人と奥さんの iPhone に、無料の Personal Team で署名してインストール（xcrun devicectl）。期限（7 日）の 1 日前に human-gates に入れ直しを積む仕組み。署名に Team ID が要るので、本人が Xcode に Apple ID でログインしておく
@@ -17,7 +17,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1: MVP
 
-- E-010-be | owner: backend | status: todo | deps: E-002-be | needs: - | 固定の家族と大人 2 アカウント（D-067）: 本番・ローカルの seed／作成手順、members と auth.users の対応、RLS。招待・家族作成の RPC は作らない
+- E-010-be | owner: backend | status: in_progress | deps: E-002-be | needs: - | 固定の家族と大人 2 アカウント（D-067）: 本番・ローカルの seed／作成手順、members と auth.users の対応、RLS。招待・家族作成の RPC は作らない
 - E-010-ios | owner: ios | status: todo | deps: E-002-ios, E-010-be の契約 | needs: - | 端末の持ち主の選択（D-067）: はじめての起動で「この iPhone はどちら？」、認証情報はビルド時にローカルファイルから、セッション保持
 - E-011-be | owner: backend | status: todo | deps: E-002-be | needs: - | ルーティン編集（サーバー）
 - E-011-ios | owner: ios | status: todo | deps: E-002-ios, E-011-be の契約 | needs: - | ルーティン編集（画面）
