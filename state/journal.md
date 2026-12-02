@@ -213,3 +213,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-085 | 出荷完了（PR #36、6b1d324）。動いている worker はいない。launchd への登録は別の会話の Claude が行う（未確認）
 - 2026-12-02 | 設計書 | D-432 (user) により設計書のあと完成まで進める。design-setup・design-voyage・design-explore の 3 worker が執筆中（run_e955614c47fc）。D-538 で未決を決めて 3 人に送る。先に頼んだ design-server・design-client は user の希望（機能単位）で停止、未編集
 - 2026-12-02 | E-060-asset | 設計書を待たずに起動（D-433 速さ優先、PMO 直属）
+- 2026-12-02 | setup.md | c72a86e 完了。16 章と 15 章を読み D-539。E-061-be・E-061-ios を起動（E-060-asset と並列）。残る設計書は voyage（執筆中）と explore（397eeb5 コミット済み、worker_done 待ち）
