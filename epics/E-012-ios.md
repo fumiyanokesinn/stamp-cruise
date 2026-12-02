@@ -30,6 +30,7 @@ Skill: /pm ios を最初に読み込み、その手順に従う
 11. 人の確認（未確認として返す）: 実機（iPhone 13・14）で、押印の押し込み・光の波・音・振動の手応えが気持ちよく 0.4〜0.8 秒に収まって感じられること、消音スイッチで音が消えること、全達成の演出が嬉しいこと、取消が罰に感じられないこと。発熱やカクつきが無いこと［human-gates の記録／F-0961］
 
 ## 参照
+- 目標の見た目: 完成図 https://claude.ai/artifact/8HfeWCfXKDdu8HHxT1L9RJ （D-074 (user)。絵と見本の名前・数字は仮）
 - design-mood.md の「音と手応え」
 - 契約: decisions.md の E-012-be
 - 範囲: decisions.md D-066 (user)・D-067 (PMO)。雰囲気: state/design-mood.md と main の docs/slides/

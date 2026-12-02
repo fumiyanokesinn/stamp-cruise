@@ -184,3 +184,4 @@
 - D-071 (PMO, D-034 (user) による委任, 2026-12-02): Q-025 は A。編集で条件が崩れた後の押印・取消は、その時点（取消後）の状態で全達成を判定する
 - D-072 (PMO, D-034 (user) による委任, 2026-12-02): Q-026 は A。scripts/ai/image-openai に kind planet を足す（H-064。強制層だが H-061 以後は PMO の D 行で承認）
 - D-073 (PMO, D-060 (user) による, 2026-12-02): H-027 7a666eaef9b26cf20b9ecc1da394b5dd1428a90f（PR #2。D-060 の 85e3732e に main を取り込み衝突を解消したもの）を適用する
+- D-074 (user, 2026-12-02): 完成図（https://claude.ai/artifact/8HfeWCfXKDdu8HHxT1L9RJ、15 画面）を承認。user の発言「完成図問題なさそうです。引き続きアプリの作成お願いします。」画面のエピックは、この完成図を目標の見た目として受入条件と visual-qa の基準に加える（design-mood.md・docs/slides/ と並べて）。ハミー・生物の絵と見本の名前・数字は仮

@@ -32,6 +32,7 @@ Skill: /pm ios を最初に読み込み、その手順に従う
 13. 人の確認（未確認として返す）: 実機で夫婦がそれぞれやることを登録・並び替えでき、相手の端末で読み直すと同じ一覧になる。見た目の好み［human-gates の記録／F-0863］
 
 ## 参照
+- 目標の見た目: 完成図 https://claude.ai/artifact/8HfeWCfXKDdu8HHxT1L9RJ （D-074 (user)。絵と見本の名前・数字は仮）
 - docs/spec.md 01 ルーティン編集
 - 契約: decisions.md の E-011-be（by: backend PM）
 - 範囲: decisions.md D-066 (user)・D-067 (PMO)。雰囲気: state/design-mood.md と main の docs/slides/
