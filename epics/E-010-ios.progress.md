@@ -40,3 +40,5 @@
 - E-010-ios-5（UI テスト）を wave 1 の途中で起動（task/E-010-ios-5。base は cafa369。ファイルは E-010-ios-2 と重ならない。実行は統合後に PM が行う）
 - E-010-ios-5: worker_done c41aadd（QA のテストの置き換えだけ）と decd5d7 → check-ownership ok → merge。UI テストは未実行（画面が無いため）。追加の依頼: 「もう一度選べる」を実際に押して確かめる
 - QA に見てもらう差分: c41aadd は 2 本のテストのほか、testUnreachableServerShowsGentleOfflineAndRetry の「出ていない」の確認 1 行も新しい部品名に置き換えた（古い名前のままだと、必ず通る確認になるため）。D-096 の「2 本」に入らない 1 行なので、報告に書く
+- E-010-ios-5 の追加: worker_done 7f2ac5a → check-ownership ok → merge。UI テストは未実行（画面が無いため）
+- E-010-ios-2: 作業中（端末の表示で動作を確認）
