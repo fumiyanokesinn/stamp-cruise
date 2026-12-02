@@ -1,0 +1,7 @@
+RESULT static PASS 
+RESULT core PASS 
+RESULT app PASS tests: result=Passed total=89 passed=89 failed=0 skipped=0 expected_failures=0
+RESULT db PASS 
+RESULT e2e PASS 32 screenshots
+RESULT e2e PASS 32 screenshots
+SEED-SAME

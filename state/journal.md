@@ -185,3 +185,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-200 | 出荷（51e48bc）、sync・mark-rev 済み。@all は 1 件、E-010-ios・E-012-be・ハーネス PMO（H-063/H-092）には個別に送信。H-082・H-093 のハーネス PMO には未送信。PMO の E-010-ios 画面テストは途中で止めた（static・core・app・db・tools は rc=0、e2e は未完）
 - 2026-12-02 | E-033 | asset 枠で起動（新しい流れ。D-082 の試聴ページまで）
 - 2026-12-02 | H-093 | 中止。blocks=E-012-be を外した（テストを回さないので製品を止めない）
+- 2026-12-02 | E-010-ios | 94e86f3 を確認（SHA 一致、ios のコードは 5c8312a と同じ、make check PASS）。PM の画面テスト 2 回と写真、PMO の core・app・tools で passes 11 件、全体・実機は未確認 → approve・ship

@@ -1,0 +1,9 @@
+RESULT static PASS 
+RC static=0
+RESULT core PASS 
+RC core=0
+RESULT app PASS tests: result=Passed total=89 passed=89 failed=0 skipped=0 expected_failures=0
+RC app=0
+RESULT db PASS 
+RC db=0
+RC tools=0
