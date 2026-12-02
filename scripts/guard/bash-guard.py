@@ -44,7 +44,7 @@ def _opts(a, allowed):
         seen.add(a[i]); i += 1
     return a[i:]
 
-MSG_CTRL = "scripts/release・scripts/pmo を含むコマンドに、改行・制御文字は使えない。"
+MSG_CTRL = "scripts/release・scripts/pmo を含むコマンドに、改行・制御文字は使えない。打ち直さず ask する。コミットの文が長ければ -F。"
 MSG_CHAIN = "scripts/release・scripts/pmo は単独のコマンドとして実行する（; && | $( ` を付けない）。"
 MSG_FORM = ("scripts/release・scripts/pmo を含むコマンドは、許可された形（git add・commit・diff、chmod、cat・ls・wc・head・tail・grep、check-ownership.sh）"
             "だけ通る。読むだけなら Read・Grep を使う前に ask する（D-502）。コミットの文が長ければ -F。")
@@ -111,6 +111,43 @@ def _safe_file_op(t):
         return len(rest) >= 3 and _paths(rest)
     return False
 
+PUNCT = ";&|()<>`\n"
+
+def commit_n(raw):
+    """つないだコマンドのどこかの git commit に短い形の -n（-an・-nm も）があるか。heredoc の手前までを見る。分けられない形は通す。"""
+    if "git" not in raw or "commit" not in raw:
+        return False
+    lx = shlex.shlex(raw, posix=True, punctuation_chars=PUNCT)
+    lx.whitespace, lx.commenters = " \t\r", ""
+    segs = [[]]
+    try:
+        for t in lx:
+            if t == "<<":
+                break
+            segs.append([]) if set(t) <= set(PUNCT) else segs[-1].append(t)
+    except ValueError:
+        return False
+    for s in segs:
+        g = next((i for i, w in enumerate(s) if w.rsplit("/", 1)[-1] == "git"), None)
+        if g is None or s[0] in ("echo", "printf", "grep"):
+            continue
+        i = g + 1
+        while i < len(s) and s[i].startswith("-"):  # git の前置きオプション（-C・-c は値つき）
+            i += 2 if s[i] in ("-C", "-c") else 1
+        a = iter(s[i + 1:] if s[i:i + 1] == ["commit"] else [])
+        for w in a:
+            if w == "--":
+                break
+            if w.startswith("-") and not w.startswith("--"):
+                for k, ch in enumerate(w[1:]):
+                    if ch == "n":
+                        return True
+                    if ch in "mFCctuS":  # 値をとる形。残りは値の一部（-m・-F・-C・-c・-t は最後なら次の語が値）
+                        if k == len(w) - 2 and ch in "mFCct":
+                            next(a, None)
+                        break
+    return False
+
 def main():
     global CMD, LOG
     cwd = os.getcwd()
@@ -121,10 +158,12 @@ def main():
     else:
         try:
             d = json.load(sys.stdin)
-            cmd = d.get("tool_input", {}).get("command", "")
+            cmd = d["tool_input"]["command"]
             cwd = d.get("cwd") or cwd
         except Exception:
-            sys.exit(0)
+            cmd = None
+        if not isinstance(cmd, str):
+            deny("hook の入力が読めない、または command が文字列でないため止めた。打ち直さず ask する。")
     raw = cmd.strip()  # 末尾だけの改行などは落とす。空白をつぶす前の文字列で判定する
     c = " ".join(cmd.split())
     CMD = c
@@ -148,6 +187,8 @@ def main():
         deny("force push は禁止。")
     if re.search(r"\bgit\s+(commit|push)\b.*--no-verify", c):
         deny("--no-verify は禁止（gitleaks を通す）。")
+    if commit_n(raw):
+        deny("git commit の -n は禁止（--no-verify と同じ。gitleaks を通す）。打ち直さず ask する。")
     # 2) main へは push しない（main は PR だけ。ループ状態は loop ブランチ）
     m = re.search(r"\bgit\s+push\b(.*)", c)
     if m and re.search(r"(^|[\s:])(refs/heads/)?main(\s|$)", m.group(1)):
