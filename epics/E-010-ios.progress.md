@@ -116,3 +116,8 @@
 - PM の漏れ: 裏の作業の完了通知で起きたときに check-rev を回さなかったことがある
 - e2e.sh は sim ロックだけで db ロックを取らない
 - scripts/audit/__pycache__/ が未追跡で残る（触っていない）
+
+# QA 前の直し（D-503。task_48a1fbdff1b6）
+- origin/main d5f1dcb（E-011-be）を取り込んだ。ios/ に変更なし。seed の変更は「へんしゅう家族」の追加だけで、既存のテスト家族は変わらない。get_today は新しい関数で、iOS はまだ呼ばない（D-205・D-206 は影響しない見込み。検証で確かめる）
+- 文字の実測（iOS 27.2）: system rounded が丸くするのは英字・数字だけ。日本語は HiraKakuInterface。標準の日本語の丸ゴシックは HiraMaruProN-W4 の 1 つで、太字が無く、.bold() も効かない。見本 artifacts/fontprobe/candidates.png
+- PMO に質問中: 丸い・太めのどちらを優先するか（推奨 A: 丸ゴシックに同じ色の影を重ねて太く見せる）
