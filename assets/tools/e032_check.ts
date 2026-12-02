@@ -323,12 +323,14 @@ function checkSidecar(
       }
     }
     if (kind === "creature") {
-      const need = FRONT.includes(name)
-        ? ["正面", "上が頭"]
+      const words = (list: string[]): [string, RegExp][] =>
+        list.map((w) => [w, new RegExp(w)]);
+      const need: [string, RegExp][] = FRONT.includes(name)
+        ? words(["正面", "上が頭"])
         : name === "aquaris-garden-eel"
-        ? ["砂から体を出"]
-        : ["頭を右"];
-      const lost = need.filter((w) => !prompt.includes(w));
+        ? words(["砂から体を出"])
+        : [["頭を右", /頭(（[^）]*）)?を右|（頭）を右/]];
+      const lost = need.filter(([, re]) => !re.test(prompt)).map(([w]) => w);
       if (lost.length) {
         add(
           "sidecar-prompt",
