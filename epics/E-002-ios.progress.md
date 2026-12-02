@@ -44,3 +44,4 @@
 - ハーネス更新 f14247a（H-064 image-openai planet ほか）: AGENTS.md・org.md・pm SKILL.md 変更なし。mark-rev。origin/main を merge（コンフリクトなし）、verify-static PASS。転送先メンバーなし
 - ハーネス更新 aa186fa（H-074: ハーネス PMO・評価役の処理順）: PM の手順に影響なし。mark-rev。origin/main を merge（コンフリクトなし）、verify-static PASS。転送先メンバーなし
 - E-002-be が main に入った（242c06f、PR #18、PMO 連絡）。origin/main を merge → 8fe22d6（コンフリクトなし。migrations・seed は epic/E-002-be と同一）。仕上げの make verify を実行中
+- ハーネス更新 649e132（H-056、PM の手順に変更なし）: mark-rev。8fe22d6 の make verify 実行中に届いたため、完了後に merge し、最終 SHA で make verify → make e2e をやり直す
