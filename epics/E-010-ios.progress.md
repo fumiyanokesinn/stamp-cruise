@@ -156,3 +156,5 @@
 - 検査 final-4（5c8312a）: static・core・app（89 件）・db PASS。e2e は実行中
 - GATE: NG（見送り 3 件の承認に 5 巡目がいる）。D-510 の許可は 4 巡目の 1 回だけなので、PMO に質問中
 - PMO の答え（msg_dc74b140b208、D-524）: 案 B。5 巡目はしない。GATE: NG のまま push し、軽い 3 件の見送りと理由、NG の事実を完了報告に書く。--by-user は使わない。UI テスト 2 回と写真の確認 → origin/main（f0585bc 以降）を取り込み → 変更領域の検証 → push → worker_done
+- ハーネス更新の mail（msg_d3589b75b080）: f0585bc は読み直し・mark-rev 済み。動いているメンバーはいないので転送なし。「自分で決めて」の自動連絡には従わない（以前 1 回従って D-308 を決め、後で取り消した）
+- e2e 1 回目（5c8312a）PASS（32 枚）。写真は artifacts/named3。visual-qa を開始
