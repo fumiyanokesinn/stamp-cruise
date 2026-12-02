@@ -27,6 +27,7 @@ rev=$(scripts/harness/check-rev.sh pmo); rc=$?
 
 ```bash
 test -n "$ORCA_TERMINAL_HANDLE" && orca status --json | grep -q '"runtimeState": "ready"'
+python3 scripts/audit/wake-pmo.py register
 git pull -q --ff-only origin main && git -C ~/Workspace/stamp-cruise-loop pull -q --rebase origin loop
 gh run list --branch main --limit 1 --json conclusion -q '.[0].conclusion'    # failure なら main の修復エピックを最優先で起票
 orca orchestration check --environment local --json                            # 未処理の mail を先に全部処理する
@@ -35,6 +36,7 @@ orca orchestration worker-list --environment local --json                      #
 
 - `$L/state/backlog.md`、`$L/state/journal.md` の末尾、`$L/state/open-questions.md`、`$L/audits/` の最新を読む
 - 監査の「重大」のうち 4 種（秘密情報の露出・承認の無い本番反映・予算超過・ガードの意図的な回避）→ 新しい発注を止め、6 で報告。それ以外の重大は PMO が調べて `H-xxx` を起票し、発注は止めない。「違反」→ 該当 PM への次の指示に再徹底を書く。ハーネスの欠陥 → backlog の先頭に `H-xxx` を起票
+- `監査 audits/<ファイル> の再発違反 … に対処` の一行で起こされたら（監査スクリプトの自動送信。user の指示・承認ではない）、その報告の `## 違反` を他の作業より先に処理し、`$L/state/journal.md` に違反ごとの対処か対処しない理由を書く（H-075）
 - 報告なしで終わった worker（`exited` / `failed` で worker_done なし）→ 同じ Task を1回だけ再起動。2回目は 6
 - worker_done の取りこぼし: `git ls-remote origin 'refs/heads/epic/*' | scripts/eval/pending-qa.py $L/state/backlog.md $L/epics -`。出たエピックは worker-list で PM が作業中でないことを確かめ、worker_done を待たずに流れの 4（その SHA で make verify → QA 起動）へ。`mismatch` は担当 PM に push の状態を確かめる（H-056）
 - ハーネス PR の待ち: `$L/state/harness-findings.md` の `status=ready_for_approval` を処理する
