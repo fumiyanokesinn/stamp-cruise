@@ -18,6 +18,10 @@ begin
   if p_family_id is null or p_at is null then
     raise exception using errcode = '22023', message = 'invalid_argument';
   end if;
+  -- D-206: 遠い未来の日時で予定の計算が重くなるのを防ぐ。範囲外（infinity 含む）は家族チェックより先に拒否
+  if p_at < timestamptz '2000-01-01 00:00:00+00' or p_at >= timestamptz '2100-01-01 00:00:00+00' then
+    raise exception using errcode = '22023', message = 'invalid_argument';
+  end if;
   if not public.is_family_member(p_family_id) then
     raise exception using errcode = '42501', message = 'not_family_member';
   end if;

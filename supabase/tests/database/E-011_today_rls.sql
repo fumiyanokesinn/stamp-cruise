@@ -2,7 +2,7 @@
 -- 42501 は「権限が無い」「RPC の家族チェック」で共通なので message まで一致させる
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(16);
+select plan(24);
 
 -- 準備 -----------------------------------------------------------------------
 -- 家族 A（大人 A1）・家族 B（大人 B1）。N はどの家族にもいないログインユーザー
@@ -93,6 +93,28 @@ select throws_ok(
 select throws_ok(
   $$ select public.get_today('e0113b00-0000-4000-8000-00000000000a', null) $$,
   '22023', 'invalid_argument', 'AC7: explicit null p_at is rejected');
+
+-- p_at の範囲（D-206: 2000-01-01 00:00 UTC 以上、2100-01-01 00:00 UTC 未満）---------------
+select lives_ok($$ select public.get_today('e0113b00-0000-4000-8000-00000000000a', '2000-01-01 00:00:00+00') $$, 'D-206: the lower bound itself is accepted');
+select throws_ok(
+  $$ select public.get_today('e0113b00-0000-4000-8000-00000000000a', '1999-12-31 23:59:59.999999+00') $$,
+  '22023', 'invalid_argument', 'D-206: just below the lower bound is rejected');
+select lives_ok($$ select public.get_today('e0113b00-0000-4000-8000-00000000000a', '2099-12-31 23:59:59.999999+00') $$, 'D-206: just below the upper bound is accepted');
+select throws_ok(
+  $$ select public.get_today('e0113b00-0000-4000-8000-00000000000a', '2100-01-01 00:00:00+00') $$,
+  '22023', 'invalid_argument', 'D-206: the upper bound itself is rejected');
+select throws_ok(
+  $$ select public.get_today('e0113b00-0000-4000-8000-00000000000a', 'infinity') $$,
+  '22023', 'invalid_argument', 'D-206: infinity is rejected');
+select throws_ok(
+  $$ select public.get_today('e0113b00-0000-4000-8000-00000000000a', '-infinity') $$,
+  '22023', 'invalid_argument', 'D-206: -infinity is rejected');
+select throws_ok(
+  $$ select public.get_today('e0113b00-0000-4000-8000-00000000000b', '2100-01-01 00:00:00+00') $$,
+  '22023', 'invalid_argument', 'D-206: out of range p_at is rejected before the family check (above, another family)');
+select throws_ok(
+  $$ select public.get_today('e0113b00-0000-4000-8000-00000000000b', '1999-12-31 23:59:59.999999+00') $$,
+  '22023', 'invalid_argument', 'D-206: out of range p_at is rejected before the family check (below, another family)');
 
 -- anon -----------------------------------------------------------------------
 reset role;
