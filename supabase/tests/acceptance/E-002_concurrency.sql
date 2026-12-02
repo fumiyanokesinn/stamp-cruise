@@ -24,7 +24,8 @@ select
   set_config('t.r1', gen_random_uuid()::text, true),
   set_config('t.r2', gen_random_uuid()::text, true),
   set_config('t.r3', gen_random_uuid()::text, true),
-  set_config('t.r4', gen_random_uuid()::text, true);
+  set_config('t.r4', gen_random_uuid()::text, true),
+  set_config('t.r5', gen_random_uuid()::text, true);
 
 -- 準備（qa_admin は自動コミット。1 回の dblink_exec は 1 トランザクション） -----------
 -- r1: 大人 1 / r2: 大人 2 / r3: 大人 1・大人 2・子ども / r4: 子ども
@@ -41,15 +42,18 @@ select dblink_exec('qa_admin', format($sql$
     (%6$L, %1$L, null, 'child', 'preset3', 'child');
   insert into public.routines (id, family_id, title, icon, sort_order) values
     (%7$L, %1$L, 'r1', 'drop', 1), (%8$L, %1$L, 'r2', 'book', 2),
-    (%9$L, %1$L, 'r3', 'moon.zzz', 3), (%10$L, %1$L, 'r4', 'drop', 4);
+    (%9$L, %1$L, 'r3', 'moon.zzz', 3), (%10$L, %1$L, 'r4', 'drop', 4),
+    -- E-012-be-1: 押される人が全達成にならないよう、まだ押さない今日のやること（全員が担当）を足す
+    (%11$L, %1$L, 'r5 unstamped', 'drop', 5);
   insert into public.routine_assignees (family_id, routine_id, member_id) values
     (%1$L, %7$L, %4$L), (%1$L, %8$L, %5$L),
     (%1$L, %9$L, %4$L), (%1$L, %9$L, %5$L), (%1$L, %9$L, %6$L),
-    (%1$L, %10$L, %6$L);
+    (%1$L, %10$L, %6$L),
+    (%1$L, %11$L, %4$L), (%1$L, %11$L, %5$L), (%1$L, %11$L, %6$L);
 $sql$,
   current_setting('t.family'), current_setting('t.u1'), current_setting('t.u2'),
   current_setting('t.m1'), current_setting('t.m2'), current_setting('t.mc'),
-  current_setting('t.r1'), current_setting('t.r2'), current_setting('t.r3'), current_setting('t.r4')));
+  current_setting('t.r1'), current_setting('t.r2'), current_setting('t.r3'), current_setting('t.r4'), current_setting('t.r5')));
 
 -- A = 大人 1、B = 大人 2 として authenticated で呼ぶ。待ちが解けなければ timeout で失敗させる
 select dblink_exec(c, 'set lock_timeout = ''15s'''), dblink_exec(c, 'set statement_timeout = ''20s'''),

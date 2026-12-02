@@ -212,6 +212,30 @@ class Sandbox {
     const repo = `${dir}/repo`;
     await Deno.mkdir(`${repo}/ios`, { recursive: true });
     await Deno.mkdir(`${repo}/scripts`, { recursive: true });
+    // 2 アカウントのファイル（有無だけ見られる。偽の値）
+    await Deno.writeTextFile(
+      `${repo}/ios/accounts.local.json`,
+      JSON.stringify({
+        supabase: {
+          url: "https://example.invalid",
+          publishableKey: "fake-key",
+        },
+        adults: [
+          {
+            slot: "adult1",
+            displayName: "Fake One",
+            email: "one@example.invalid",
+            password: "fake-pass-1",
+          },
+          {
+            slot: "adult2",
+            displayName: "Fake Two",
+            email: "two@example.invalid",
+            password: "fake-pass-2",
+          },
+        ],
+      }),
+    );
     for (const p of ["ios/tools", "scripts/loop", "scripts/lib"]) {
       const r = await sh(["cp", "-R", `${ROOT}/${p}`, `${repo}/${p}`]);
       if (r.code !== 0) throw new Error(`cp ${p}: ${r.stderr}`);

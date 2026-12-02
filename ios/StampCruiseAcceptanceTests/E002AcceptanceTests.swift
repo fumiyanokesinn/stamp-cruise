@@ -207,7 +207,7 @@ final class E002AcceptanceTests: XCTestCase {
         // 一覧の代わり: 行も丸も出さない（押せる丸が無い＝未送信キューを作る入口が無い）
         XCTAssertEqual(Screen.elements("home.routineRow", in: app).count, 0)
         XCTAssertEqual(app.buttons.matching(identifier: "home.stampButton").count, 0)
-        XCTAssertFalse(Screen.element("home.signInPending", in: app).exists, "届かないのに「ログインは準備中です」")
+        XCTAssertFalse(Screen.element("owner.missingMessage", in: app).exists, "届かないのに「設定がまだ」の文言")
 
         // 警告の言い方をしない（D-026・D-040）
         let labels = Screen.allLabels(app)
@@ -219,7 +219,7 @@ final class E002AcceptanceTests: XCTestCase {
 
     // MARK: - 受入条件 9（DEBUG ビルドの経路）
 
-    /// launch environment に資格情報が無いと「ログインは準備中です」（サインインしない）
+    /// launch environment に資格情報が無いと「設定がまだ」の文言（サインインしない）
     func testWithoutCredentialsShowsSignInPending() {
         let app = XCUIApplication()
         app.launchEnvironment = [:]
@@ -238,9 +238,9 @@ final class E002AcceptanceTests: XCTestCase {
     }
 
     private func assertSignInPending(_ app: XCUIApplication) {
-        let pending = Screen.element("home.signInPending", in: app)
-        XCTAssertTrue(pending.waitForExistence(timeout: Screen.timeout), "「ログインは準備中です」が出ない")
-        XCTAssertEqual(pending.label, Text.signInPending)
+        let pending = Screen.element("owner.missingMessage", in: app)
+        XCTAssertTrue(pending.waitForExistence(timeout: Screen.timeout), "「設定がまだ」の文言が出ない")
+        XCTAssertEqual(pending.label, Text.notConfigured)
         XCTAssertFalse(Screen.element("home.routineRow", in: app).exists, "サインインしていないのに一覧が出た")
         XCTAssertFalse(Screen.element("home.offlineMessage", in: app).exists, "サインインを試みた（オフライン表示）")
     }
