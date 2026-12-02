@@ -133,3 +133,9 @@
 - E-010-ios-4 follow-up（文字）: worker_done 6288d10 → check-ownership ok → merge 75ed2f7。PM が確かめたこと: Bold・ExtraBold の sha256 が D-309 と一致、OFL.txt の差は 1 行目だけ、アプリの変更は Theme・画面の書体指定・CenteredScroll・project.yml の除外だけ
 - メンバーの報告: アプリの増え方は .ttf 約 7.2 MB（IPA 全体は未測定）。AccessibilityXXXL で見出しが語の途中で折り返る（切れてはいない）
 - 検査 final-3（75ed2f7）: 実行中。recheck round 3（--agent claude、--diff a3a22c3..HEAD。main の取り込み分は除いた）: 開始。visual-qa: 開始（文字の条件とスライドつき）
+- visual-qa（75ed2f7 と同じ中身の写真 19 枚。文字の条件とスライドつき）: 書体は合格（日本語・英字・数字とも丸く、混ざりなし）。ふつうの大きさの折り返し・はみ出しなし
+  - 要修正: owner-choice-bottom-large が下へ動いていない。LargeTextUITests の isHittable は一部しか見えていなくても true になるので、「スクロールで届く」の証拠にならない（PM も見逃した）
+  - must 1: home-offline に見出しとアイコンが無い。E-002 からある画面で書体の変更とは別。PMO に判断を頼む
+  - 軽い点（未対応）: 最大の文字で語の途中の折り返し（「はどち/ら？」「スタン/プクル/ーズ」）、人型アイコンと丸が大きくならない、星が日付に重なる（E-014）
+  - 画像が無い: 最大の文字での home の empty・offline・押印後
+- 検査 final-3（75ed2f7）: static・core・app（89 件）・db PASS。e2e は実行中。recheck round 3: sc-principles は approve（指摘 0）、残り 4 役は待ち
