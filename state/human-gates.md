@@ -17,8 +17,6 @@
 
 - G-005 (2026-12-02, E-030-trial) | 見た目の好み | お試し 2 枚（実 API 生成）の見た目。(a) creature（ミズクラゲ、透過）を群青の背景に重ねて、発光の外周が硬く見えないか・淡い青白が埋もれないか (b) background は雛形のせいでラウンジ室内・水槽・生き物まで入った（宇宙だけにはなっていない）。この絵をラウンジ場面に回すか、E-031 の雛形修正後に作り直すか (c) background を原寸で見て、遠景に文字のようなものが紛れていないか。規則・雛形の修正は PMO が D-065 で E-031 に入れる。急がない — 証拠: evidence/E-030-trial/（report.md、trial-jellyfish.png、creature-checker.png、trial-space.png）
 
-- G-012 (2026-12-02, E-062-ios) | user の許可 | 光の粒の部品の commit と `git push origin HEAD:refs/heads/epic/E-062-ios` を、Claude Code の安全チェックが止めた（理由の表示は Destructive or Unwanted Actions）。E-062-ios の端末で user が許可するまで待つ。E-063-ios の粒の演出と E-064-ios が後ろで待つ
-
 ## 解消済み
 
 - G-001 (2026-12-01, E-000 の QA 前に必要) | user の手作業 | user 個人の hook（~/.claude/hooks の curl 送信確認）が、worker のローカル Supabase（http://127.0.0.1:54321）への curl を確認待ちにして止める。E-000 受入条件 6（確認メールなしの signup）と以後の Auth・RPC の確認で毎回止まる。推奨: ~/.claude/hooks/allowlist.txt に 127.0.0.1:54321 宛ての curl だけを許すパターンを足す（user の設定なので PMO は触らない）。それまで E-000 Backend PM の curl 確認は deny して未実施扱い
@@ -32,3 +30,4 @@
 - G-009 (2026-12-02, H-063・E-050) | user の手作業 | Keychain に 3 件を登録: stamp-cruise-adult1（パパ）、stamp-cruise-adult2（ママ）、stamp-cruise-supabase-publishable（公開用キー）。まだ不要。アカウントを作る E-050 のときに手順を知らせる
 - G-010 (2026-12-02, E-033) | 音の選択 | 7 つの場面から 1 つずつ選ぶ。試聴ページ: https://claude.ai/artifact/8vJ3evRAT8tqEDN3fSyyCD （private） | 解決: user が PMO に任せた（D-532）。出来上がりを耳で確かめるのは未確認
 - G-011 (2026-12-02, E-010-ios) | 実機・見た目 | 本番の家族と 2 アカウントを作った後の iPhone 2 台の確認（条件 12）、Liquid Glass、VoiceOver、起動時間、見た目の好み
+- G-012 (2026-12-02, E-062-ios) | user の許可 | 光の粒の部品の commit と `git push origin HEAD:refs/heads/epic/E-062-ios` を、Claude Code の安全チェックが止めた（理由の表示は Destructive or Unwanted Actions）。E-062-ios の端末で user が許可するまで待つ。E-063-ios の粒の演出と E-064-ios が後ろで待つ | 解消 2026-12-02: user が許可（D-440）、56687ea を push 済み
