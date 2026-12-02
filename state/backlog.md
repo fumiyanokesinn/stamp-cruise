@@ -51,4 +51,4 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1b: 最初の完成版（D-427〜D-433・D-538。上の Phase 1 の todo より優先。残りは設計書 3 冊がそろったら分ける）
 
-- E-060-asset | owner: asset | status: in_progress | deps: - | needs: - | 探検の背景 2 枚の採用、アプリ用の絵と音の取り込み
+- E-060-asset | owner: asset | status: in_progress | deps: - | needs: - | 探検の背景 2 枚の採用、アプリ用の絵の取り込み（音は D-434 で取りやめ）
