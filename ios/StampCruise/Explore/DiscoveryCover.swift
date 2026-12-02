@@ -52,7 +52,7 @@ struct DiscoveryCover: View {
                     peek: { Task { await store.peek() } },
                     close: { store.close() },
                     announce: announce,
-                    approach: stage.approach(at: date),
+                    approach: reduceMotion ? 0 : stage.approach(at: date),
                     reveal: frame,
                     lightColor: stage.revealingItem.map { ExploreStyle.light(of: $0.rarity) } ?? ExploreStyle.caveLight,
                     time: time
