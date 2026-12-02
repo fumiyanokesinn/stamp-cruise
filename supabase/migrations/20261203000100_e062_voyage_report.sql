@@ -1,22 +1,5 @@
 -- E-062-be V-S2: 報告の RPC と航行を進める関数（設計は docs/design/voyage.md の 6.1・6.2・12 章。決定は D-538・D-541）
 
--- 仮の関数。本物（E-063-be）が無いときだけ作る。本物がある環境では何もしない
-do $do$
-begin
-  if to_regprocedure('private.apply_explore(uuid, integer, uuid)') is null then
-    create function private.apply_explore(p_family_id uuid, p_amount integer, p_client_id uuid) returns jsonb
-    language sql
-    volatile
-    set search_path = ''
-    as $$
-      select '{}'::jsonb;
-    $$;
-
-    revoke execute on function private.apply_explore(uuid, integer, uuid) from public, anon, authenticated;
-  end if;
-end;
-$do$;
-
 -- 今の航行を p_n だけ進める。着いていれば全量を、満ちた回は余りを探検へ渡す。
 -- 呼ぶ側（report）が begin_write を済ませていること。鍵の順は family_state → voyages → explore の表
 create function private.advance_progress(p_family_id uuid, p_n integer, p_client_id uuid) returns void
