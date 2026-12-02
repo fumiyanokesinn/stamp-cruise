@@ -201,3 +201,12 @@
 - 最初のレビューの案内で、最大の文字のテストの甘さを PM は見逃した。visual-qa が見つけた
 - メンバー 4 が git stash list を含むコマンドで許可待ちになり、deny した（D-093）
 - e2e.sh は db ロックを取らない（PM は db ロックの中で動かした）。フォントの取得は git clone で行い、止められていない
+
+# 完了報告 3（ios PM。task_06917574f61d）
+- ハーネス 51e48bc を読み直し、mark-rev 済み
+- origin/main 51e48bc（E-032、H-200）を取り込んで push した。HEAD: 94e86f34e4756a892e2c541f7135fb4e2eb38574。ios/ の変更は無い（5c8312a と同じ）
+- make check A="core app"（artifacts/check-94e86f3.log）: exit 0。RESULT core PASS build のみ / RESULT app PASS build のみ / CHECK: PASS（gitleaks core app）
+- スクリーンショット: 撮り直していない。5c8312a のもの（32 枚）: /Users/user/orca/workspaces/stamp-cruise/e-010-ios/artifacts/named3/
+- 指示どおり、テスト・QA・レビューはしていない。テストの結果は 5c8312a のもの（完了報告 2）で、94e86f3 では動かしていない
+- 未確認: 94e86f3 のアプリの動き（組み立てだけ確認）、条件 12（実機 2 台）、実機の Liquid Glass、VoiceOver、見た目の好み、実機での起動時間、フォントを読み込めないときの切り替え、home.stampNotice の最大の文字
+- 残り: visual-qa の must 1 件（ホームの「つながらない」「合わない」画面にアイコンと見出しが無い。E-014）、軽い 3 件（E-012-ios）。orca-review の GATE は NG のまま（D-524）
