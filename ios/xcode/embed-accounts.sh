@@ -12,7 +12,7 @@ fi
 
 src="${SRCROOT}/accounts.local.json"
 if [ ! -f "$src" ]; then
-  echo "error: ios/accounts.local.json がありません（H-063 の手順で作る）" >&2
+  echo "error: ios/accounts.local.json がありません。アカウントのファイルを用意してからもう一度" >&2
   exit 1
 fi
 

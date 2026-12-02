@@ -19,6 +19,8 @@ enum Theme {
     static let noticeFill = Color(red: 0.03, green: 0.16, blue: 0.34)
     /// 行の下地。ガラスの上で白文字のコントラストを保つ
     static let rowFill = Color(red: 0.03, green: 0.08, blue: 0.24).opacity(0.55)
+    /// 選択のカードの塗り。ガラスの上で白文字のコントラストを保つ濃いネイビー
+    static let choiceFill = Color(red: 0.03, green: 0.09, blue: 0.26)
     static let chipFill = cyan.opacity(0.18)
 }
 
