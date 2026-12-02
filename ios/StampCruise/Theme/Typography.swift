@@ -68,9 +68,9 @@ extension Theme {
         return .custom(fontName(for: role), size: role.size, relativeTo: role.style)
     }
 
-    /// SF Symbols の大きさ。書体は変えない
+    /// SF Symbols の大きさと太さだけを決める。書体（design）は指定しない（2 つの iconFont で同じ）
     static func iconFont(_ style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
-        .system(style, design: .rounded, weight: weight)
+        .system(style, weight: weight)
     }
 
     static func iconFont(size: CGFloat, weight: Font.Weight = .regular) -> Font {

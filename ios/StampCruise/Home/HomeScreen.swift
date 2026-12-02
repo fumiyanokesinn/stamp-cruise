@@ -86,11 +86,12 @@ private struct HomeDayView<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                HStack(spacing: 8) {
+                IconHeading {
                     Image(systemName: "calendar")
                         .font(Theme.iconFont(.title2))
                         .foregroundStyle(Theme.cyan)
                         .accessibilityHidden(true)
+                } title: {
                     Text(today.heading)
                         .font(Theme.font(.title2))
                         .accessibilityIdentifier("home.dateHeading")
@@ -98,11 +99,12 @@ private struct HomeDayView<Content: View>: View {
                 .foregroundStyle(.white)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
+                    IconHeading {
                         Image(systemName: "checkmark.square")
                             .font(Theme.iconFont(.headline, weight: .bold))
                             .foregroundStyle(Theme.cyan)
                             .accessibilityHidden(true)
+                    } title: {
                         Text(HomeText.sectionTitle)
                             .font(Theme.font(.headline))
                             .foregroundStyle(.white)
@@ -138,8 +140,9 @@ private struct OfflineView: View {
                 .accessibilityIdentifier(messageID)
 
             Button(action: retry) {
+                // 「もう一度」は見出しではないので Bold（大きさは headline と同じ 17pt）
                 Text(HomeText.retry)
-                    .font(Theme.font(.headline))
+                    .font(Theme.font(.body))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 24)
                     .frame(minWidth: 180, minHeight: 48)
