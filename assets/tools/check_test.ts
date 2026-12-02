@@ -157,15 +157,15 @@ function png(
   ]);
 }
 
-Deno.test("CLI accepts the three kinds with read permission only", async () => {
+Deno.test("CLI accepts every kind with read permission only", async () => {
   await temporary(async (dir) => {
     for (const kind of Object.keys(KINDS) as Kind[]) {
       await fixture(dir, `${kind}/good.png`, await valid(kind));
     }
     const result = await command(dir);
     equal(result.code, 0, result.text);
-    equal(result.text.trim(), "PASS 3");
-    equal((await checkAssets(dir)).count, 3);
+    equal(result.text.trim(), "PASS 4");
+    equal((await checkAssets(dir)).count, 4);
   });
 });
 
@@ -542,3 +542,12 @@ Deno.test("CLI keeps each NG line on one line for names with newlines", () =>
       ok(line.startsWith("NG creature/a b c.txt "), result.text);
     }
   }));
+
+Deno.test("planet is 1024x1024 transparent and checked like creature", async () => {
+  equal(KINDS.planet, { width: 1024, height: 1024, transparent: true });
+  equal(await checkImage("planet", await valid("planet")), []);
+  const opaque = await encodePng(1024, 1024, pixels(1024, 1024, false));
+  const rules = (await checkImage("planet", opaque)).map((i) => i.rule);
+  ok(rules.includes("corner-opaque"), rules.join());
+  ok(rules.includes("coverage"), rules.join());
+});

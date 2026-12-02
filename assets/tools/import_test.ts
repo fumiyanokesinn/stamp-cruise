@@ -177,6 +177,7 @@ Deno.test("import writes universal single-scale imagesets for every kind", () =>
       ["background", "sea"],
       ["creature", "fish"],
       ["hammy", "nod"],
+      ["planet", "aquaris"],
     ] as const;
     for (const [kind, name] of assets) await addAsset(dir, kind, name);
     await Deno.writeTextFile(join(dir, "assets/export/.DS_Store"), "x");

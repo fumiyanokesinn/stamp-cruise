@@ -1,4 +1,4 @@
-export type Kind = "hammy" | "creature" | "background";
+export type Kind = "hammy" | "creature" | "planet" | "background";
 
 export const KINDS: Record<
   Kind,
@@ -6,6 +6,7 @@ export const KINDS: Record<
 > = {
   hammy: { width: 1024, height: 1536, transparent: true },
   creature: { width: 1024, height: 1024, transparent: true },
+  planet: { width: 1024, height: 1024, transparent: true },
   background: { width: 1184, height: 2560, transparent: false },
 };
 export const NAME_RE = /^[a-z][a-z0-9-]*$/;
