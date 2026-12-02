@@ -3,6 +3,7 @@ set -uo pipefail
 source "$(dirname "$0")/lib.sh"
 [ -f "$ROOT/ios/project.yml" ] || skip app "ios/project.yml なし"
 "$ROOT/scripts/verify/gen.sh" >/dev/null || result app FAIL "xcodegen"
+with_lock sim app "$@"
 udid=$("$ROOT/scripts/verify/sim.sh") || result app FAIL "simulator 用意失敗"
 cd "$ROOT/ios"
 xb="$ROOT/artifacts/app.xcresult"; mkdir -p "$ROOT/artifacts"; rm -rf "$xb"

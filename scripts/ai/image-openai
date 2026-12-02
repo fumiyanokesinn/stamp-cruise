@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""OpenAI 画像 API を 1 回呼ぶ。インターフェースは decisions.md の D-400。scripts/ai/run 経由で呼ぶ。
+usage: scripts/ai/image-openai --kind <hammy|creature|background|planet> --prompt-file <path> --size <W>x<H>
+       --background <transparent|opaque> --quality <low|medium|high|xhigh|max> --model <id> [--ref <path>]... --out <path>
+終了コード: 0 成功 / 2 引数・パス・入力の不正 / 10 鍵が読めない / 11 認証の拒否 / 12 要求の拒否
+            13 429・5xx・通信の失敗・タイムアウト / 14 応答の不正
+"""
+import argparse
+import base64
+import http.client
+import json
+import os
+import pathlib
+import re
+import signal
+import subprocess
+import sys
+import uuid
+
+API_HOST = "api.openai.com"
+GENERATIONS_PATH = "/v1/images/generations"
+EDITS_PATH = "/v1/images/edits"
+TIMEOUT_SEC = 540
+KEY_COMMAND = ["/usr/bin/security", "find-generic-password", "-s", "user-creds/stamp-cruise-openai", "-a", "password", "-w"]
+MODELS = ("gpt-image-2.5-sunburst", "gpt-image-2.5-flare", "gpt-image-2.6-sunburst", "gpt-image-2.6-flare")
+MAX_PROMPT_CHARS = 32000
+MAX_REFS = 16
+MAX_REF_BYTES = 15000000
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+NO_COST = "COST_USD=0.000000"
+SERVICE = "openai-image"
+CALL_ENV = "STAMPCRUISE_AI_CALL"  # scripts/ai/run が予約した call id
+LEDGER_PATH = ".local/state/stamp-cruise/ai-ledger.jsonl"  # HOME 基準。scripts/ai/run と同じ
+SIZE_RULE = "--size は各辺 16 の倍数・3840 以下・長辺/短辺 3 以下・総画素 655360〜8294400（<W>x<H>、先頭 0 なし）"
+WORK_RULE = "--prompt-file・--out は assets/work/ の下だけ"
+PROMPT_RULE = f"--prompt-file は UTF-8・空でない・{MAX_PROMPT_CHARS} 文字以下のファイル"
+OUT_RULE = "--out は親ディレクトリがあり、まだ無い .png"
+REF_RULE = f"--ref は docs/slides/ か assets/source/ の下の PNG・JPEG・WebP（{MAX_REF_BYTES} バイト以下）"
+RETRY_NOTE = "送信済みの可能性あり（run は見積もりで計上）。再実行するかは呼ぶ側が決める"
+
+
+class InputError(Exception):
+    pass
+
+
+class Deadline(BaseException):
+    """全体の上限。通信ライブラリ内の except Exception に飲まれないよう BaseException にする。"""
+
+
+class Parser(argparse.ArgumentParser):
+    def __init__(self):
+        super().__init__(prog="image-openai", allow_abbrev=False, add_help=False)
+
+
+class Once(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            parser.error(f"{option_string} は 1 回だけ")
+        setattr(namespace, self.dest, values)
+
+
+def parse_args(argv):
+    ap = Parser()
+
+    def once(name, **kw):
+        ap.add_argument(name, action=Once, required=True, **kw)
+
+    once("--kind", choices=("hammy", "creature", "background", "planet"))
+    once("--prompt-file")
+    once("--size")
+    once("--background", choices=("transparent", "opaque"))
+    once("--quality", choices=("low", "medium", "high", "xhigh", "max"))
+    once("--model", choices=MODELS)
+    ap.add_argument("--ref", action="append", default=[])
+    once("--out")
+    return ap.parse_args(argv)
+
+
+def reserved_by_run(call, ledger):
+    """台帳に call の openai-image の予約があり、未精算なら True。台帳は読むだけ。壊れた行は読み飛ばす。"""
+    if not call:
+        return False
+    try:
+        lines = ledger.read_bytes().splitlines()
+    except OSError:
+        return False
+    reserved = False
+    for line in lines:
+        try:
+            row = json.loads(line)
+        except (ValueError, RecursionError):
+            continue
+        if not isinstance(row, dict) or row.get("call") != call:
+            continue
+        if row.get("state") == "settled":
+            return False
+        if row.get("state") == "reserved" and row.get("service") == SERVICE:
+            reserved = True
+    return reserved
+
+
+def check_size(size):
+    m = re.fullmatch(r"([1-9][0-9]{0,3})x([1-9][0-9]{0,3})", size)
+    if not m:
+        raise InputError(SIZE_RULE)
+    w, h = int(m.group(1)), int(m.group(2))
+    if not (w % 16 == 0 and h % 16 == 0 and max(w, h) <= 3840
+            and max(w, h) <= 3 * min(w, h) and 655360 <= w * h <= 8294400):
+        raise InputError(SIZE_RULE)
+
+
+def resolve_under(path, bases, rule):
+    """realpath が bases のどれかの配下ならそれを返す。bases 自体は解決しない（symlink で外へ向けても通さない）。"""
+    real = pathlib.Path(os.path.realpath(path))
+    if not any(base in real.parents for base in bases):
+        raise InputError(rule)
+    return real
+
+
+def read_limited(path, limit, rule):
+    if not path.is_file():
+        raise InputError(rule)
+    with path.open("rb") as f:
+        data = f.read(limit + 1)
+    if len(data) > limit:
+        raise InputError(rule)
+    return data
+
+
+def image_mime(data):
+    if data.startswith(PNG_MAGIC):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return None
+
+
+def load_inputs(args, root):
+    """送信前の検査。(prompt, ref の data URL の列, out) を返す。"""
+    check_size(args.size)
+    work = [root / "assets" / "work"]
+    ref_bases = [root / "docs" / "slides", root / "assets" / "source"]
+
+    raw = read_limited(resolve_under(args.prompt_file, work, WORK_RULE), MAX_PROMPT_CHARS * 4, PROMPT_RULE)
+    try:
+        prompt = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise InputError(PROMPT_RULE) from None
+    if not prompt or len(prompt) > MAX_PROMPT_CHARS:
+        raise InputError(PROMPT_RULE)
+
+    out = resolve_under(args.out, work, WORK_RULE)
+    if out.suffix != ".png" or not out.parent.is_dir() or os.path.lexists(args.out) or os.path.lexists(out):
+        raise InputError(OUT_RULE)
+
+    if len(args.ref) > MAX_REFS:
+        raise InputError(f"--ref は {MAX_REFS} 回まで")
+    refs = []
+    for ref in args.ref:
+        data = read_limited(resolve_under(ref, ref_bases, REF_RULE), MAX_REF_BYTES, REF_RULE)
+        mime = image_mime(data)
+        if mime is None:
+            raise InputError(REF_RULE)
+        refs.append(f"data:{mime};base64,{base64.b64encode(data).decode('ascii')}")
+    return prompt, refs, out
+
+
+def read_keychain_key():
+    p = subprocess.run(KEY_COMMAND, capture_output=True)  # stderr は転送しない
+    if p.returncode != 0:
+        raise RuntimeError("key unavailable")
+    return p.stdout.decode("utf-8")
+
+
+def send_https(path, headers, body):
+    """固定の送信先に 1 回だけ POST する。(status, 小文字名のヘッダー, 本文) を返す。リダイレクトは追わない。"""
+    conn = http.client.HTTPSConnection(API_HOST, timeout=TIMEOUT_SEC)
+    try:
+        conn.request("POST", path, body=body, headers=headers)
+        res = conn.getresponse()
+        return res.status, {k.lower(): v for k, v in res.getheaders()}, res.read()
+    finally:
+        conn.close()
+
+
+def send_with_deadline(send, path, headers, body):
+    def expire(signum, frame):
+        raise Deadline()
+
+    previous = signal.signal(signal.SIGALRM, expire)
+    try:
+        signal.alarm(TIMEOUT_SEC)
+        return send(path, headers, body)
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, previous)
+
+
+def read_usage(payload):
+    """(text, image, output) のトークン数。1 つでも読めなければ None。"""
+    try:
+        usage = payload["usage"]
+        details = usage["input_tokens_details"]
+        counts = (details["text_tokens"], details["image_tokens"], usage["output_tokens"])
+    except (KeyError, TypeError):
+        return None
+    if all(type(n) is int and 0 <= n <= 10 ** 12 for n in counts):
+        return counts
+    return None
+
+
+def cost_line(usage):
+    text, image, output = usage
+    micro = text * 5 + image * 8 + output * 30  # 100 万分の 1 USD
+    return f"COST_USD={micro // 1000000}.{micro % 1000000:06d}"
+
+
+def safe_token(value, key):
+    """応答由来の文字列は短い識別子の形のものだけ出す。"""
+    if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.\-]{1,128}", value) and key not in value:
+        return value
+    return "-"
+
+
+def error(message):
+    print(f"image-openai: {message}", file=sys.stderr)
+
+
+def write_png(out, data):
+    tmp = out.parent / f".{uuid.uuid4().hex}.tmp"
+    try:
+        with tmp.open("xb") as f:
+            f.write(data)
+        if os.path.lexists(out):  # 送信中に作られたファイルも上書きしない
+            raise FileExistsError()
+        os.rename(tmp, out)
+    finally:
+        if os.path.lexists(tmp):
+            os.unlink(tmp)
+
+
+def main(argv, *, root=None, read_key=None, send=None, env=None, ledger=None):
+    root = pathlib.Path(os.path.realpath(root)) if root else pathlib.Path(__file__).resolve().parents[2]
+    try:
+        args = parse_args(argv)
+        call = (os.environ if env is None else env).get(CALL_ENV)
+        if not reserved_by_run(call, pathlib.Path.home() / LEDGER_PATH if ledger is None else ledger):
+            error(f"scripts/ai/run --service {SERVICE} 経由で呼ぶ（直接起動は不可）")
+            print(NO_COST)
+            return 2
+        prompt, refs, out = load_inputs(args, root)
+    except SystemExit:  # argparse が usage を stderr に出した後
+        print(NO_COST)
+        return 2
+    except InputError as e:
+        error(str(e))
+        print(NO_COST)
+        return 2
+    except (OSError, ValueError):
+        error(f"入力を読めない。{WORK_RULE}。{REF_RULE}")
+        print(NO_COST)
+        return 2
+
+    try:
+        key = re.sub(r"\r?\n\Z", "", (read_key or read_keychain_key)())  # 末尾の改行 1 つだけ落とす
+    except Exception:  # 例外の文は出さない
+        key = ""
+    if not re.fullmatch(r"[\x21-\x7e]+", key):
+        error("鍵を読めないか形が不正（印字可能 ASCII だけ）。鍵の登録を確認する")
+        print(NO_COST)
+        return 10
+
+    request = {"model": args.model, "prompt": prompt, "size": args.size, "background": args.background,
+               "quality": args.quality, "n": 1, "output_format": "png"}
+    if refs:
+        request["images"] = [{"image_url": url} for url in refs]
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    try:
+        status, res_headers, res_body = send_with_deadline(
+            send or send_https, EDITS_PATH if refs else GENERATIONS_PATH, headers, json.dumps(request).encode("utf-8"))
+    except Deadline:
+        error(f"タイムアウト。{RETRY_NOTE}")
+        return 13
+    except Exception:  # http.client の例外の文はヘッダーの値を含みうるので出さない
+        error(f"通信の失敗。{RETRY_NOTE}")
+        return 13
+
+    try:
+        payload = json.loads(res_body)
+    except (ValueError, RecursionError):
+        payload = None
+    request_id = safe_token(res_headers.get("x-request-id"), key)
+    usage = read_usage(payload)
+
+    def fail(code, reason, cost=None, note=""):
+        err = payload.get("error") if isinstance(payload, dict) else None
+        error_code = safe_token(err.get("code") if isinstance(err, dict) else None, key)
+        error(f"{reason} status={status} error.code={error_code} request_id={request_id}{note}")
+        if cost:
+            print(cost)
+        return code
+
+    if status in (401, 403):
+        return fail(11, "認証の拒否", NO_COST)
+    if status == 429 or 500 <= status <= 599:
+        return fail(13, "API の一時的な失敗", note=f"。{RETRY_NOTE}")
+    if 400 <= status <= 499:
+        return fail(12, "要求の拒否")
+
+    # 0 円の行は課金が無いと確実な失敗（2・10・11）だけ。usage が全部 0 なら読めないのと同じ扱い（run が見積もりで計上する）
+    cost = cost_line(usage) if usage and any(usage) else None
+    if status != 200:
+        return fail(14, "応答の不正", cost)
+    try:
+        png = base64.b64decode(payload["data"][0]["b64_json"], validate=True)
+    except (KeyError, IndexError, TypeError, ValueError):
+        return fail(14, "応答に画像が無い", cost)
+    if not png.startswith(PNG_MAGIC):
+        return fail(14, "応答の画像が PNG でない", cost)
+    try:
+        write_png(out, png)
+    except OSError:
+        return fail(14, "画像を書けない", cost)
+
+    text, image, output = usage or ("-", "-", "-")
+    print(f"model={args.model} size={args.size} text_tokens={text} image_tokens={image} "
+          f"output_tokens={output} request_id={request_id}")
+    if cost:
+        print(cost)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

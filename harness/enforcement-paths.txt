@@ -1,4 +1,4 @@
-# ハーネスの「強制層」。ここに触れる変更は user の承認が必要（approve.sh が --user-approved を要求する）。
+# ハーネスの「強制層」。ここに触れる変更は、対象 ID と SHA を書いた D 行（by: user または PMO）が必要（approve.sh が --user-approved で照合する）。画面の確認は D-060 (user) で廃止（H-061）。
 # 自分を審査・制限する仕組みを、エージェントが自分で書き換えて自分で通せないようにするため。
 scripts/guard/
 scripts/release/
