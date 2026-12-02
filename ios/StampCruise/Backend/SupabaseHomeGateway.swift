@@ -47,6 +47,19 @@ struct SupabaseHomeGateway: HomeGateway {
         }
     }
 
+    private func fetchFamily(_ familyId: UUID) async throws -> FamilyRow {
+        let families: [FamilyRow] = try await client
+            .from("families")
+            .select("id,timezone,day_start_hour")
+            .eq("id", value: familyId)
+            .execute()
+            .value
+        guard let family = families.first else {
+            throw HomeGatewayError.server(code: nil)
+        }
+        return family
+    }
+
     private func fetchHome() async throws -> HomeData {
         let userId = try await client.auth.session.user.id
 
@@ -60,15 +73,7 @@ struct SupabaseHomeGateway: HomeGateway {
             throw HomeGatewayError.server(code: nil)
         }
 
-        let families: [FamilyRow] = try await client
-            .from("families")
-            .select("id,timezone,day_start_hour")
-            .eq("id", value: familyId)
-            .execute()
-            .value
-        guard let family = families.first else {
-            throw HomeGatewayError.server(code: nil)
-        }
+        let family = try await fetchFamily(familyId)
 
         let isoDate: String = try await client
             .rpc("family_today", params: FamilyTodayParams(familyId: familyId))

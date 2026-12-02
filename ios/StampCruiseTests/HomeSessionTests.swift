@@ -109,8 +109,9 @@ final class HomeSessionTests: XCTestCase {
         let session = HomeSession(
             store: HomeStore(gateway: gateway, now: { now }),
             now: { now },
-            sleep: { try await sleeps.sleep($0) }
-        ) {}
+            sleep: { try await sleeps.sleep($0) },
+            signIn: {}
+        )
         await session.start()
         XCTAssertEqual(session.store.nextDayStart, Date(timeIntervalSince1970: 1_796_151_600))
 
@@ -126,9 +127,11 @@ final class HomeSessionTests: XCTestCase {
 
     func testWatchDoesNothingBeforeSignInOrLoad() async {
         let sleeps = SleepRecorder(cancelOnCall: 1)
-        let session = HomeSession(store: HomeStore(gateway: ScriptedHomeGateway(days: ["2026-12-01"])), sleep: {
-            try await sleeps.sleep($0)
-        }) {}
+        let session = HomeSession(
+            store: HomeStore(gateway: ScriptedHomeGateway(days: ["2026-12-01"])),
+            sleep: { try await sleeps.sleep($0) },
+            signIn: {}
+        )
 
         await session.watchDayChange()
 
