@@ -40,27 +40,36 @@ public enum OwnerText {
     public static let guidance = "この iPhone を使う人をえらんでね"
     public static let notConfigured = "この iPhone の設定がまだみたい。Mac から入れ直してね"
     public static let rejected = "アカウントの設定が合わないみたい。Mac から入れ直してね"
+    /// 選ぶ →「はじめる」の 2 段の画面の見出しとボタン
+    public static let startTitle = "この iPhone を使うのは？"
+    public static let start = "はじめる"
 }
 
 @MainActor
 @Observable
 public final class OwnerStore {
     public private(set) var destination: OwnerDestination
+    /// 選んでいるカード。失敗してもそのまま残す
+    public private(set) var picked: OwnerSlot?
     public private(set) var signingIn: OwnerSlot?
     public private(set) var failure: OwnerSignInFailure?
 
     private let accounts: OwnerAccounts?
     private let storage: any OwnerChoiceStorage
     private let authenticator: any OwnerAuthenticator
+    private let cache: (any CoreCache)?
 
+    /// cache は、持ち主を選び直したときに消す
     public init(
         accounts: OwnerAccounts?,
         storage: some OwnerChoiceStorage,
-        authenticator: some OwnerAuthenticator
+        authenticator: some OwnerAuthenticator,
+        cache: (any CoreCache)? = nil
     ) {
         self.accounts = accounts
         self.storage = storage
         self.authenticator = authenticator
+        self.cache = cache
         if accounts == nil {
             destination = .notConfigured
         } else if let slot = storage.load() {
@@ -78,6 +87,22 @@ public final class OwnerStore {
         }
     }
 
+    public var canStart: Bool {
+        destination == .choosing && picked != nil && signingIn == nil
+    }
+
+    /// カードを選ぶだけ。もう 1 枚を押すと選び直し
+    public func pick(_ slot: OwnerSlot) {
+        guard destination == .choosing, signingIn == nil else { return }
+        picked = slot
+    }
+
+    /// 「はじめる」。選んだ人でサインインし、保存してホームへ
+    public func start() async {
+        guard let picked else { return }
+        await choose(picked)
+    }
+
     /// 連打を防ぐため、判定してから signingIn にするまでに await を挟まない
     public func choose(_ slot: OwnerSlot) async {
         guard let accounts, destination == .choosing, signingIn == nil else { return }
@@ -86,6 +111,7 @@ public final class OwnerStore {
         defer { signingIn = nil }
         do {
             try await authenticator.signIn(accounts.account(for: slot))
+            cache?.clear()
             storage.save(slot)
             destination = .home(slot)
         } catch let error as OwnerSignInFailure {
@@ -106,6 +132,8 @@ public final class OwnerStore {
     public func clear() async {
         guard signingIn == nil else { return }
         storage.clear()
+        cache?.clear()
+        picked = nil
         await authenticator.discardSession()
         failure = nil
         if accounts != nil {
