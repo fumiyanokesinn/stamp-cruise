@@ -57,3 +57,10 @@
 - visual-qa（496daa0 の e2e 1 回目の写真 6 枚）: owner-choice・owner-home・owner-error・owner-offline は合格（must なし）、owner-missing は must 1（見出しにアイコンが無い）→ E-010-ios-4 に追加で依頼。home-offline は比較用
   - 軽い点（今回は直さない）: 失敗の文言が出るとカードが上へずれる、文言が説明と見分けにくい、owner-home の「早めに寝る」の余白、星が日付に重なる（E-014）
   - 人が見て決める点: 文字の丸み、パネルの色の明るさとガラスらしさ、カードの塗りの濃さ
+
+## 修正の取り込みと再確認
+- 496daa0 の e2e 2 回目も PASS（16 枚）
+- E-010-ios-4 の follow-up: worker_done 2aebb3b（レビューの 9 件とアイコン）→ check-ownership ok → merge c1b1c00。origin/main に新しい変更なし
+- メンバーの報告: OwnerUITests は初回に 1 件落ち、1 回やり直して 9 件 PASS。落ちたテストの名前と原因は未確認。PM が e2e を 2 回動かして確かめる
+- 採否を記録: fixed 9、deferred 4。recheck（round 2）を開始
+- PM の検査（c1b1c00）を開始: static・core・app・ios/tools → db ロックの中で db → e2e → e2e。e2e の前後で seed の家族を比べる
