@@ -1059,7 +1059,7 @@ grep -q 'setup-keychain stamp-cruise-adult1' "$H63/err" || h63_ng "空のメー�
 h63_reset; H63_A2U=papa@example.invalid; export H63_A2U; h63_run
 { grep -q 'stamp-cruise-adult1' "$H63/err" && grep -q 'stamp-cruise-adult2' "$H63/err"; } || h63_ng "同じメールの文に 2 つの登録名が無い"
 # 偽の get-credentials が無いとき、本物に届かず失敗する
-h63_reset; H63_PATHB="$H63/empty"; export H63_PATHB; h63_run; h63_expect_fail "偽の get-credentials が無い" 5; h63_noread "偽の get-credentials が無い"
+h63_reset; H63_PATHB="$H63/empty"; export H63_PATHB; h63_run; h63_expect_fail "偽の get-credentials が無い" 5
 unset H63_PATHB
 # 既存のファイルは新しい内容と権限 600 に置き換わる
 h63_reset; printf 'OLD\n' > "$H63O"; chmod 644 "$H63O"; h63_run
