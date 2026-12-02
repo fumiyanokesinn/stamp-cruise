@@ -52,8 +52,10 @@ ls -t ~/Workspace/stamp-cruise-loop/audits/ | head -3                   # 監査
 指摘のうち high と mid は `state/harness-findings.md` に1行ずつ追記する（同じ内容の open が既にあれば追記しない）:
 
 ```
-H-<連番> | source=eval | axis=<context|tokens|speed|quality|other> | severity=<high|mid> | status=open | pr=- | <要約> — 根拠: evaluations/<ファイル>#EV-xx
+H-<連番> | source=eval | axis=<context|tokens|speed|quality|other> | severity=<high|mid> | status=open | pr=- | blocks=<E-xxx[,E-yyy]> | <要約> — 根拠: evaluations/<ファイル>#EV-xx
 ```
+
+`blocks=` は任意項目で、指摘が製品エピックの停止・遅延を根拠にしているときは、そのエピック ID を blocks= に書く（ハーネス PMO はこれで最優先に並べる）。
 
 `evaluations/last.json` に `{"until": "<metrics.json の until>"}` を書き、`scripts/loop/commit.sh "harness-eval <日時>" evaluations state/harness-findings.md state/harness-metrics.jsonl`。
 
