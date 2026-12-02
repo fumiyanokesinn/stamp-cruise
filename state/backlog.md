@@ -48,3 +48,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-050 | owner: backend | status: todo | deps: E-004, E-012-be | prototype 必須（D-049）| needs: - | 本番環境（Supabase 本番プロジェクト kyhdwqxpxbswoocpqixa への初回反映。Apple 証明書・App Store Connect API キー・TestFlight は Developer Program 契約後に E-052）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）。反映の前に、本番に古いルーティンの行が無いことを確かめる（E-011-be の migration）。押印と取消のくり返しの上限を決める（E-012-be の申し送り）。本番で使う前に、setup_fixed_family で作った家族が 01 へ 0/5 で始まること、別家族と anon が拒否されることを 1 回動かして確かめる（D-537）
 - E-052 | owner: ios | status: blocked(D-019: Developer Program 契約後) | deps: E-050 | needs: - | Developer Program 契約後: Sign in with Apple、App Store Connect API キー、TestFlight 外部テスト、プッシュ通知の準備
 - E-051 | owner: backend | status: todo | deps: E-050 | needs: - | バックアップ（日次 db dump、週次写真コピー）
+
+## Phase 1b: 最初の完成版（D-427〜D-433・D-538。上の Phase 1 の todo より優先。残りは設計書 3 冊がそろったら分ける）
+
+- E-060-asset | owner: asset | status: in_progress | deps: - | needs: - | 探検の背景 2 枚の採用、アプリ用の絵と音の取り込み
