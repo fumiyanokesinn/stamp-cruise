@@ -36,6 +36,7 @@ Skill: /pm ios を最初に読み込み、その手順に従う
 12. 人の確認（未確認として返す）: E-050 で本番の家族と 2 アカウントを作り、`make install-devices` で入れた後、本人の iPhone 13 と奥さんの iPhone 14 がそれぞれ自分を選び、片方で押した丸がもう片方で読み直すと押印済みになる。見た目の好み［human-gates の記録／F-0732］
 
 ## 参照
+- PMO D-095: E-002-ios から引き継ぐ直し（見送りの 3・4 と、実時計で待つ受入テスト）。このエピックの範囲に含める
 - 目標の見た目: 完成図 https://claude.ai/artifact/8HfeWCfXKDdu8HHxT1L9RJ （D-074 (user)。絵と見本の名前・数字は仮）
 - ~/Workspace/stamp-cruise-loop/state/design-mood.md と main の docs/slides/ の画像
 - RPC・テーブルの契約: decisions.md の E-010-be の契約（by: backend PM）
