@@ -348,6 +348,49 @@ expect_assets "$T/assets-present" 1 0 PASS FAIL 1 "deno test 失敗"
 expect_assets "$T/assets-present" 0 1 'NG example rule 違反' FAIL 1 "check.ts 終了コード 1"
 [[ "$assets_output" == *'NG example rule 違反'* ]] || { echo "  NG assets: check.ts の出力が消えた"; fail=1; }
 expect_assets "$T/assets-present" 0 2 '内部の誤り' FAIL 1 "check.ts 終了コード 2"
+# H-074: 製品を止める指摘は合成データだけで判定し、本物の loop は読まない。
+python3 -B -c '
+import pathlib, subprocess, sys
+root, temp = map(pathlib.Path, sys.argv[1:])
+script = root / "scripts/eval/blocking-findings.py"
+findings = temp / "findings.md"
+backlog = temp / "backlog.md"
+findings.write_text("\n".join([
+    "H-056 | source=eval | status=open | pr=- | blocks=E-002-be | QA 待ち",
+    "H-057 | source=eval | status=open | pr=- | blocks=E-003 | 完了済み",
+    "H-058 | source=pmo | status=open | pr=- | blocked の従来形式",
+    "H-059 | source=pmo | status=open | pr=- | deps の従来形式",
+    "H-060 | source=pmo | status=open | pr=- | done の deps",
+    "H-061 | source=eval | status=in_progress | pr=- | blocks=E-002-be | 対応中",
+    "H-062 | source=eval | status=open | pr=- | blocks=E-999 | 存在しない",
+    "H-063 | source=eval | status=open | pr=- | blocks=E-003,E-004 | 複数",
+    "H-014 | source=audit | status=open | pr=- | blocks=E-004 | 重複1",
+    "H-014 | source=eval | status=open | pr=- | blocks=E-002-be | 重複2",
+    "H-064 | source=pmo | status=open | pr=- | done の blocked",
+    "H-06 | source=pmo | status=open | pr=- | H 番号の部分一致は禁止",
+    "H-065 | source=eval | status=open | pr=- | blocks=E-002 | E ID の部分一致は禁止",
+    "H-066 | source=eval | status=open | pr=- | 本文だけの E-002-be",
+]) + "\n", encoding="utf-8")
+backlog.write_text("\n".join([
+    "- E-002-be | owner: backend | status: review(QA 待ち) | deps: E-000 |",
+    "- E-003 | owner: backend | status: done（出荷済み） | deps: H-060 | blocked(H-064)",
+    "- E-004 | owner: ios | status: todo | deps: - |",
+    "- E-005 | owner: ios | status: blocked(H-058) | deps: - |",
+    "- E-006 | owner: ios | status: in_progress | deps: E-000, H-059 |",
+]) + "\n", encoding="utf-8")
+def run(f=findings, b=backlog):
+    return subprocess.run([sys.executable, str(script), str(f), str(b)], capture_output=True, text=True)
+result = run()
+expected = "H-056\nH-058\nH-059\nH-063\nH-014 source=audit\nH-014 source=eval\n"
+assert result.returncode == 0 and result.stdout == expected, (result.returncode, result.stdout, result.stderr)
+backlog.write_text("- E-002-be | owner: backend | status: done | deps: H-056 |\n", encoding="utf-8")
+result = run()
+assert result.returncode == 0 and result.stdout == "", (result.returncode, result.stdout, result.stderr)
+for f, b in ((temp / "absent-findings.md", backlog), (findings, temp / "absent-backlog.md")):
+    result = run(f, b)
+    assert result.returncode == 2 and result.stdout == "", (result.returncode, result.stdout, result.stderr)
+print("  blocking findings self-test: ok")
+' "$ROOT" "$T" || { echo "  NG blocking findings self-test"; fail=1; }
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
