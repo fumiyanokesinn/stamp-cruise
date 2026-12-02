@@ -1,0 +1,225 @@
+import { deepStrictEqual as equal, ok } from "node:assert";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkSpecies } from "./species_check.ts";
+
+const realContent = fileURLToPath(new URL("../content", import.meta.url));
+const cli = fileURLToPath(new URL("./species_check.ts", import.meta.url));
+const PREFIXES = ["aquaris", "sangorum", "bubbleleaf"];
+
+type Item = Record<string, unknown>;
+type Data = Record<string, Item[]>;
+
+async function loadReal(): Promise<Data> {
+  const data: Data = {};
+  for (const p of PREFIXES) {
+    data[p] = JSON.parse(
+      await Deno.readTextFile(join(realContent, `species-${p}.json`)),
+    );
+  }
+  return data;
+}
+
+/** 本物のデータを mutate で壊して一時ディレクトリに書き、違反の rule 一覧を返す */
+async function broken(mutate: (d: Data) => void): Promise<string[]> {
+  const data = await loadReal();
+  mutate(data);
+  const dir = await Deno.makeTempDir();
+  try {
+    for (const p of PREFIXES) {
+      await Deno.writeTextFile(
+        join(dir, `species-${p}.json`),
+        JSON.stringify(data[p]),
+      );
+    }
+    return (await checkSpecies(dir)).map((v) => v.rule);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+}
+
+async function expectRule(rule: string, mutate: (d: Data) => void) {
+  const rules = await broken(mutate);
+  ok(rules.includes(rule), `${rule} が出るはず: ${rules.join(",")}`);
+}
+
+Deno.test("本物の 3 ファイルは違反なし", async () => {
+  equal(await checkSpecies(realContent), []);
+});
+
+Deno.test("本物のデータ: 18 種・number 1〜18・文言の長さ", async () => {
+  const data = await loadReal();
+  const all = PREFIXES.flatMap((p) => data[p]);
+  equal(all.length, 18);
+  equal(all.map((s) => s.number), Array.from({ length: 18 }, (_, i) => i + 1));
+  equal(new Set(all.map((s) => s.display_name)).size, 18);
+  for (const s of all) {
+    const name = [...(s.display_name as string)].length;
+    const desc = [...(s.description as string)].length;
+    ok(
+      name >= 3 && name <= 10 && /^[ァ-ヶー]+$/.test(s.display_name as string),
+    );
+    ok(desc >= 40 && desc <= 80);
+  }
+  const counts = PREFIXES.map((p) => {
+    const c = { common: 0, rare: 0, super_rare: 0 } as Record<string, number>;
+    for (const s of data[p]) c[s.rarity as string]++;
+    return [c.common, c.rare, c.super_rare];
+  });
+  equal(counts, [[3, 1, 1], [4, 1, 1], [4, 2, 1]]);
+});
+
+Deno.test("file: ファイルなし・JSON 不正・配列でない", async () => {
+  const dir = await Deno.makeTempDir();
+  try {
+    equal((await checkSpecies(dir)).map((v) => v.rule), [
+      "file",
+      "file",
+      "file",
+    ]);
+    await Deno.writeTextFile(join(dir, "species-aquaris.json"), "{");
+    await Deno.writeTextFile(join(dir, "species-sangorum.json"), "{}");
+    const v = await checkSpecies(dir);
+    equal(v.filter((x) => x.rule === "file").length, 3);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("keys: 余計なキー・欠け・型", async () => {
+  await expectRule("keys", (d) => d.aquaris[0].extra = "x");
+  await expectRule("keys", (d) => delete d.aquaris[0].size);
+  await expectRule("keys", (d) => d.aquaris[0].number = "1");
+  await expectRule("keys", (d) => d.aquaris[0].description = 5);
+});
+
+Deno.test("count: 件数", async () => {
+  await expectRule("count", (d) => d.aquaris.pop());
+});
+
+Deno.test("number: 範囲外・重複・順序・欠け", async () => {
+  await expectRule("number", (d) => d.bubbleleaf[6].number = 19);
+  await expectRule("number", (d) => d.sangorum[0].number = 1);
+  await expectRule("number", (d) => {
+    const [a, b] = [d.aquaris[0], d.aquaris[1]];
+    d.aquaris[0] = b;
+    d.aquaris[1] = a;
+  });
+  await expectRule("number", (d) => d.sangorum[0].number = 7);
+});
+
+Deno.test("rarity: 値・順序・内訳", async () => {
+  await expectRule("rarity", (d) => d.aquaris[0].rarity = "epic");
+  await expectRule("rarity", (d) => {
+    d.aquaris[0].rarity = "rare";
+    d.aquaris[3].rarity = "common";
+  });
+  await expectRule(
+    "rarity-count",
+    (d) => d.bubbleleaf[4].rarity = "super_rare",
+  );
+});
+
+Deno.test("asset: 接頭辞・名前・重複", async () => {
+  await expectRule(
+    "asset",
+    (d) => d.aquaris[0].asset = "creature-sangorum-fish",
+  );
+  await expectRule(
+    "asset",
+    (d) => d.aquaris[0].asset = "creature-aquaris-tuna",
+  );
+  await expectRule("asset", (d) => d.aquaris[1].asset = d.aquaris[0].asset);
+});
+
+Deno.test("habitat: 惑星と違う値", async () => {
+  await expectRule("habitat", (d) => d.sangorum[0].habitat = "アクアリス浅海");
+});
+
+Deno.test("size: 形式", async () => {
+  await expectRule("size", (d) => d.aquaris[0].size = "6cm");
+  await expectRule("size", (d) => d.aquaris[0].size = "約 六 cm");
+});
+
+Deno.test("display-name: 文字種・長さ・重複・禁止語", async () => {
+  await expectRule(
+    "display-name",
+    (d) => d.aquaris[0].display_name = "ミルfin",
+  );
+  await expectRule("display-name", (d) => d.aquaris[0].display_name = "ミル");
+  await expectRule(
+    "display-name",
+    (d) => d.aquaris[0].display_name = "ミルフィンミルフィンミ",
+  );
+  await expectRule(
+    "display-name",
+    (d) => d.aquaris[1].display_name = d.aquaris[0].display_name,
+  );
+  for (
+    const w of ["ミルクラゲ", "ミルエビ", "ミルカニ", "ミルガイ", "ミルエボシ"]
+  ) {
+    await expectRule("display-name", (d) => d.aquaris[0].display_name = w);
+  }
+});
+
+Deno.test("description: 長さ・文末・文数・標準和名・性格感情", async () => {
+  await expectRule(
+    "description",
+    (d) => d.aquaris[0].description = "短いです。",
+  );
+  await expectRule(
+    "description",
+    (d) => d.aquaris[0].description = "あ".repeat(81) + "です。",
+  );
+  const base =
+    "銀青色の体に、細く光るシアンの筋が一本通っています。泳ぐたびに、筋が水中でちらちらと瞬きます";
+  await expectRule(
+    "description",
+    (d) => d.aquaris[0].description = base + "。です",
+  );
+  await expectRule(
+    "description",
+    (d) => d.aquaris[0].description = base + "よ。",
+  );
+  await expectRule(
+    "description",
+    (d) => d.aquaris[0].description = base + "。さらに光ります。",
+  );
+  await expectRule(
+    "description",
+    (d) =>
+      d.aquaris[1].description =
+        "淡いシアン色の傘をもつミズクラゲです。傘のふちはやわらかく、ゆっくりと光りながら水中を漂います。",
+  );
+  await expectRule(
+    "description",
+    (d) => d.aquaris[0].description = base + "。優しい性格です。",
+  );
+  await expectRule(
+    "description",
+    (d) => d.aquaris[0].description = base + "。「こんにちは」と言います。",
+  );
+});
+
+Deno.test("CLI: 終了コード 0 / 1 / 2", async () => {
+  const run = async (args: string[]) => {
+    const r = await new Deno.Command(Deno.execPath(), {
+      args: ["run", "--no-config", "--no-lock", "--allow-read", cli, ...args],
+      stdout: "piped",
+      stderr: "piped",
+    }).output();
+    return { code: r.code, out: new TextDecoder().decode(r.stdout) };
+  };
+  equal((await run([])).code, 0);
+  equal((await run(["--content", realContent])).code, 0);
+  equal((await run(["--bogus", "x"])).code, 2);
+  equal((await run(["--content"])).code, 2);
+  const dir = await Deno.makeTempDir();
+  try {
+    const r = await run(["--content", dir]);
+    equal(r.code, 1);
+    ok(/^NG species-aquaris\.json file /m.test(r.out));
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
