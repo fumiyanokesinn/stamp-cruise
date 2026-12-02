@@ -35,7 +35,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-035 | owner: asset | status: todo | deps: E-032 | needs: - | 水槽の飾り 6 枚（D-097）
 - E-015 | owner: ios | status: todo | deps: E-010-ios, E-011, E-014 | needs: - | はじめての起動（タイトル → この iPhone はどちら？ → 最初のルーティン → ハミー紹介と練習スタンプ 1 E → 出航）と初使用の短い案内
 - E-016 | owner: ios | status: todo | deps: E-010-ios | needs: - | メニューと設定（家族の表示名・アイコン、ルーティン、BGM・効果音・振動の ON/OFF、アプリ情報、持ち主の切り替え）
-- E-033 | owner: asset | status: in_progress | deps: - | needs: - | BGM と効果音（無料素材。押印・全達成・到着・発見・UI 音とアンビエント BGM。ライセンスを記録）
+- E-033 | owner: asset | status: done | deps: - | needs: - | BGM と効果音（無料素材。押印・全達成・到着・発見・UI 音とアンビエント BGM。ライセンスを記録）
 - E-034-be | owner: backend | status: todo | deps: E-013-be, E-021-be | needs: - | 報酬（サーバー）
 - E-034-ios | owner: ios | status: todo | deps: E-013-ios, E-022, E-034-be の契約 | needs: - | 報酬（画面）
 - E-030 | owner: asset | status: done | deps: - | needs: - (Q-006 欠番: D-017・design-mood.md) | 2D 素材パイプライン（画像生成ラッパー、予算台帳、透過・リサイズ・形式の自動チェック、アセットカタログへの取り込み）。3D は扱わない（D-015）
