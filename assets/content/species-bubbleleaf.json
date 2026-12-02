@@ -1,0 +1,65 @@
+[
+  {
+    "asset": "creature-bubbleleaf-pufferfish",
+    "number": 12,
+    "rarity": "common",
+    "display_name": "アワモコ",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 20 cm",
+    "description": "淡い水色のまるい体の表面に、泡のような小さな光の粒が散っています。体をふくらませると、粒がいっそう目立ちます。"
+  },
+  {
+    "asset": "creature-bubbleleaf-flyingfish",
+    "number": 13,
+    "rarity": "common",
+    "display_name": "ウスバネル",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 30 cm",
+    "description": "大きな胸びれが薄い翼のように透け、ひれの筋が光ります。水面すれすれを、長く滑空します。"
+  },
+  {
+    "asset": "creature-bubbleleaf-shell",
+    "number": 14,
+    "rarity": "common",
+    "display_name": "アワマキ",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 3 cm",
+    "description": "泡のいかだにぶら下がる、淡い紫色の小さな巻貝です。いかだの泡は、内側からぼんやりと光ります。"
+  },
+  {
+    "asset": "creature-bubbleleaf-comb-jelly",
+    "number": 15,
+    "rarity": "common",
+    "display_name": "ニジクシア",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 10 cm",
+    "description": "透明な体に縦に並ぶ櫛のような板があり、桃色から紫の虹色に光ります。水の中をふわりと浮かびます。"
+  },
+  {
+    "asset": "creature-bubbleleaf-clione",
+    "number": 16,
+    "rarity": "rare",
+    "display_name": "ホロリオ",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 3 cm",
+    "description": "透きとおった体の中が橙赤色に見え、小さな翼のようなひれをもちます。ひれをはためかせて浮かびます。"
+  },
+  {
+    "asset": "creature-bubbleleaf-man-o-war",
+    "number": 17,
+    "rarity": "rare",
+    "display_name": "ホバルーン",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 15 cm",
+    "description": "青紫色の帆のような浮き袋から、長い触手が垂れ下がります。浮き袋は内側から光ります。"
+  },
+  {
+    "asset": "creature-bubbleleaf-siphonophore",
+    "number": 18,
+    "rarity": "super_rare",
+    "display_name": "ベルチェーン",
+    "habitat": "バブルリーフ浮遊水泡",
+    "size": "約 50 cm",
+    "description": "金色から橙色の小さな鐘が連なる、長いひも状の体です。鐘はひとつずつ光り、波にゆれます。"
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "asset": "creature-sangorum-clownfish",
+    "number": 6,
+    "rarity": "common",
+    "display_name": "ホワリン",
+    "habitat": "サンゴルムサンゴ礁",
+    "size": "約 8 cm",
+    "description": "オレンジ色の体に白い帯が入り、帯のふちが淡く光ります。サンゴの枝のあいだを小さく行き来します。"
+  },
+  {
+    "asset": "creature-sangorum-butterflyfish",
+    "number": 7,
+    "rarity": "common",
+    "display_name": "キンパリス",
+    "habitat": "サンゴルムサンゴ礁",
+    "size": "約 15 cm",
+    "description": "平たい黄色の体に、目を通る黒い線が入っています。背びれは結晶のようにきらきらときらめきます。"
+  },
+  {
+    "asset": "creature-sangorum-crab",
+    "number": 8,
+    "rarity": "common",
+    "display_name": "ハサミル",
+    "habitat": "サンゴルムサンゴ礁",
+    "size": "約 6 cm",
+    "description": "サンゴ色の甲羅をもち、はさみの先が淡く光ります。岩の上を横向きにすばやく進みます。"
+  },
+  {
+    "asset": "creature-sangorum-nudibranch",
+    "number": 9,
+    "rarity": "common",
+    "display_name": "ファイバルン",
+    "habitat": "サンゴルムサンゴ礁",
+    "size": "約 5 cm",
+    "description": "青紫色のやわらかい体の背に、突起が並んでいます。突起は光ファイバーのように、先まで淡く光ります。"
+  },
+  {
+    "asset": "creature-sangorum-seahorse",
+    "number": 10,
+    "rarity": "rare",
+    "display_name": "クルリオ",
+    "habitat": "サンゴルムサンゴ礁",
+    "size": "約 12 cm",
+    "description": "体の節に金色の光の点が並び、尾を枝にくるりと巻きつけます。体を起こしたまま、ゆっくりと進みます。"
+  },
+  {
+    "asset": "creature-sangorum-seadragon",
+    "number": 11,
+    "rarity": "super_rare",
+    "display_name": "リーフェリア",
+    "habitat": "サンゴルムサンゴ礁",
+    "size": "約 25 cm",
+    "description": "海藻のような葉の形の突起が全身に広がり、半透明の結晶のように透けます。ゆらめく姿は、水草にまぎれます。"
+  }
+]
