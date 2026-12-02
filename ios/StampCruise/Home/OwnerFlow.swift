@@ -3,7 +3,7 @@ import Observation
 import StampCore
 import Supabase
 
-/// 持ち主の流れ: 選択の画面 → サインイン → ホーム。HomeSession は持ち主が決まってから作る。
+/// 持ち主の流れ: 選択の画面 → サインイン → ホーム。HomeSession は持ち主が決まってから作り、選択を消したら捨てる。
 @MainActor
 @Observable
 final class OwnerFlow {
@@ -13,29 +13,50 @@ final class OwnerFlow {
 
     private let client: SupabaseClient
     private let clock: AppClock
+    private let announce: @MainActor (String) -> Void
 
+    /// announce は VoiceOver の読み上げ（テストで差し替える）。HomeSession にも同じものを渡す
     init(
+        accounts: OwnerAccounts,
+        store: OwnerStore,
+        client: SupabaseClient,
+        clock: AppClock,
+        announce: @escaping @MainActor (String) -> Void = VoiceOver.announce
+    ) {
+        self.accounts = accounts
+        self.store = store
+        self.client = client
+        self.clock = clock
+        self.announce = announce
+        syncHome()
+    }
+
+    convenience init(
         launch: OwnerLaunch,
         choiceStorage: any OwnerChoiceStorage,
         authStorage: any AuthLocalStorage,
         clock: AppClock
     ) {
         let client = SupabaseBackend.makeClient(url: launch.url, key: launch.key, storage: authStorage)
-        self.client = client
-        self.clock = clock
-        accounts = launch.accounts
-        store = OwnerStore(
+        let store = OwnerStore(
             accounts: launch.accounts,
             storage: choiceStorage,
             authenticator: SupabaseOwnerAuthenticator(client: SupabaseOwnerAuthClient(client: client))
         )
-        prepareHome()
+        self.init(accounts: launch.accounts, store: store, client: client, clock: clock)
     }
 
-    /// 選んだ大人でサインインし、成功したらホームを用意する
+    /// 選んだ大人でサインインし、成功したらホームを用意する。失敗の文言は読み上げる
     func choose(_ slot: OwnerSlot) async {
         await store.choose(slot)
-        prepareHome()
+        if let message = store.message { announce(message) }
+        syncHome()
+    }
+
+    /// 選択とセッションを消して選択の画面に戻る（E-016 が使う）。ホームの HomeSession も捨てる
+    func clear() async {
+        await store.clear()
+        syncHome()
     }
 
     #if DEBUG
@@ -45,11 +66,17 @@ final class OwnerFlow {
     }
     #endif
 
-    private func prepareHome() {
-        guard homeSession == nil, case .home = store.destination else { return }
+    /// ホームは destination が home の間だけ持つ。別の大人を選んだら新しい HomeSession になる
+    private func syncHome() {
+        guard case .home = store.destination else {
+            homeSession = nil
+            return
+        }
+        guard homeSession == nil else { return }
         let store = store
         homeSession = HomeSession(
             store: HomeStore(gateway: SupabaseHomeGateway(client: client), now: clock.now),
+            announce: announce,
             now: clock.now,
             sleep: clock.sleep
         ) {

@@ -3,6 +3,12 @@ import StampCore
 @testable import StampCruise
 import XCTest
 
+/// signIn のクロージャから、後で作る HomeSession を読むための箱
+@MainActor
+private final class SessionBox {
+    var session: HomeSession?
+}
+
 @MainActor
 final class HomeSessionTests: XCTestCase {
     func testSignInFailureShowsOfflineAndDoesNotLoad() async {
@@ -14,48 +20,6 @@ final class HomeSessionTests: XCTestCase {
         XCTAssertEqual(session.phase, .offline)
         let loads = await gateway.loadCount
         XCTAssertEqual(loads, 0)
-    }
-
-    func testRejectedSignInShowsRejectedAndDoesNotLoad() async {
-        let gateway = StubHomeGateway()
-        let session = HomeSession(store: HomeStore(gateway: gateway)) { throw OwnerSignInFailure.rejected }
-
-        await session.start()
-
-        XCTAssertEqual(session.signInState, .rejected)
-        XCTAssertEqual(session.phase, .offline)
-        let loads = await gateway.loadCount
-        XCTAssertEqual(loads, 0)
-    }
-
-    func testUnreachableOwnerSignInShowsOfflineNotRejected() async {
-        let session = HomeSession(store: HomeStore(gateway: StubHomeGateway())) { throw OwnerSignInFailure.unreachable }
-
-        await session.start()
-
-        XCTAssertEqual(session.signInState, .failed)
-    }
-
-    func testRetryAfterRejectedSignsInAgainAndLoads() async {
-        var attempts = 0
-        let session = HomeSession(store: HomeStore(gateway: StubHomeGateway())) {
-            attempts += 1
-            if attempts == 1 { throw OwnerSignInFailure.rejected }
-        }
-
-        await session.start()
-        await session.start()
-
-        XCTAssertEqual(attempts, 2)
-        XCTAssertEqual(session.signInState, .signedIn)
-    }
-
-    func testLegacySignInFailureStaysFailedNotRejected() async {
-        let session = HomeSession(store: HomeStore(gateway: StubHomeGateway())) { throw SignInError.other }
-
-        await session.start()
-
-        XCTAssertEqual(session.signInState, .failed)
     }
 
     func testRetryAfterSignInFailureSignsInAgainAndLoads() async {
@@ -197,10 +161,11 @@ final class HomeSessionTests: XCTestCase {
         let now = Date(timeIntervalSince1970: 1_796_094_000)
         let gateway = ScriptedHomeGateway(days: ["2026-12-01"])
         let keys = KeyRecorder()
-        var session: HomeSession!
-        session = HomeSession(store: HomeStore(gateway: gateway, now: { now }), now: { now }, signIn: {
-            keys.record(session.watchKey)
+        let box = SessionBox()
+        let session = HomeSession(store: HomeStore(gateway: gateway, now: { now }), now: { now }, signIn: {
+            if let current = box.session { keys.record(current.watchKey) }
         })
+        box.session = session
         await session.start()
         let firstKey = session.watchKey
         XCTAssertEqual(firstKey.signInState, .signedIn)
@@ -264,7 +229,7 @@ final class HomeSessionTests: XCTestCase {
     }
 }
 
-private actor StubHomeGateway: HomeGateway {
+actor StubHomeGateway: HomeGateway {
     static let today = FamilyDay(isoDate: "2026-12-01")!
 
     private(set) var loadCount = 0

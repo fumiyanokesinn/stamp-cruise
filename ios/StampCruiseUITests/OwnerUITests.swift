@@ -1,4 +1,3 @@
-import StampCore
 import XCTest
 
 /// E-010-ios の持ち主の選択の UI テスト。要素は D-306 の識別子で探す。
@@ -12,6 +11,8 @@ final class OwnerUITests: XCTestCase {
     private let guidance = "この iPhone を使う人をえらんでね"
     private let rejected = "アカウントの設定が合わないみたい。Mac から入れ直してね"
     private let notConfigured = "この iPhone の設定がまだみたい。Mac から入れ直してね"
+    private let offlineText = "つながらないみたい。つながったらもう一度ためしてね"
+    private let appName = "スタンプクルーズ"
 
     private let seedTitles = ["水を飲む", "ストレッチ", "早めに寝る", "絵本を読む"]
     private let seedStampLabels = [
@@ -112,7 +113,7 @@ final class OwnerUITests: XCTestCase {
         let message = element("owner.missingMessage", in: app)
         XCTAssertTrue(message.waitForExistence(timeout: timeout), "「設定がまだ」の文言が出ない")
         XCTAssertEqual(message.label, notConfigured)
-        let appName = app.staticTexts[AppIdentity.displayName]
+        let appName = app.staticTexts[appName]
         XCTAssertTrue(appName.waitForExistence(timeout: timeout), "アプリ名が出ない")
         XCTAssertTrue(appName.isHittable, "アプリ名が見える位置に無い")
         XCTAssertFalse(element("owner.choice", in: app).exists, "選択肢が出た")
@@ -128,7 +129,7 @@ final class OwnerUITests: XCTestCase {
 
         let message = element("owner.message", in: app)
         XCTAssertTrue(message.waitForExistence(timeout: timeout), "つながらないときの文言が出ない")
-        XCTAssertEqual(message.label, HomeText.offline)
+        XCTAssertEqual(message.label, offlineText)
         assertStillChoosing(app)
         assertNoAlarmingWords(app)
         attachScreenshot(of: app, name: "owner-offline")
@@ -136,7 +137,7 @@ final class OwnerUITests: XCTestCase {
         // もう一度選べる: 同じ文言がまた出て、選択の画面に残る
         choose("ママ", in: app)
         XCTAssertTrue(message.waitForExistence(timeout: timeout), "2 回目も文言が出ない")
-        XCTAssertEqual(message.label, HomeText.offline)
+        XCTAssertEqual(message.label, offlineText)
         assertStillChoosing(app)
     }
 
@@ -149,7 +150,7 @@ final class OwnerUITests: XCTestCase {
         let relaunched = launchOwnerApp(url: LocalSupabase.unreachableURL)
         let offline = element("home.offlineMessage", in: relaunched)
         XCTAssertTrue(offline.waitForExistence(timeout: timeout), "通信失敗の表示が出ない")
-        XCTAssertEqual(offline.label, HomeText.offline)
+        XCTAssertEqual(offline.label, offlineText)
         XCTAssertTrue(relaunched.buttons["home.retryButton"].waitForExistence(timeout: timeout), "もう一度が出ない")
         XCTAssertFalse(element("owner.choice", in: relaunched).exists, "選択の画面を経た")
     }

@@ -54,9 +54,6 @@ struct OwnerChoiceView: View {
             }
             .scrollBounceBehavior(.basedOnSize)
         }
-        .onChange(of: store.failure) {
-            if let message = store.message { HomeSession.postAnnouncement(message) }
-        }
     }
 
     private var panel: some View {
@@ -151,9 +148,14 @@ private struct ChoiceCard: View {
 struct MissingConfigurationView: View {
     var body: some View {
         VStack(spacing: 16) {
-            Text(AppIdentity.displayName)
-                .font(.system(.title2, design: .rounded, weight: .bold))
-                .foregroundStyle(.white)
+            HStack(spacing: 8) {
+                Image(systemName: "gearshape")
+                    .foregroundStyle(Theme.cyan)
+                    .accessibilityHidden(true)
+                Text(AppIdentity.displayName)
+            }
+            .font(.system(.title2, design: .rounded, weight: .bold))
+            .foregroundStyle(.white)
 
             SentenceText(OwnerText.notConfigured)
                 .font(.system(.body, design: .rounded, weight: .semibold))

@@ -97,7 +97,8 @@ public final class OwnerStore {
 
     /// HomeSession のサインイン。選択済みの持ち主で restore する
     public func signInForHome() async throws {
-        guard let accounts, case .home(let slot) = destination else { return }
+        // clear の後など、持ち主がいないときに成功させない
+        guard let accounts, case .home(let slot) = destination else { throw OwnerSignInFailure.rejected }
         try await authenticator.restore(accounts.account(for: slot))
     }
 
