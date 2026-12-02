@@ -30,6 +30,9 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-021-be | owner: backend | status: todo | deps: E-020-be | needs: - | 探索・抽選・救済・図鑑（サーバー、18 種）
 - E-021-ios | owner: ios | status: todo | deps: E-020-ios, E-021-be の契約 | needs: - | 探索の演出と図鑑（画面）
 - E-014 | owner: ios | status: todo | deps: E-012-ios, E-031 | needs: - | ホームの完成形（ラウンジ背景・ハミーの日常 3 種と反応 3 種・航行ホログラム・家族フィルター・ゴールドの主ボタン・下部タブ）
+- E-015-be | owner: backend | status: todo | deps: E-012-be | needs: - | 練習スタンプ（大人ごとに 1 回、1 E）。条件は epics/E-015.md のサーバー分
+- E-022-be | owner: backend | status: todo | deps: E-021-be | needs: - | 水槽の展示の切り替え。条件は epics/E-022.md のサーバー分
+- E-035 | owner: asset | status: todo | deps: E-032 | needs: - | 水槽の飾り 6 枚（D-097）
 - E-015 | owner: ios | status: todo | deps: E-010-ios, E-011, E-014 | needs: - | はじめての起動（タイトル → この iPhone はどちら？ → 最初のルーティン → ハミー紹介と練習スタンプ 1 E → 出航）と初使用の短い案内
 - E-016 | owner: ios | status: todo | deps: E-010-ios | needs: - | メニューと設定（家族の表示名・アイコン、ルーティン、BGM・効果音・振動の ON/OFF、アプリ情報、持ち主の切り替え）
 - E-033 | owner: asset | status: todo | deps: - | needs: - | BGM と効果音（無料素材。押印・全達成・到着・発見・UI 音とアンビエント BGM。ライセンスを記録）
