@@ -100,11 +100,15 @@ final class SupabaseHomeGatewayTests: XCTestCase {
             AssigneeRecord(routineId: slotKey().routineId, memberId: slotKey().memberId)
         ])
         XCTAssertEqual(data.stamps.map(\.date), ["2026-12-01"])
+        XCTAssertEqual(data.timeZoneIdentifier, "Asia/Tokyo")
+        XCTAssertEqual(data.dayStartHour, 4)
 
         let requests = StubURLProtocol.requests
         let familyToday = try XCTUnwrap(requests.first { $0.path == "/rest/v1/rpc/family_today" })
         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: familyToday.body) as? [String: String])
         XCTAssertEqual(body["p_family_id"]?.lowercased(), familyId)
+        let familiesQuery = try XCTUnwrap(requests.first { $0.path == "/rest/v1/families" }).query.lowercased()
+        XCTAssertTrue(familiesQuery.contains("id=eq.\(familyId)"), familiesQuery)
         for table in ["routines", "routine_assignees", "stamps"] {
             let query = try XCTUnwrap(requests.first { $0.path == "/rest/v1/\(table)" }).query.lowercased()
             XCTAssertTrue(query.contains("family_id=eq.\(familyId)"), "\(table): \(query)")
@@ -116,6 +120,20 @@ final class SupabaseHomeGatewayTests: XCTestCase {
     func testLoadHomeWithoutOwnMemberRowIsServer() async throws {
         var responses = homeResponses()
         responses["/rest/v1/members"] = "[]"
+        let fixed = responses
+        StubURLProtocol.respond { path in (200, fixed[path] ?? "[]") }
+        let client = makeStubbedClient()
+        try await SupabaseBackend.signIn(client, email: "user", password: "password")
+        let gateway = SupabaseHomeGateway(client: client)
+
+        await assertThrows(.server(code: nil)) {
+            _ = try await gateway.loadHome()
+        }
+    }
+
+    func testLoadHomeWithoutFamilyRowIsServer() async throws {
+        var responses = homeResponses()
+        responses["/rest/v1/families"] = "[]"
         let fixed = responses
         StubURLProtocol.respond { path in (200, fixed[path] ?? "[]") }
         let client = makeStubbedClient()
@@ -162,6 +180,7 @@ final class SupabaseHomeGatewayTests: XCTestCase {
             [{"id":"\(memberId)","family_id":"\(familyId)","user_id":"\(userId)",
               "display_name":"ママ","role":"adult","created_at":"\(timestamp)"}]
             """,
+            "/rest/v1/families": #"[{"id":"\(familyId)","timezone":"Asia/Tokyo","day_start_hour":4}]"#,
             "/rest/v1/rpc/family_today": #""2026-12-01""#,
             "/rest/v1/routines": """
             [{"id":"\(routineId)","title":"水を飲む","icon":"drop","sort_order":1,"archived_at":null}]

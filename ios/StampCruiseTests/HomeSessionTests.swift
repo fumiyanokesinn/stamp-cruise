@@ -76,6 +76,65 @@ final class HomeSessionTests: XCTestCase {
         XCTAssertEqual(session.phase, .loading)
     }
 
+    // MARK: - 日付の変わり目（D-087・D-305 (2)）
+
+    func testRefreshBeforeSignInDoesNothing() async {
+        let gateway = ScriptedHomeGateway(days: ["2026-12-01"])
+        let session = HomeSession(store: HomeStore(gateway: gateway)) {}
+
+        await session.refresh()
+
+        let loads = await gateway.loadCount
+        XCTAssertEqual(loads, 0)
+    }
+
+    func testRefreshAfterSignInReloadsWithoutLoadingPhase() async {
+        let gateway = ScriptedHomeGateway(days: ["2026-12-01", "2026-12-02"])
+        let session = HomeSession(store: HomeStore(gateway: gateway)) {}
+        await session.start()
+
+        await session.refresh()
+
+        let loads = await gateway.loadCount
+        XCTAssertEqual(loads, 2)
+        XCTAssertEqual(session.store.today, FamilyDay(isoDate: "2026-12-02"))
+    }
+
+    func testWatchWaitsForDayStartThenRetriesEvery30SecondsUntilServerDayChanges() async {
+        // 2026-12-01 12:00 JST。変わり目は 12-02 04:00（16 時間後）、その次は 24 時間後
+        let now = Date(timeIntervalSince1970: 1_796_094_000)
+        // 起動 → 変わり目の読み直し（まだ 12-01）→ 30 秒後の読み直し（12-02）→ 次の変わり目の読み直し（まだ 12-02）
+        let gateway = ScriptedHomeGateway(days: ["2026-12-01", "2026-12-01", "2026-12-02", "2026-12-02"])
+        let sleeps = SleepRecorder(cancelOnCall: 5)
+        let session = HomeSession(
+            store: HomeStore(gateway: gateway, now: { now }),
+            now: { now },
+            sleep: { try await sleeps.sleep($0) }
+        ) {}
+        await session.start()
+        XCTAssertEqual(session.store.nextDayStart, Date(timeIntervalSince1970: 1_796_151_600))
+
+        await session.watchDayChange()
+
+        XCTAssertEqual(sleeps.durations, [
+            .seconds(57_600), .seconds(30), .seconds(57_600 + 86_400), .seconds(30), .seconds(30)
+        ])
+        let loads = await gateway.loadCount
+        XCTAssertEqual(loads, 5)
+        XCTAssertEqual(session.store.today, FamilyDay(isoDate: "2026-12-02"))
+    }
+
+    func testWatchDoesNothingBeforeSignInOrLoad() async {
+        let sleeps = SleepRecorder(cancelOnCall: 1)
+        let session = HomeSession(store: HomeStore(gateway: ScriptedHomeGateway(days: ["2026-12-01"])), sleep: {
+            try await sleeps.sleep($0)
+        }) {}
+
+        await session.watchDayChange()
+
+        XCTAssertTrue(sleeps.durations.isEmpty)
+    }
+
     private let slotKey = SlotKey(routineId: UUID(), memberId: UUID())
 
     private func makeSession(
@@ -104,7 +163,8 @@ private actor StubHomeGateway: HomeGateway {
             failingLoads -= 1
             throw HomeGatewayError.transport
         }
-        return HomeData(today: Self.today, members: [], routines: [], assignees: [], stamps: [])
+        return HomeData(today: Self.today, members: [], routines: [], assignees: [], stamps: [],
+                        timeZoneIdentifier: "Asia/Tokyo", dayStartHour: 4)
     }
 
     func stamp(_ key: SlotKey, date: FamilyDay, clientId: UUID) async throws {
@@ -112,5 +172,47 @@ private actor StubHomeGateway: HomeGateway {
             failingStamps -= 1
             throw HomeGatewayError.transport
         }
+    }
+}
+
+/// 呼ばれるたびに次の日付を返す（尽きたら最後のまま）。時刻帯は Asia/Tokyo・4 時
+private actor ScriptedHomeGateway: HomeGateway {
+    private(set) var loadCount = 0
+    private let days: [String]
+
+    init(days: [String]) {
+        self.days = days
+    }
+
+    func loadHome() async throws -> HomeData {
+        let day = days[min(loadCount, days.count - 1)]
+        loadCount += 1
+        return HomeData(
+            today: FamilyDay(isoDate: day)!, members: [], routines: [], assignees: [], stamps: [],
+            timeZoneIdentifier: "Asia/Tokyo", dayStartHour: 4
+        )
+    }
+
+    func stamp(_ key: SlotKey, date: FamilyDay, clientId: UUID) async throws {}
+}
+
+/// 待たずに引数を記録する。cancelOnCall 回目の呼び出しでキャンセルにして、見張りを終わらせる
+private final class SleepRecorder: @unchecked Sendable {
+    private let lock = NSLock()
+    private var recorded: [Duration] = []
+    private let cancelOnCall: Int
+
+    init(cancelOnCall: Int) {
+        self.cancelOnCall = cancelOnCall
+    }
+
+    var durations: [Duration] { lock.withLock { recorded } }
+
+    func sleep(_ duration: Duration) async throws {
+        let count = lock.withLock {
+            recorded.append(duration)
+            return recorded.count
+        }
+        if count >= cancelOnCall { throw CancellationError() }
     }
 }

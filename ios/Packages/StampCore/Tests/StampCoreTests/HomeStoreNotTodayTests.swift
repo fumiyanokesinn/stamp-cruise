@@ -8,7 +8,7 @@ final class HomeStoreNotTodayTests: XCTestCase {
     private let waterMama = SlotKey(routineId: Seed.water, memberId: Seed.mama)
 
     private func makeStore(_ gateway: MockHomeGateway, _ ids: ClientIdSource = ClientIdSource()) -> HomeStore {
-        HomeStore(gateway: gateway, makeClientId: { ids.make() })
+        HomeStore(gateway: gateway, makeClientId: { ids.make() }, now: { Seed.beforeDayStart })
     }
 
     func testNotTodayFailureReloadsAndNextTapUsesNewDay() async throws {

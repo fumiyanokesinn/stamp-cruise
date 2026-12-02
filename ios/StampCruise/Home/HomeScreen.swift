@@ -4,12 +4,23 @@ import SwiftUI
 struct HomeScreen: View {
     let session: HomeSession
 
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
         content
             .task {
                 // 画面の出直しではサインインし直さない
                 if session.signInState == .signingIn {
                     await session.start()
+                }
+            }
+            // 日付の変わり目の見張り。画面にいる間だけ動き、変わり目が更新されたら張り直す
+            .task(id: session.store.nextDayStart) {
+                await session.watchDayChange()
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    Task { await session.refresh() }
                 }
             }
     }

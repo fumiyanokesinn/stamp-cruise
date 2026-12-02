@@ -44,8 +44,16 @@ actor MockHomeGateway: HomeGateway {
         heldStamp = nil
     }
 
+    /// loadHome の中で呼ぶ（読み込み中の画面の状態を記録するため）
+    private var onLoad: (@Sendable () async -> Void)?
+
+    func setOnLoad(_ hook: (@Sendable () async -> Void)?) {
+        onLoad = hook
+    }
+
     func loadHome() async throws -> HomeData {
         loadCount += 1
+        await onLoad?()
         return try loadResult.get()
     }
 
@@ -77,5 +85,21 @@ final class ClientIdSource: @unchecked Sendable {
             issued.append(id)
             return id
         }
+    }
+}
+
+/// テストから進める時計
+final class TestClock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: Date
+
+    init(_ date: Date) {
+        current = date
+    }
+
+    var now: Date { lock.withLock { current } }
+
+    func set(_ date: Date) {
+        lock.withLock { current = date }
     }
 }

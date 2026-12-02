@@ -61,18 +61,26 @@ public struct HomeData: Sendable, Equatable {
     public let routines: [RoutineRecord]
     public let assignees: [AssigneeRecord]
     public let stamps: [StampRecord]
+    /// 家族の時刻帯（families.timezone）
+    public let timeZoneIdentifier: String
+    /// 家族の日付が変わる時（families.day_start_hour）
+    public let dayStartHour: Int
 
     public init(
         today: FamilyDay,
         members: [MemberRecord],
         routines: [RoutineRecord],
         assignees: [AssigneeRecord],
-        stamps: [StampRecord]
+        stamps: [StampRecord],
+        timeZoneIdentifier: String,
+        dayStartHour: Int
     ) {
         self.today = today
         self.members = members
         self.routines = routines
         self.assignees = assignees
         self.stamps = stamps
+        self.timeZoneIdentifier = timeZoneIdentifier
+        self.dayStartHour = dayStartHour
     }
 }
