@@ -48,3 +48,9 @@
 - E-010-ios-4（画面とサインイン）を起動。base 5a59a25。見本は完成図の project/Main.dc.html。ロゴ（E-015）と設定への案内文（E-016、D-123 に無い）は作らない
 - E-010-ios-4: worker_done f99a278 → check-ownership ok → merge 496daa0（origin/main は 6687378 のまま）。メンバーの報告: core・app 77 件・static PASS、OwnerUITests 9 件 PASS、Release の実行ファイルに STAMPCRUISE_ と owner.current は 0 件、ファイルなしの Release は失敗
 - PM の検査を開始（496daa0）: static・core・app → db ロックの中で db → e2e → e2e
+
+## レビューと検査（496daa0）
+- static PASS / core PASS / app PASS（77 件）/ db PASS / e2e 1 回目 PASS（16 枚）。2 回目は実行中
+- orca-review 20261202-145741 round 1: 5 観点とも approve、must 0、imo 13
+- 直す 9 件（E-010-ios-4 に follow-up）: logic-1.2、sc-ios-1.1、consistency-1.1〜1.4・1.6〜1.8
+- 見送り 4 件: logic-1.1（開いたままセッションが切れたとき。開き直せば直る）、logic-1.3（ファイルの中身の検査。H-063 側）、sc-spec-1.1（spec.md・architecture.md の古い記述。ios PM の範囲外）、consistency-1.5（テストの重複）→ PMO に引き継ぎ先を決めてもらう
