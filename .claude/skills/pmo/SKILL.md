@@ -49,7 +49,16 @@ orca orchestration worker-list --environment local --json                      #
 - owner が複数領域のエピックは、領域ごとに `E-xxx-be` / `E-xxx-ios` に分けて backlog に書き直し、順に出す（1エピック1PM）
 - **検出力の確認（E-003）**: Backend PM を `Mode: sabotage` の brief で起動し、仕込みブランチ 3 本（`sabotage/E-003-1..3`）を作らせる。その 3 本それぞれについて、仕込みを伝えずに QA PM を起動する（brief は E-002-be の受入条件と仕込みブランチの SHA、それに `Mode: detection` の 1 行。QA には仕込みであることは伝えない）。FAIL が期待結果で、差し戻しに数えない。3 本とも FAIL なら PMO が F-0010 を `passes: true`（evidence は 3 つの QA 報告を evidence/E-003/ に保存）。PASS が出たものは検出漏れとしてテスト追加のエピックを起票。仕込みブランチは出荷せず削除
 - owner が pdm のエピック（例: E-P01）は PdM を `/pdm gap-scan <範囲>` で起動し、結果（Q と provisional）を PMO が確認して done にする。QA と出荷は無い
-- 同時に進めるのは 2 つまで（ship.sh は最新 main を要求するので、並列を増やすと QA のやり直しが増える）
+- **並列化は PMO の責任**。起こされるたびに「着手できるのに動いていないもの」を探して、空いている担当に出す:
+  - 領域（backend / ios / asset）ごとに 1 エピックずつ、同時に最大 3 エピック（同じ領域の 2 本目は、触るファイルが重ならないときだけ）。ship.sh は最新 main を要求するので、出荷は 1 本ずつ順に行い、後続はマージ後に PM が main を取り込む
+  - 依存の無いエピック（素材 E-030〜 など）は、ほかが進行中でも待たずに出す
+  - 次に着手するエピックの PdM（受入条件の確定）は、前のエピックの実装中に先に回しておく（PdM が着手の律速にならないように）
+  - QA・出荷の待ちの間も、依存していない次のエピックを止めない
+  - be / ios に分かれるエピックは、be の PM が最初に RPC とテーブルの契約（関数名・引数・戻り値・エラー）を `state/decisions.md` に書いた時点で、ios の PM を起動してよい（ios は契約どおりの固定データで画面を作り、be のマージ後につなぐ）
+  - backlog の deps が実際より強く書かれていたら（例: 素材が画面の完成を待っている）、PdM に見直させて緩める
+  - 並列に動く役割は同じ `state/decisions.md` を使う。決定の追記は必ず `scripts/loop/decide.sh "<by>" "<本文>"` で行う（採番と追記をロックの中で行う。手で番号を振らない・直接編集しない）
+  - 起動を見送るときは、理由（触るファイルの衝突、本当の依存）を journal に書く。理由なく直列にしない
+- 評価役の並列化の指標（`parallelism.serial_ratio`・`ready_but_not_started`）と、journal の待ちの記録で、直列になっていないかを毎回確かめる
 - 着手できるものが無い → 6
 
 ## 2. PdM で仕様化 → 担当 PM を起動
@@ -118,8 +127,8 @@ scripts/release/ship.sh E-xxx qa/E-xxx-<8桁>
 
 ## 質問（ask）を受けたら
 
-- 技術判断（ライブラリ・テストの書き方・構成）: PMO が決めて `reply`。横断的なら `$L/state/decisions.md` に `by: PMO` で記録
-- 仕様・体験: PdM を `/pdm gap-scan <範囲>` で起動して推奨案つきの Q を起票させ、PMO がその推奨案（理由が弱ければ別案）を採用して `D-xxx (PMO, D-034 による委任, 日付)` で `$L/state/decisions.md` に記録し、blocked にせず `reply`（受入条件への反映は `/pdm answer Q-xxx`）
+- 技術判断（ライブラリ・テストの書き方・構成）: PMO が決めて `reply`。横断的なら `scripts/loop/decide.sh "PMO" "<本文>"` で記録
+- 仕様・体験: PdM を `/pdm gap-scan <範囲>` で起動して推奨案つきの Q を起票させ、PMO がその推奨案（理由が弱ければ別案）を採用して `scripts/loop/decide.sh "PMO, D-034 による委任" "<本文>"` で記録し、blocked にせず `reply`（受入条件への反映は `/pdm answer Q-xxx`）
 - 新しい契約・支払い（D-034 の (b)）、ほか (a)(c)(d) に当たるもの: Q は open-questions、手作業は human-gates に書き、その項目だけ blocked。PM には「blocked。止めて worker_done で現状を返せ」と `reply`
 - 有料 AI の 1 回上限超え: `$L/state/` と `~/.local/state/stamp-cruise/ai-ledger.jsonl` で月の残りを見て、足りれば `scripts/pmo/approve-spend.sh <usd> E-xxx <理由>` して ID を `reply`。足りなければ 6
 

@@ -13,3 +13,5 @@ supabase/.temp/
 *.mobileprovision
 assets/source/**/*.tmp
 ios/signing.local
+__pycache__/
+*.py[cod]

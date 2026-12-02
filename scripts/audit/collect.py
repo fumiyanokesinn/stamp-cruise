@@ -29,11 +29,16 @@ def parse_ts(s):
     try: return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
     except Exception: return None
 
-def role_of(first_user_text):
-    m = re.search(r"^Role:\s*(.+)$", first_user_text or "", re.M)
+def role_of(first_user_text, agent="claude"):
+    t = first_user_text or ""
+    m = re.search(r"^Role:\s*(.+)$", t, re.M)
     if m: return m.group(1).strip()
-    if "/pmo" in (first_user_text or ""): return "PMO"
-    if "/audit" in (first_user_text or ""): return "auditor"
+    for key, role in (("skills/harness-eval/", "harness-eval"), ("skills/harness-pmo/", "harness-pmo"),
+                      ("skills/audit/", "auditor"), ("/harness-eval", "harness-eval"), ("/harness-pmo", "harness-pmo"), ("/audit", "auditor")):
+        if key in t: return role
+    if agent == "codex": return "member"          # Codex は PMO にならない（実装・レビューのメンバー）
+    if t.lstrip().startswith("/pmo") or "<command-name>/pmo<" in t: return "PMO"
+    if "orca-review" in t or "観点" in t[:400]: return "reviewer"
     return "unknown"
 
 def usage_of(msg):
@@ -77,7 +82,7 @@ def claude_sessions(since):
         if dt.datetime.fromtimestamp(os.path.getmtime(f), dt.timezone.utc) < since: continue
         s = {"agent": "claude", "file": f, "cwd": None, "first_user": None, "bash": [], "edits": [], "blocked": [],
              "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": None, "end": None, "subagents": 0,
-             "ctx_peak": 0, "compactions": 0, "turns": 0,
+             "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": [],
              "tokens_cache_read": 0, "tokens_cache_creation": 0, "tokens_input_uncached": 0, "tokens_by_iter": {}}
         seen = set()
         for line in open(f, errors="ignore"):
@@ -98,6 +103,7 @@ def claude_sessions(since):
             if e.get("isCompactSummary") or (e.get("type") == "system" and e.get("subtype") == "compact_boundary"):
                 s["compactions"] += 1
             if e.get("type") == "assistant":
+                if ts: s["acts"].append(ts)
                 add_claude_usage(s, msg, seen)
                 for c in content or []:
                     if c.get("type") == "tool_use":
@@ -122,7 +128,7 @@ def codex_sessions(since):
                 if "stamp-cruise" not in (p.get("cwd") or ""): break
                 s = {"agent": "codex", "file": f, "cwd": p.get("cwd"), "first_user": None, "bash": [], "edits": [], "blocked": [],
                      "tokens_in": 0, "tokens_out": 0, "last_text": "", "start": parse_ts(e.get("timestamp", "")), "end": None, "subagents": 0,
-                     "ctx_peak": 0, "compactions": 0, "turns": 0,
+                     "ctx_peak": 0, "compactions": 0, "turns": 0, "acts": [],
                      "tokens_cache_read": 0, "tokens_cache_creation": 0, "tokens_input_uncached": 0, "tokens_by_iter": {}}
                 continue
             if s is None: continue
@@ -131,6 +137,7 @@ def codex_sessions(since):
             if t == "message" and p.get("role") == "user" and s["first_user"] is None:
                 s["first_user"] = " ".join(c.get("text", "") for c in p.get("content", []) if isinstance(c, dict))
             elif t in ("function_call", "custom_tool_call", "local_shell_call"):
+                if parse_ts(e.get("timestamp", "")): s["acts"].append(parse_ts(e.get("timestamp", "")))
                 arg = p.get("arguments") or p.get("input") or json.dumps(p.get("action", {}), ensure_ascii=False)
                 (s["edits"] if "apply_patch" in (p.get("name") or "") else s["bash"]).append(redact(arg, 200))
             elif t == "message" and p.get("role") == "assistant":
@@ -202,7 +209,7 @@ def main():
     lines = [f"# セッション要約 {since.isoformat()} 〜 {now.isoformat()}（{len(sess)} 件）", ""]
     for i, s in enumerate(sess, 1):
         dur = (s["end"] - s["start"]).total_seconds() / 60 if s["start"] and s["end"] else 0
-        lines += [f"## S{i:02d} {s['agent']} / role: {role_of(s['first_user'])}",
+        lines += [f"## S{i:02d} {s['agent']} / role: {role_of(s['first_user'], s['agent'])}",
                   f"- file: {s['file']}", f"- cwd: {s['cwd']}", f"- 時間: {dur:.0f} 分 / tokens in {s['tokens_in']:,} out {s['tokens_out']:,} / subagents {s['subagents']}",
                   f"- 最初の指示: {redact(s['first_user'], 600)}",
                   f"- 編集したファイル: {sorted(set(filter(None, s['edits'])))[:40]}",

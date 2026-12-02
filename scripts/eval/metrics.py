@@ -2,7 +2,7 @@
 """ハーネス評価用の指標を計算する（読み取り専用）。評価役（/harness-eval）が使う。
 method 2: message.id で重複除去、文脈は iterations の message ごとの最大、advisor は別枠。
 tokens.total は本体の in+out のみ（advisor を含まない）。
-軸: context（文脈量）/ tokens（使用量）/ speed（作業量に対する速度）/ quality（品質）
+軸: context（文脈量）/ tokens（使用量）/ speed（作業量に対する速度）/ parallelism（並列化）/ quality（品質）
 出力: artifacts/eval/<日付>/metrics.json と、loop の state/harness-metrics.jsonl への1行追記（傾向の比較用）
 usage: scripts/eval/metrics.py [--days 7]
 """
@@ -26,7 +26,7 @@ def main():
     now = dt.datetime.now(dt.timezone.utc); since = now - dt.timedelta(days=a.days)
     th = json.loads((ROOT / "harness/eval-thresholds.json").read_text())
     sess = collect.claude_sessions(since) + collect.codex_sessions(since)
-    for s in sess: s["role"] = collect.role_of(s["first_user"])
+    for s in sess: s["role"] = collect.role_of(s["first_user"], s["agent"])
     m = {"window_days": a.days, "since": since.isoformat(), "until": now.isoformat(), "sessions": len(sess)}
 
     # context: 文脈の最大量と窓に対する比率、圧縮回数
@@ -95,12 +95,57 @@ def main():
         "features_passing": f'{sum(1 for f in feats if f.get("passes"))}/{len(feats)}',
         "guard_blocks": sum(1 for l in gl.read_text().splitlines() if l.strip() and collect.parse_ts(json.loads(l)["at"]) >= since) if gl.exists() else 0,
     }
+    # parallelism: 作業者（PMO・監査・評価以外）のセッションが同時に何本動いていたか。直列になっている時間の割合と、
+    # 着手できるのに着手していないエピック（ready なのに todo のまま）を数える
+    coord = {"PMO", "auditor", "harness-eval", "harness-pmo", "unknown"}   # 作業者だけを数える
+    # 稼働区間: assistant の発言・ツール呼び出しの時刻を、間隔 2 分以内なら同じ区間としてつなぐ（ターンを終えて待っている PM は数えない）。
+    # 評価期間 [since, now] で切る
+    GAP = dt.timedelta(minutes=2)
+    spans = []
+    for s in sess:
+        if s["role"] in coord: continue
+        acts = sorted(a for a in s.get("acts", []) if since <= a <= now)
+        if not acts: continue
+        a0 = prev = acts[0]
+        for a in acts[1:]:
+            if a - prev > GAP:
+                spans.append((a0, min(prev + dt.timedelta(seconds=30), now), s["role"])); a0 = a
+            prev = a
+        spans.append((a0, min(prev + dt.timedelta(seconds=30), now), s["role"]))   # 評価期間の終わりで切る
+    spans.sort()
+    ev = sorted([(a, 1) for a, b, _ in spans] + [(b, -1) for a, b, _ in spans])
+    cur = 0; last = None; busy = {}  # busy[n] = 同時に n 本動いていた秒数
+    for t, d in ev:
+        if last is not None and cur > 0: busy[cur] = busy.get(cur, 0) + (t - last).total_seconds()
+        cur += d; last = t
+    tot = sum(busy.values()) or 0
+    serial = busy.get(1, 0)
+    bl = (LOOP / "state/backlog.md").read_text() if (LOOP / "state/backlog.md").exists() else ""
+    done = set(re.findall(r"^- (E-[\w-]+) \|.*status: done", bl, re.M))
+    ready_idle = []
+    for mm in re.finditer(r"^- (E-[\w-]+) \| owner: ([^|]+)\| status: todo \| deps: ([^|]+)\| needs: ([^|]+)\|", bl, re.M):
+        if "harness" in mm.group(2): continue
+        deps = [x.strip() for x in mm.group(3).split(",") if x.strip() not in ("-", "")]
+        openq = set(re.findall(r"^- (Q-\d+)", (LOOP / "state/open-questions.md").read_text(), re.M)) if (LOOP / "state/open-questions.md").exists() else set()
+        needs_open = [q for q in re.findall(r"Q-\d+", mm.group(4)) if q in openq] if not mm.group(4).strip().startswith("-") else []
+        if all(x in done for x in deps) and not needs_open: ready_idle.append(mm.group(1))
+    m["parallelism"] = {
+        "worker_sessions": len({id(s) for s in sess if s["role"] not in coord and s.get("acts")}),
+        "active_spans": len(spans),
+        "worker_busy_hours": round(tot / 3600, 2),
+        "avg_concurrency": round(sum(n * sec for n, sec in busy.items()) / tot, 2) if tot else None,
+        "max_concurrency": max(busy) if busy else 0,
+        "serial_ratio": round(serial / tot, 2) if tot else None,   # 作業者が 1 本だけ動いていた時間の割合
+        "ready_but_not_started": ready_idle,                        # 着手できるのに todo のままのエピック
+        "in_progress": re.findall(r"^- (E-[\w-]+) \|.*status: (?:in_progress|review)", bl, re.M),
+    }
     out = ROOT / "artifacts/eval" / now.astimezone().strftime("%Y-%m-%d_%H%M"); out.mkdir(parents=True, exist_ok=True)
     (out / "metrics.json").write_text(json.dumps(m, ensure_ascii=False, indent=1, default=str))
     with (LOOP / "state/harness-metrics.jsonl").open("a") as f:
         f.write(json.dumps({"at": now.isoformat(), "method": 2, "context": m["context"],
                             "tokens": {k: m["tokens"][k] for k in ("total", "breakdown", "by_iter_type")},
                             "speed": {k: m["speed"][k] for k in ("merged_prs", "changed_lines", "tokens_per_merged_pr")},
+                            "parallelism": {k: m["parallelism"][k] for k in ("avg_concurrency", "max_concurrency", "serial_ratio")},
                             "quality": m["quality"]}, ensure_ascii=False, default=str) + "\n")
     print(out)
 

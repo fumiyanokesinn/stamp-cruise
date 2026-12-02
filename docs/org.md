@@ -20,7 +20,7 @@ user（仕様・体験・予算・契約・人の確認）
 ## 置き場所
 
 - `main`（PR だけで変わる）: プロダクトのコード、`docs/spec.md`・`architecture.md`・この文書、ハーネス（`.claude/`、`scripts/`、`harness/`）
-- `loop` ブランチ（worktree: `~/Workspace/stamp-cruise-loop`）: ループの状態。`state/backlog.md`・`journal.md`・`approvals.md`（記録）・`features.json`・`decisions.md`・`open-questions.md`・`human-gates.md`、`epics/`、`audits/`、`evidence/`。書き込みは `scripts/loop/commit.sh` で行う（features.json の改変検査つき）
+- `loop` ブランチ（worktree: `~/Workspace/stamp-cruise-loop`）: ループの状態。`state/backlog.md`・`journal.md`・`approvals.md`（記録）・`features.json`・`decisions.md`・`open-questions.md`・`human-gates.md`、`epics/`、`audits/`、`evidence/`。書き込みは `scripts/loop/commit.sh` で行う（features.json の改変検査つき）。`state/decisions.md` の追記だけは `scripts/loop/decide.sh "<by>" "<本文>"`（採番・追記・コミットをロックの中で行う。直接編集しない）
 - `~/.local/state/stamp-cruise/`（git 管理外・全 worktree 共通）: AI 予算台帳、spend 承認、ガードの拒否記録
 
 ## 役割と書いてよい場所
@@ -28,7 +28,7 @@ user（仕様・体験・予算・契約・人の確認）
 - **user**: 予算の決定、外部サービスの契約と認証情報の登録、`state/human-gates.md` の確認。仕様・体験の Q は PMO が推奨案で決め（D-034 (user)）、user は後から覆せる。user に止めて聞くのは (a) 強制層の変更の適用、(b) 新しい契約・支払い、(c) 本番データの削除など取り返しのつかない操作、(d) user の手作業。質問は `state/open-questions.md` に推奨案つきで集まる
 - **PMO**: バックログの優先順位、エピックの発注、承認（`scripts/pmo/approve.sh`）、出荷（`scripts/release/ship.sh`）、user への報告。プロダクトのコードは書かない。書くのは loop だけ
 - **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきの Q にする（PMO が推奨案で決める。user に止めて聞くのは D-034 の (a)〜(d) だけ）。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
-- **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`、`state/decisions.md`（そのエピック内の横断的な実装判断を `by: <role> PM` で追記）
+- **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`、`state/decisions.md`（そのエピック内の横断的な実装判断。追記は `scripts/loop/decide.sh "<role> PM" "<本文>"` で行う）
 - **QA PM**: 実装に関わらない評価役。epic の SHA から `qa/E-xxx-<SHA 先頭 8 桁>` ブランチを作り、受入条件から自分で受入テスト（`supabase/tests/acceptance/`、`ios/StampCruiseAcceptanceTests/`）を書いて、シミュレーターでアプリを操作して確かめる。製品コードは直さない。PASS なら `qa/E-xxx-<8桁>` を push し、その HEAD が出荷候補になる。features.json の `passes` と証拠（`evidence/E-xxx/`）を書けるのは QA PM だけ
 - **Harness Evaluator（評価役）**: 決まりが良い結果を出しているかを、文脈量・トークン使用量・作業量に対する速度・品質の 4 軸で、数値と傾向から評価する。指摘だけを出す（`state/harness-findings.md`）
 - **Harness PMO（ハーネス改善役）**: 監査役・評価役の指摘を受け、Anthropic などの一次情報を調べて改善案を作り、メンバーに実装させ、レビューを通して PR にする。承認・出荷は PMO。強制層（`harness/enforcement-paths.txt`）に触れる変更は user の決定が必要（自分を審査する仕組みを自分で書き換えて通せないようにする）
@@ -98,7 +98,7 @@ user（仕様・体験・予算・契約・人の確認）
 
 - 小さなエピック（1領域・タスク1〜2個）は PM を挟まず、PMO が直接メンバーを起動してよい。QA と承認は省かない
 - 何も検出しない観点・役割は外す候補にする
-- 並列のメンバーは互いの判断を知らない。横断的な判断は PM が先に決めて `state/decisions.md` に書き、全 Task spec で読ませる
+- 並列のメンバーは互いの判断を知らない。横断的な判断は PM が先に決めて `scripts/loop/decide.sh` で `state/decisions.md` に記録し、全 Task spec で読ませる
 
 参考:
 - https://www.anthropic.com/engineering/building-effective-agents

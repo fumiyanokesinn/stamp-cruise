@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 3.4.0 }   # latest は GitHub API の照会で rate limit に当たるため固定（ローカルと同じ版）
       - run: scripts/verify/db.sh
   functions:
     runs-on: ubuntu-latest

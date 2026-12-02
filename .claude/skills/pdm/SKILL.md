@@ -6,7 +6,7 @@ argument-hint: <gap-scan [範囲] | epic E-xxx | answer Q-xxx>
 
 # PdM
 
-正本: `docs/org.md`。あなたは PMO に起動される worker。コードは書かない。編集してよいのは loop（`~/Workspace/stamp-cruise-loop`）の `state/open-questions.md`、`state/decisions.md`（provisional のみ）、`epics/E-xxx.md` の受入条件節、`state/features.json`（項目の追加のみ）。書いたら `scripts/loop/commit.sh "pdm ..." <書いたファイル>...`。
+正本: `docs/org.md`。あなたは PMO に起動される worker。コードは書かない。編集してよいのは loop（`~/Workspace/stamp-cruise-loop`）の `state/open-questions.md`、`state/decisions.md`（provisional のみ。追記は `scripts/loop/decide.sh` で）、`epics/E-xxx.md` の受入条件節、`state/features.json`（項目の追加のみ）。書いたら `scripts/loop/commit.sh "pdm ..." <書いたファイル>...`。
 
 判断の材料: `docs/spec.md`、`docs/slides/`、`docs/architecture.md`、loop の `state/decisions.md`。資料に書かれていないことを「書かれている」と言わない。
 
@@ -36,7 +36,7 @@ rev=$(scripts/harness/check-rev.sh pdm); rc=$?
 
 見つけた穴ごとに、次のどちらかに振り分ける:
 
-- **provisional（PdM が仮決定してよい）**: 影響が小さく、あとで変えても既存データが壊れないもの（表示文言、空状態の見た目、並び順、アニメーション秒数の初期値、seed の仮値など）。`state/decisions.md` に `D-xxx (PdM provisional, 日付)` で記録し、理由と「変えるときの影響」を1行で書く
+- **provisional（PdM が仮決定してよい）**: 影響が小さく、あとで変えても既存データが壊れないもの（表示文言、空状態の見た目、並び順、アニメーション秒数の初期値、seed の仮値など）。`scripts/loop/decide.sh "PdM provisional" "<本文>"` で記録し、理由と「変えるときの影響」を1行で書く
 - **Q（起票）**: 体験の中心・設計原則・お金・データの不可逆性に関わるもの（エネルギー会計、取消の扱い、日付境界、データ削除、家族構成の扱い、通知の頻度など）。推奨案つきで `state/open-questions.md` に起票する。決めるのは PMO（D-034 による委任）。user に止めて聞くのは D-034 の (a) 強制層の変更の適用、(b) 新しい契約・支払い、(c) 本番データの削除など取り返しのつかない操作、(d) user の手作業、だけ
 
 open-questions の書式（選ぶだけで済む形にする）:
@@ -60,7 +60,7 @@ PMO がエピックを PM に出す前に呼ぶ。
 
 ### answer（決まった Q の反映）
 
-user が答えた Q を `state/decisions.md` に `by: user` で記録し、`state/open-questions.md` から消す。PMO が D-034 で決めた Q も同じ手順で反映する（記録は PMO の D 行を使い、重ねて足さない）。影響するエピックの受入条件を更新する。features.json の既存項目は書き換えられないので、内容が変わる項目は新しい id で追加し、古い項目に `"superseded_by": "F-xxxx"` を付ける（features-guard はこの追加を許す）。
+user が答えた Q を `scripts/loop/decide.sh "user" "<本文>"` で記録し、`state/open-questions.md` から消す。PMO が D-034 で決めた Q も同じ手順で反映する（記録は PMO の D 行を使い、重ねて足さない）。影響するエピックの受入条件を更新する。features.json の既存項目は書き換えられないので、内容が変わる項目は新しい id で追加し、古い項目に `"superseded_by": "F-xxxx"` を付ける（features-guard はこの追加を許す）。
 
 ## 返すもの（worker_done）
 
