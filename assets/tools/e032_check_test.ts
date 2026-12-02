@@ -576,3 +576,29 @@ Deno.test("CLI: PASS は 0、違反は 1、使い方の誤りは 2", async () =>
     await Deno.remove(f.prompts, { recursive: true });
   }
 });
+
+Deno.test("sidecar-prompt: 頭を右 は括弧つきの言い方も通り、頭を左は NG", async () => {
+  const ok4 = [
+    "頭（前）を右に向ける",
+    "頭（顔）を右に向け",
+    "貝の口の側（頭）を右に",
+    "頭（浮き袋の前）を右に向ける",
+  ];
+  for (const phrase of ok4) {
+    const r = await run((f) =>
+      editSidecar(f, "creature/aquaris-fish", (s) => {
+        s.prompt = (s.prompt as string).replace("頭を右", phrase);
+      })
+    );
+    equal(r.violations, [], phrase);
+  }
+  const r = await expectRule(
+    (f) =>
+      editSidecar(f, "creature/aquaris-fish", (s) => {
+        s.prompt = (s.prompt as string).replace("頭を右", "頭を左");
+      }),
+    "sidecar-prompt",
+    "aquaris-fish",
+  );
+  ok(r.violations.some((v) => v.message.includes("頭を右")));
+});
