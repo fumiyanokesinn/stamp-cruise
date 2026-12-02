@@ -10,6 +10,7 @@ E-031（ハミー）・E-032（生物・背景）はこの手順を使う。仕�
 | 生成直後・不採用 | `assets/work/` | git 管理外 |
 | 採用画像と生成条件 | `assets/source/<kind>/<名前>.png` と `<名前>.json` | 両方 git に入れる |
 | 取り込み用 | `assets/export/<kind>/<名前>.png` | PNG だけ |
+| 生物の文言 | `assets/content/species-<接頭辞>.json`（接頭辞は `aquaris`・`sangorum`・`bubbleleaf`） | git に入れる |
 | アセットカタログ | `<kind>-<名前>.imageset/` | E-001 マージ後の素材エピックで作る |
 
 名前は `^[a-z][a-z0-9-]*$`。英小文字で始め、英小文字・数字・ハイフンだけを使う（例: `hammy/nod`、`background/aquaris`）。カタログ名は kind を含めるので kind 間で衝突しない。お試しは `trial-` で始め、本番素材と分ける。
@@ -18,6 +19,7 @@ E-031（ハミー）・E-032（生物・背景）はこの手順を使う。仕�
 | --- | --- | --- |
 | hammy | 1024×1536 | 四隅の alpha が 8 以下、不透明画素の割合が 5〜95% |
 | creature | 1024×1024 | 四隅の alpha が 8 以下、不透明画素の割合が 5〜95% |
+| planet | 1024×1024 | 四隅の alpha が 8 以下、不透明画素の割合が 5〜95% |
 | background | 1184×2560 | 全画素の alpha が 255 |
 
 不透明画素は alpha ≥ 128 の画素。PNG のみ、単一スケール（@2x・@3x は作らない）、上限は長辺 3840px・8MiB（8,388,608 バイト、D-100 の 8MB）。拡大・トリミングはしない。ハミーはポーズ違いでも位置をそろえる。規定寸法より大きく、縦横比が整数比較で一致する source だけを縮小できる。小さい画像や比率違いは作り直す。
@@ -47,7 +49,7 @@ deno run --no-config --no-lock --allow-read --allow-write --allow-run assets/too
 
 成功時に表示される PNG パスと同名の JSON を確認する。作業中は `assets/work/.run-<乱数>/`、成功後は `assets/work/<kind>-<YYYYMMDD-HHMMSS>-<乱数 6 桁>.png` と `.json` になる。失敗時は途中のファイルを残さない。ただし中断（シグナル）では `assets/work/.run-*` が残ることがある（git 管理外。消してよい）。
 
-`background` の雛形（`background-v2`）は、場面を `--subject` に書いた 1 つだけに限定する（宇宙・水中・ラウンジのどれか 1 つ。D-065）。雛形の共通文に他の場面の語は入れない。色の扱い（深いネイビー〜群青の基調など）は v1 のまま。水中（アクアリス）・ラウンジの背景を作る前に、E-032 で色の扱いを決め、変えるなら版（id の `v`）を上げる。
+`background` の雛形（`background-v3`）は、共通文に場面の語（室内・水槽・生き物・建物・宇宙・海・部屋など）を入れない。場面・色味・明るさは `--subject` に書き、書いたものだけを描く（文字・ロゴ・ハミー・ほかの被写体は入れない）。「深いネイビー〜群青」は奥行きと影に使う色で、場面全体の基調ではない。下 40% は UI のパネルが重なっても読める落ち着いた明るさと模様にする。`planet` の雛形（`planet-v1`）は、ガラス玉のように光る球体を 1 つだけ中央に描く（`--subject` は球体の見た目）。
 
 ### 2. 目視
 
@@ -103,13 +105,13 @@ deno run --no-config --no-lock --allow-read assets/tools/check.ts --assets asset
 | rule（D-401） | 違反条件（値は D-100・D-101） |
 | --- | --- |
 | `not-png` | 拡張子が PNG でも中身が PNG でない、壊れている、対応形式でない（対応は 8bit・非インターレースの RGB/RGBA） |
-| `corner-opaque` | hammy・creature の四隅のどれかの alpha が 8 超（発光の裾の 1 画素で落とさないため。D-065） |
-| `coverage` | hammy・creature の alpha ≥ 128 の画素の割合が 5% 未満、または 95% 超 |
+| `corner-opaque` | hammy・creature・planet の四隅のどれかの alpha が 8 超（発光の裾の 1 画素で落とさないため。D-065） |
+| `coverage` | hammy・creature・planet の alpha ≥ 128 の画素の割合が 5% 未満、または 95% 超 |
 | `bg-translucent` | background に alpha < 255 の画素がある |
 | `size-mismatch` | kind ごとの規定寸法と異なる |
 | `too-large-bytes` | 8,388,608 バイト超 |
 | `too-large-edge` | 長辺 3840px 超 |
-| `bad-name` | export からの相対パスが `<kind>/<名前>.png` でない、kind が 3 種以外、名前が `^[a-z][a-z0-9-]*$` に合わない |
+| `bad-name` | export からの相対パスが `<kind>/<名前>.png` でない、kind が `assets/tools/lib/kinds.ts` の `KINDS` 以外、名前が `^[a-z][a-z0-9-]*$` に合わない |
 | `extra-file` | PNG 以外のファイル、またはシンボリックリンク（拡張子の PNG 判定は大小文字を問わない） |
 | `missing-source` | 対応する source の PNG または同名 JSON が無い |
 
@@ -145,7 +147,7 @@ H-001 前は `make verify-assets` の assets が SKIP になる場合がある�
 
 ## 雛形と雰囲気ガイドの対応
 
-以下の行番号は `~/Workspace/stamp-cruise-loop/state/design-mood.md`（2026-12-01 版）。雛形の各指示を引用し、必須項目ごとに対応させる。構図・透過検査の数値などガイドに無いものは決定事項を根拠にする。雛形は 1 行目が `id: <kind>-v1`、2 行目が `---`、本文に `{{subject}}` がちょうど 1 回。文を変更したら id の v の数値を上げる。
+以下の行番号は `~/Workspace/stamp-cruise-loop/state/design-mood.md`（2026-12-01 版）。雛形の各指示を引用し、必須項目ごとに対応させる。構図・透過検査の数値などガイドに無いものは決定事項を根拠にする。雛形は 1 行目が `id: <kind>-v<数値>`、2 行目が `---`、本文に `{{subject}}` がちょうど 1 回。文を変更したら id の v の数値を上げる。
 
 ### hammy
 
@@ -184,19 +186,34 @@ H-001 前は `make verify-assets` の assets が SKIP になる場合がある�
 | 1 体・中央・四隅・余白 | 被写体を 1 体だけ中央に置き、四隅には何も描かず、周囲に余白を取る。四隅は完全に透明にし、不透明画素（アルファ値 128 以上）が全体の 5〜95% に収まる構図にする。 | Task E-030-2、D-100 |
 | 文字・ロゴなし | 画像の中に文字・ロゴを入れない。 | E-030 受入条件 10 |
 
+### planet
+
+| 項目 | `prompts/planet.txt` の文 | 根拠 |
+| --- | --- | --- |
+| 球体 1 つ・見た目の差し込み | 惑星として、ガラス玉のように光る球体を 1 つだけ描く。球体の見た目：`{{subject}}` | D-409 (4)、差し込みは D-401 |
+| 中央・余白 | 球体を画像の中央に 1 つだけ置き、周囲に余白を取る。 | D-409 (4) |
+| 背景透過 | 背景は透過にする。 | D-100 |
+| 発光は球体の内側だけ | 発光は球体の内側だけにし、周囲の背景に光や色を残さない。 | D-065 |
+| 四隅・不透明画素 | 四隅には何も描かず、完全に透明にする。不透明画素（アルファ値 128 以上）が全体の 5〜95% に収まる構図にする。 | D-100、D-409 (4) |
+| 簡略化 | 滑らかで程よく簡略化した 2D イラストにする。 | design-mood 32 行、2D は 3 行 |
+| 既存作品に似せない | 既存作品に似せない。 | design-mood 32 行 |
+| 入れないもの | リング・衛星・ハミー・生物を入れない。 | D-409 (4) |
+| 文字・ロゴなし | 画像の中に文字・ロゴを入れない。 | E-030 受入条件 10 |
+
 ### background
 
 | 項目 | `prompts/background.txt` の文 | 根拠 |
 | --- | --- | --- |
 | 場面の差し込み | 場面：`{{subject}}` | D-401 |
-| 場面を 1 つに限定・雰囲気 | 場面は上の 1 つだけを描き、別の場面の要素（室内・水槽・生き物・建物）を入れない。静かで温かい雰囲気の 2D イラストにする。 | 6 行、2D は 3 行、場面の限定は D-065 |
-| 基調色 | 深いネイビー〜群青を背景の基調にする。 | 10 行 |
+| 場面だけを描く・雰囲気 | 場面・色味・明るさは上の 1 つだけに従い、描くのは上に書いたものだけにする。文字・ロゴ・ハミー・ほかの被写体は入れない。静かで温かい雰囲気の 2D イラストにする。 | 6 行、2D は 3 行、D-065、D-409 (3) |
+| 奥行き・影の色 | 深いネイビー〜群青は、奥行きと影に使う色にする。場面全体の基調にはしない。 | 10 行、D-409 (3) |
 | 真っ黒にしない | 真っ黒にはしない。 | 10 行 |
 | シアン | シアンの光を使う。 | 11 行 |
 | ゴールド | 差し色にゴールドを使う。 | 11 行 |
 | 紫〜マゼンタ | 補助色に紫〜マゼンタを使う。 | 12 行 |
 | 柔らかい発光 | 光は柔らかい発光とグローにする。 | 13 行 |
 | 強いコントラスト・ネオンを避ける | 強いコントラストやネオンのギラつきは避ける。 | 13 行 |
+| 下 40% | 画面の下 40% は、UI のパネルが重なっても読める落ち着いた明るさと模様にする。 | D-409 (3) |
 | 縦長・全面不透明 | 縦長の画面の背景として、画面全体を不透明に塗る。全画素のアルファ値を 255 にし、透明な部分を残さない。 | Task E-030-2、D-100 |
 | 文字・ロゴなし | 画像の中に文字・ロゴを入れない。 | E-030 受入条件 10 |
 
@@ -224,3 +241,50 @@ deno run --no-config --no-lock --allow-read assets/tools/hammy_check.ts [--asset
 | `progress-cost` | 採用の行の `settled usd` が、同名の sidecar の `cost_usd` と一致しない |
 
 `reaction-bottom`・`reaction-height` は測った値を常に出力する。
+
+## E-032 の検査
+
+E-032 の素材一式（生物 18・惑星 3・背景 5）を検査する（D-409）。`check.ts` の検査とは別で、ネットワークと API キーを使わない。`hammy`・`trial-` で始まる名前は対象外。
+
+```bash
+deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets <dir>] [--progress <E-032.progress.md>] [--ledger <ai-ledger.jsonl 形式のファイル>]
+```
+
+終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`file-set` が見るのは creature・background・planet の置き場だけ。置き場の中の `trial-` で始まるファイルは対象外で、`hammy` や新しい kind のフォルダは見ない。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。どちらも渡さないと「progress 未検査（--progress と --ledger なし）」の行を出して、生成の記録は見ない。
+
+| rule | 違反条件 |
+| --- | --- |
+| `file-set` | 26 枚の PNG・sidecar・export の過不足、余計なファイル |
+| `sidecar-keys` | sidecar の項目が決まりと違う |
+| `sidecar-value` | sidecar の `kind`・`name`・`size`・`background`・`model`・`quality` などの値が決まりと違う |
+| `sidecar-template` | `template_id` が決まりと違う（planet は `planet-v1`、creature・background は `<kind>-v<n>` で n ≥ 2）、または同じ kind の中で混在している |
+| `sidecar-prompt` | `prompt` に、kind ごとの固定の必須の語句（creature・background は E-030 の MUST の語句と「画像の中に文字・ロゴを入れない」など、planet は「ガラス玉」「発光は球体の内側だけ」など）が無い。creature は向きの語（D-409 (5)）も見る |
+| `progress-rows` | `--progress` の `## 生成の記録` 節の表が決まりと違う、行数が 100 超、同じ call が複数行、または採用が対象ごとに 1 行でない |
+| `progress-ledger` | `--progress` と `--ledger` の reserved・settled・時刻が合わない |
+| `progress-cost` | 採用の行の `settled usd` が、同名の sidecar の `cost_usd` と一致しない |
+
+`sidecar-prompt` は雛形ファイルを読まず、検査の中の固定の語句の一覧と突き合わせる。雛形の文を変えても落ちない。必須の語句そのものを変えるときは `e032_check.ts` の一覧と、すでに採用した素材の sidecar を合わせて直す。
+
+## 生物の文言の検査
+
+`assets/content/species-*.json` の 18 種の文言を検査する（D-124・D-409 (5)）。`check.ts`・`e032_check.ts` とは別で、ネットワークと API キーを使わない。
+
+```bash
+deno run --no-config --no-lock --allow-read assets/tools/species_check.ts [--content <dir>]
+```
+
+終了コードは 0 = PASS（`PASS 18` を出す）、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。引数は `--content` だけ（既定は repo の `assets/content`）。それ以外を渡すと終了コード 2。PNG の存在は `e032_check.ts` が見る。
+
+| rule | 違反条件 |
+| --- | --- |
+| `file` | `species-<接頭辞>.json` が無い、または JSON 配列でない |
+| `count` | 惑星ごとの件数が決まり（aquaris 5・sangorum 6・bubbleleaf 7）と違う |
+| `keys` | 項目が `asset`・`number`・`rarity`・`display_name`・`habitat`・`size`・`description` と違う、または型が違う |
+| `number` | 1〜18 の範囲外、重複、昇順でない、位置と合わない、欠番がある |
+| `rarity` | `common`・`rare`・`super_rare` 以外、または通常 → レア → 超レアの順でない |
+| `rarity-count` | 惑星ごとの通常・レア・超レアの件数が決まり（3・1・1／4・1・1／4・2・1）と違う |
+| `asset` | `creature-<接頭辞>-<モチーフ>` の形・位置と合わない、または重複 |
+| `habitat` | 生息地の名前が惑星と違う |
+| `size` | 「約 N cm」「約 N m」の形でない |
+| `display-name` | カタカナ 3〜10 文字でない、標準和名などの禁止語を含む、または重複 |
+| `description` | 40〜80 文字・2 文以内・文末「です。」「ます。」でない、標準和名や性格・感情・セリフを示す語を含む |
