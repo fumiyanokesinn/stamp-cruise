@@ -50,7 +50,7 @@ struct SupabaseHomeGateway: HomeGateway {
     private func fetchFamily(_ familyId: UUID) async throws -> FamilyRow {
         let families: [FamilyRow] = try await client
             .from("families")
-            .select("id,timezone,day_start_hour")
+            .select("timezone,day_start_hour")
             .eq("id", value: familyId)
             .execute()
             .value

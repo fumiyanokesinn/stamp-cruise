@@ -9,7 +9,7 @@ final class HomeStoreRefreshTests: XCTestCase {
     private let sleepPapa = SlotKey(routineId: Seed.sleep, memberId: Seed.papa)
     private let day2 = FamilyDay(isoDate: "2026-12-02")!
     /// 2026-12-01 の日中（Asia/Tokyo）。nextDayStart は 12-02 04:00 +09:00
-    private let day1Noon = Date(timeIntervalSince1970: 1_796_094_000) // 2026-12-01T12:00:00+09:00
+    private let day1Noon = Seed.beforeDayStart // 2026-12-01T12:00:00+09:00
     private let boundary = Date(timeIntervalSince1970: 1_796_151_600) // 2026-12-02T04:00:00+09:00
 
     private func allStamped(_ day: FamilyDay) -> [StampRecord] {
@@ -187,6 +187,52 @@ final class HomeStoreRefreshTests: XCTestCase {
         await store.refresh()
 
         XCTAssertEqual(store.phase, .offline)
+    }
+
+    // 読み直しと押印の並走（orca-review round 7）
+    func testStampSucceededDuringRefreshSurvivesStaleResponse() async {
+        let gateway = MockHomeGateway(Seed.data())
+        let store = makeStore(gateway, TestClock(day1Noon))
+        await store.load()
+
+        await gateway.holdNextLoad()
+        let refreshing = Task { await store.refresh() }
+        await gateway.waitUntilLoadIsHeld()
+        await store.tap(waterMama)
+        XCTAssertEqual(store.slotState(waterMama), .stamped)
+        await gateway.releaseLoad() // 押印を含まない古い応答
+        await refreshing.value
+
+        XCTAssertEqual(store.slotState(waterMama), .stamped)
+    }
+
+    func testStampSucceededDuringRefreshIsDroppedWhenResponseIsNewDay() async {
+        let gateway = MockHomeGateway(Seed.data())
+        let store = makeStore(gateway, TestClock(day1Noon))
+        await store.load()
+
+        await gateway.holdNextLoad()
+        await gateway.setLoadResult(.success(Seed.data(today: day2)))
+        let refreshing = Task { await store.refresh() }
+        await gateway.waitUntilLoadIsHeld()
+        await store.tap(waterMama)
+        await gateway.releaseLoad()
+        await refreshing.value
+
+        XCTAssertEqual(store.today, day2)
+        XCTAssertEqual(store.slotState(waterMama), .unstamped)
+    }
+
+    func testStampBeforeRefreshStartedIsNotKeptWhenServerLacksIt() async {
+        // 読み直しを始める前の押印は、サーバーの応答が正（押印が消えていれば消える）
+        let gateway = MockHomeGateway(Seed.data())
+        let store = makeStore(gateway, TestClock(day1Noon))
+        await store.load()
+        await store.tap(waterMama)
+
+        await store.refresh()
+
+        XCTAssertEqual(store.slotState(waterMama), .unstamped)
     }
 }
 

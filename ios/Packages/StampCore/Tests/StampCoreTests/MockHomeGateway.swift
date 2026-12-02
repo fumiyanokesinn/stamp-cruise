@@ -51,10 +51,38 @@ actor MockHomeGateway: HomeGateway {
         onLoad = hook
     }
 
+    private var holdsNextLoad = false
+    private var heldLoad: CheckedContinuation<Void, Never>?
+    private var loadWaiter: CheckedContinuation<Void, Never>?
+
+    /// 次の loadHome を、応答の中身を決めたうえで release されるまで返さない（応答は止める時点の loadResult）
+    func holdNextLoad() {
+        holdsNextLoad = true
+    }
+
+    func waitUntilLoadIsHeld() async {
+        if heldLoad != nil { return }
+        await withCheckedContinuation { loadWaiter = $0 }
+    }
+
+    func releaseLoad() {
+        heldLoad?.resume()
+        heldLoad = nil
+    }
+
     func loadHome() async throws -> HomeData {
         loadCount += 1
         await onLoad?()
-        return try loadResult.get()
+        let result = loadResult
+        if holdsNextLoad {
+            holdsNextLoad = false
+            await withCheckedContinuation { continuation in
+                heldLoad = continuation
+                loadWaiter?.resume()
+                loadWaiter = nil
+            }
+        }
+        return try result.get()
     }
 
     func stamp(_ key: SlotKey, date: FamilyDay, clientId: UUID) async throws {

@@ -125,6 +125,30 @@ final class HomeSessionTests: XCTestCase {
         XCTAssertEqual(session.store.today, FamilyDay(isoDate: "2026-12-02"))
     }
 
+    func testTapOnYesterdaysStampedSlotAfterDayChangeStampsNewDay() async {
+        // HomeSession.tap が押印済みの丸を store に渡さないと、変わり目の後に押せない
+        let beforeDayStart = Date(timeIntervalSince1970: 1_796_094_000)
+        let afterDayStart = Date(timeIntervalSince1970: 1_796_151_600)
+        let clock = ClockBox(beforeDayStart)
+        let key = SlotKey(routineId: UUID(), memberId: UUID())
+        let gateway = DayChangeGateway(stampedKey: key)
+        let session = HomeSession(
+            store: HomeStore(gateway: gateway, now: { clock.now }),
+            signIn: {}
+        )
+        await session.start()
+        XCTAssertEqual(session.store.slotState(key), .stamped)
+
+        clock.now = afterDayStart
+        await gateway.advanceToNextDay()
+        await session.tap(key)
+
+        let dates = await gateway.stampedDates
+        XCTAssertEqual(dates, ["2026-12-02"])
+        XCTAssertEqual(session.store.slotState(key), .stamped)
+        XCTAssertEqual(session.store.today, FamilyDay(isoDate: "2026-12-02"))
+    }
+
     func testWatchDoesNothingBeforeSignInOrLoad() async {
         let sleeps = SleepRecorder(cancelOnCall: 1)
         let session = HomeSession(
@@ -217,5 +241,49 @@ private final class SleepRecorder: @unchecked Sendable {
             return recorded.count
         }
         if count >= cancelOnCall { throw CancellationError() }
+    }
+}
+
+private final class ClockBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current: Date
+
+    init(_ date: Date) {
+        current = date
+    }
+
+    var now: Date {
+        get { lock.withLock { current } }
+        set { lock.withLock { current = newValue } }
+    }
+}
+
+/// 12-01 は stampedKey が押印済み、advanceToNextDay の後は 12-02 で押印なし
+private actor DayChangeGateway: HomeGateway {
+    private(set) var stampedDates: [String] = []
+    private let stampedKey: SlotKey
+    private var isNextDay = false
+
+    init(stampedKey: SlotKey) {
+        self.stampedKey = stampedKey
+    }
+
+    func advanceToNextDay() {
+        isNextDay = true
+    }
+
+    func loadHome() async throws -> HomeData {
+        let day = isNextDay ? "2026-12-02" : "2026-12-01"
+        let stamps = isNextDay ? [] : [
+            StampRecord(routineId: stampedKey.routineId, memberId: stampedKey.memberId, date: day)
+        ]
+        return HomeData(
+            today: FamilyDay(isoDate: day)!, members: [], routines: [], assignees: [], stamps: stamps,
+            timeZoneIdentifier: "Asia/Tokyo", dayStartHour: 4
+        )
+    }
+
+    func stamp(_ key: SlotKey, date: FamilyDay, clientId: UUID) async throws {
+        stampedDates.append(date.isoDate)
     }
 }
