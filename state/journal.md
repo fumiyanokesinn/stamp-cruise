@@ -108,3 +108,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-031 | orca-review の recheck が Codex のクレジット切れで止まり GATE NG（round 1 は全観点 approve・must 0）→ PMO 判断 A: push して worker_done。H-032 を high に上げて追記 | E-031 の worker_done 待ち
 - 2026-12-02 | E-031 | PM 完了（f8631a5、7 枚採用・生成 22 回、検査 PASS、GATE NG は PMO 承認の A）。D-089 で条件 7 の範囲と雛形の語句を判断。G-006（7 枚の見た目）を human-gates に。PMO が make verify 全体を background で実行中 | PMO verify → QA
 - 2026-12-02 | E-031 | PMO の make verify 全体 PASS（f8631a5、assets PASS）→ QA 起動 | -
+- 2026-12-02 | 監査 1300 | 再発違反 C-18 ×2 に対処: (E-010-be QA の D-408) QA の設計判断は evidence/E-xxx/qa-decisions.md に書く決まりにした（D-090）。稼働中の QA（E-010-be・E-031・以後）に周知。(E-031 asset PM の evidence/E-031/ 書き込み) PM の証拠は progress か worker_done へ（D-090）、E-031 の QA に実台帳で照合し直すよう指示。機械的な検査は H-078 | -
