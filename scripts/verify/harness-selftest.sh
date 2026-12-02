@@ -990,6 +990,7 @@ h63_reset() {  # 初期状態: ブランチ main・.gitignore 済み・追跡な
 h63_run() {  # 引数はそのまま渡す。cwd は ${H63_CWD}（既定: 偽の checkout）。出力は ${H63}/out と err。偽の HOME・PATH で実行
   (cd "${H63_CWD:-$H63M}" && env HOME="$H63" PATH="${H63_PATHB:-$H63B}:$H63P" H63_CALLS="$H63/calls" H63_ARGS="$H63/args" H63_GITFAIL="${H63_GITFAIL:-}" H63_PYFAIL="${H63_PYFAIL:-}" H63_MVFAIL="${H63_MVFAIL:-}" ${H63_ENVREF:+"SUPABASE_PROJECT_REF=$H63_ENVREF"} "$H63X" "$@" >"$H63/out" 2>"$H63/err"); h63_rc=$?
 }
+h63_noread() { [ ! -s "$H63/calls" ] || { h63_ng "${1}: 認証情報を読みに行った"; }; }   # 偽の get-credentials が 1 度も呼ばれていない
 h63_nothing() {  # 失敗時: ファイルも一時ファイルも無い。値は出力に出ない
   { [ ! -e "$H63O" ] && [ ! -L "$H63O" ] && [ -z "$(ls -A "$H63S")" ] && [ "$(ls -A "$H63M/ios")" = .keep ]; } || return 1
   python3 -I "$H63/chk.py" leak "$H63/out" "$H63/err" "$H63O"
@@ -1077,7 +1078,6 @@ h63_reset
 expect_pmo allow "scripts/pmo/make-accounts.sh"; expect_pmo allow "./scripts/pmo/make-accounts.sh"
 expect block "scripts/pmo/make-accounts.sh"; expect block "./scripts/pmo/make-accounts.sh"
 # 書き先の検査: 偽の get-credentials が 1 度も呼ばれない
-h63_noread() { [ ! -s "$H63/calls" ] || { h63_ng "${1}: 認証情報を読みに行った"; }; }
 h63_reset; : > "$H63M/.gitignore"; h63_run; h63_expect_fail "ignore されていない" 3; h63_noread "ignore されていない"
 grep -q '.gitignore に足して' "$H63/err" || { h63_ng "ignore なしの文に次にすることが無い"; }
 h63_reset; H63_GITFAIL=1; export H63_GITFAIL; h63_run; h63_expect_fail "check-ignore の git 失敗" 3; h63_noread "check-ignore の git 失敗"
@@ -1099,6 +1099,22 @@ git -C "$H63M" switch -q -c other; h63_run; h63_expect_fail "main 以外のブ�
 h63_reset; H63_CWD=$ROOT h63_run; h63_expect_fail "別の場所からの実行" 3; h63_noread "別の場所からの実行"
 h63_reset; h63_run extra; h63_expect_fail "引数あり" 2; h63_noread "引数あり"
 unset H63_REF H63_MISSING H63_A1U H63_A2U H63_A1P H63_A2P H63_KEY H63_CWD H63_ENVREF H63_GITFAIL
+# 関数が定義より前に呼ばれていないこと（未定義の呼び出しは command not found になるだけで、検査が何も確かめないまま通るため）
+undef_hits=$(python3 -I -c '
+import re, sys
+L = open(sys.argv[1], encoding="utf-8").read().split("\n")
+defs = {}
+for i, l in enumerate(L, 1):
+    m = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\(\)\s*\{", l)
+    if m and m.group(1) not in defs:
+        defs[m.group(1)] = i
+for n, d in defs.items():
+    for i, l in enumerate(L[:d - 1], 1):
+        code = l.split("  #")[0]
+        if not code.lstrip().startswith("#") and re.search(r"(^|[;&|({]\s*|^\s+)" + re.escape(n) + r"(\s|;|$|\))", code):
+            print(n + " は " + str(d) + " 行で定義、" + str(i) + " 行で先に呼ばれている"); break
+' "$ROOT/scripts/verify/harness-selftest.sh")
+[ -z "$undef_hits" ] || { echo "  NG H-063 lint: ${undef_hits}"; fail=1; }
 [ "$fail" = 0 ] && echo "  make-accounts self-test: ok"
 fail=$(( h63_outer_fail || fail ))
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
