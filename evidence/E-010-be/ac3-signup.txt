@@ -1,0 +1,14 @@
+E-010-be QA 条件 3（F-0623）: ローカル共有スタックでのサインアップ拒否とサインイン（2026-12-02 12:59 JST 頃）
+前提: db ロックの中で QA worktree（enable_signup = false）から make db-stop → make db-start → supabase db reset。
+auth コンテナ: StartedAt 2026-12-02T03:58:45Z（直後に e-031-asset の db reset で再作成。起動時の config は保持）、env GOTRUE_DISABLE_SIGNUP=true（curl の前後で同じ）
+
+$ curl -X POST "$API_URL/auth/v1/signup" -H "apikey: $ANON_KEY" -d '{"email":"qa-e010-signup-probe@example.com",...}'
+{"code":422,"error_code":"signup_disabled","msg":"Signups not allowed for this instance"}
+signup HTTP 422
+
+$ curl -X POST "$API_URL/auth/v1/token?grant_type=password" ... test-papa@example.com（seed のローカル専用値）
+signin test-papa HTTP 200
+$ 同 test-mama@example.com
+signin test-mama HTTP 200
+
+auth.users の probe ユーザー: 0 行

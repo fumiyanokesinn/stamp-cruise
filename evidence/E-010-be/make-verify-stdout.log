@@ -1,0 +1,265 @@
+== static
+[90m12:59PM[0m [32mINF[0m [1m596 commits scanned.[0m
+[90m12:59PM[0m [32mINF[0m [1mscanned ~4007254 bytes (4.01 MB) in 1.83s[0m
+[90m12:59PM[0m [32mINF[0m [1mno leaks found[0m
+[90m12:59PM[0m [32mINF[0m [1mscanned ~951169 bytes (951.17 KB) in 170ms[0m
+[90m12:59PM[0m [32mINF[0m [1mno leaks found[0m
+...............................................
+----------------------------------------------------------------------
+Ran 47 tests in 3.408s
+
+OK
+  PASS ci-wait: a (exit=0, rerun=1)
+  PASS ci-wait: b (exit=10, rerun=0)
+  PASS ci-wait: c (exit=10, rerun=1)
+  PASS ci-wait: d (exit=10, rerun=0)
+  PASS ci-wait: e (exit=0, rerun=0)
+  PASS ci-wait: timed-out (exit=10, rerun=0)
+  PASS ci-wait: list-error (exit=4, rerun=0)
+  PASS ci-wait: unknown (exit=4, rerun=0)
+  PASS ci-wait: attempt-stuck (exit=4, rerun=1)
+  Claude usage self-test: a-d ok
+  blocking findings self-test: ok
+  pending QA self-test: ok
+harness self-test: ok
+RESULT static PASS 
+== db
+lock db: 待機中（holder: pid=30774 worktree=/Users/user/orca/workspaces/stamp-cruise/e-002-ios started=2026-12-02T12:59:13+0900）
+lock db: 取得（待ち 358 秒）
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/acceptance/E-010_rls.sql ................. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/acceptance/E-010_setup_fixed_family.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/acceptance/E-010_setup_fixed_family.sql .. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/acceptance/E-010_update_member.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/acceptance/E-010_update_member.sql ....... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-000_sample.sql:2: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-000_sample.sql ................ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_concurrency.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_concurrency.sql ........... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_family_today.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_family_today.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_rls_guard.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_rls_guard.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_rls.sql ................... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_schema.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_schema.sql ................ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_seed.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_seed.sql .................. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_stamp.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-002_stamp.sql ................. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_absent_paths.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_absent_paths.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_add_child.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_add_child.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_concurrency.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_concurrency.sql:126: NOTICE:  member_limit
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_concurrency.sql:207: NOTICE:  duplicate_display_name
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_concurrency.sql ........... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_rls.sql ................... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_setup_family.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_setup_family.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_update_member.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/supabase/tests/database/E-010_update_member.sql ......... ok
+All tests successful.
+Files=27, Tests=824,  1 wallclock secs ( 0.05 usr  0.03 sys +  0.08 cusr  0.05 csys =  0.21 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.4.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+RESULT db PASS 
+== functions
+RESULT functions SKIP supabase/functions なし
+== core
+Building for debugging...
+[1 / 5]
+Build complete! (0.32秒)
+Test Suite 'All tests' started at 2026-12-02 13:06:31.243.
+Test Suite 'StampCoreTests.xctest' started at 2026-12-02 13:06:31.244.
+Test Suite 'AppIdentityTests' started at 2026-12-02 13:06:31.244.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' started.
+Test Case '-[StampCoreTests.AppIdentityTests testDisplayName]' passed (0.001 seconds).
+Test Suite 'AppIdentityTests' passed at 2026-12-02 13:06:31.246.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'StampCoreTests.xctest' passed at 2026-12-02 13:06:31.246.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'All tests' passed at 2026-12-02 13:06:31.246.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.003) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
+RESULT core PASS 
+== app
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/artifacts/app.xcresult
+
+2026-12-02 13:06:51.689 xcodebuild[87218:70776273] [MT] IDETestOperationsObserverDebug: 18.929 elapsed -- Testing started completed.
+2026-12-02 13:06:51.689 xcodebuild[87218:70776273] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:06:51.689 xcodebuild[87218:70776273] [MT] IDETestOperationsObserverDebug: 18.929 sec, +18.929 sec -- end
+Testing started
+tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+== e2e
+Writing result bundle at path:
+	/Users/user/orca/workspaces/stamp-cruise/e-010-be-qa/artifacts/e2e.xcresult
+
+2026-12-02 13:07:17.417 xcodebuild[92362:70788727] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:07:17.417 xcodebuild[92362:70788727] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:07:31.181 xcodebuild[92362:70788727] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:07:31.181 xcodebuild[92362:70788727] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:07:37.252 xcodebuild[92362:70788727] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+2026-12-02 13:07:37.252 xcodebuild[92362:70788727] [MT] IDELaunchParametersSnapshot: no debugger version
+2026-12-02 13:07:43.922 xcodebuild[92362:70788727] [MT] IDETestOperationsObserverDebug: 47.459 elapsed -- Testing started completed.
+2026-12-02 13:07:43.922 xcodebuild[92362:70788727] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-02 13:07:43.922 xcodebuild[92362:70788727] [MT] IDETestOperationsObserverDebug: 47.459 sec, +47.459 sec -- end
+Testing started
+screenshots: 2 files in artifacts/screenshots/
+RESULT e2e PASS 2 screenshots
+== assets
+[0m[38;5;245mrunning 44 tests from ./assets/tools/acceptance/E-030_acceptance_test.ts[0m
+C1 F-0100: decisions.md の D-400 に生成部のインターフェース（引数・PNG・COST_USD 最終行・終了コード）がある ... [0m[32mok[0m [0m[38;5;245m(808µs)[0m
+C2 F-0101: kind=hammy でスタブが D-100 の寸法・透過と全引数を受け取る ... [0m[32mok[0m [0m[38;5;245m(441ms)[0m
+C2 F-0101: kind=creature でスタブが D-100 の寸法・透過と全引数を受け取る ... [0m[32mok[0m [0m[38;5;245m(166ms)[0m
+C2 F-0101: kind=background でスタブが D-100 の寸法・透過と全引数を受け取る ... [0m[32mok[0m [0m[38;5;245m(276ms)[0m
+C2 F-0101: dry-run は本番のコマンド行（scripts/ai/run --service openai-image … -- scripts/ai/image-openai …）を表示し何も作らない ... [0m[32mok[0m [0m[38;5;245m(92ms)[0m
+C2 F-0101 (D-050): assets/ に OpenAI の URL・鍵名が無い（差分範囲の確認は QA の一回限りの証拠に記録） ... [0m[32mok[0m [0m[38;5;245m(12ms)[0m
+C3 F-0102: 参照 0 枚・2 枚がスタブに順に渡り、sidecar の references に残る ... [0m[32mok[0m [0m[38;5;245m(422ms)[0m
+C3 F-0102: 範囲外の参照（外部の絶対パス・..・外を指すシンボリックリンク・許可外のディレクトリ）は生成部を呼ばずに止まる ... [0m[32mok[0m [0m[38;5;245m(247ms)[0m
+C4 F-0103: 生成部が失敗（fail-with-png）したら 0 以外で止まり、work・source に途中のファイルを残さない ... [0m[32mok[0m [0m[38;5;245m(120ms)[0m
+C4 F-0103: 生成部が失敗（no-png）したら 0 以外で止まり、work・source に途中のファイルを残さない ... [0m[32mok[0m [0m[38;5;245m(151ms)[0m
+C4 F-0103: 生成部が失敗（garbage）したら 0 以外で止まり、work・source に途中のファイルを残さない ... [0m[32mok[0m [0m[38;5;245m(110ms)[0m
+C6 F-0105: 規則を満たす hammy・creature・background で終了コード 0（read 許可だけ・env なし） ... [0m[32mok[0m [0m[38;5;245m(387ms)[0m
+C6 F-0105: export が空・無いときは終了コード 0 で「対象なし」 ... [0m[32mok[0m [0m[38;5;245m(44ms)[0m
+C5 F-0104 (a): creature/fake.png が not-png で FAIL ... [0m[32mok[0m [0m[38;5;245m(396ms)[0m
+C5 F-0104 (b 左上): creature/c-tl.png が corner-opaque で FAIL ... [0m[32mok[0m [0m[38;5;245m(457ms)[0m
+C5 F-0104 (b 右上): creature/c-tr.png が corner-opaque で FAIL ... [0m[32mok[0m [0m[38;5;245m(467ms)[0m
+C5 F-0104 (b 左下): creature/c-bl.png が corner-opaque で FAIL ... [0m[32mok[0m [0m[38;5;245m(477ms)[0m
+C5 F-0104 (b 右下): creature/c-br.png が corner-opaque で FAIL ... [0m[32mok[0m [0m[38;5;245m(493ms)[0m
+C5 F-0104 (b hammy): hammy/h-c.png が corner-opaque で FAIL ... [0m[32mok[0m [0m[38;5;245m(498ms)[0m
+C5 F-0104 (c 空っぽ): creature/empty.png が coverage で FAIL ... [0m[32mok[0m [0m[38;5;245m(433ms)[0m
+C5 F-0104 (c 抜けていない): hammy/full.png が coverage で FAIL ... [0m[32mok[0m [0m[38;5;245m(471ms)[0m
+C5 F-0104 (d): background/semi.png が bg-translucent で FAIL ... [0m[32mok[0m [0m[38;5;245m(548ms)[0m
+C5 F-0104 (e): creature/small.png が size-mismatch で FAIL ... [0m[32mok[0m [0m[38;5;245m(463ms)[0m
+C5 F-0104 (f): background/heavy.png が too-large-bytes で FAIL ... [0m[32mok[0m [0m[38;5;245m(828ms)[0m
+C5 F-0104 (g): background/tall.png が too-large-edge で FAIL ... [0m[32mok[0m [0m[38;5;245m(673ms)[0m
+C5 F-0104 (h 大文字): creature/Bad.png が bad-name で FAIL ... [0m[32mok[0m [0m[38;5;245m(445ms)[0m
+C5 F-0104 (h 空白): creature/a b.png が bad-name で FAIL ... [0m[32mok[0m [0m[38;5;245m(441ms)[0m
+C5 F-0104 (h 日本語): creature/くらげ.png が bad-name で FAIL ... [0m[32mok[0m [0m[38;5;245m(427ms)[0m
+C5 F-0104 (h kind 外): monster/x.png が bad-name で FAIL ... [0m[32mok[0m [0m[38;5;245m(448ms)[0m
+C5 F-0104 (i): creature/notes.txt が extra-file で FAIL ... [0m[32mok[0m [0m[38;5;245m(410ms)[0m
+C5 F-0104 (j 画像なし): creature/nosrc.png が missing-source で FAIL ... [0m[32mok[0m [0m[38;5;245m(433ms)[0m
+C5 F-0104 (j sidecar なし): creature/nojson.png が missing-source で FAIL ... [0m[32mok[0m [0m[38;5;245m(446ms)[0m
+C7 F-0106: assets/work は git 管理外 ... [0m[32mok[0m [0m[38;5;245m(10ms)[0m
+C7 F-0106: 同じ秒の生成で上書きせず、sidecar に全項目が値つきで入り、採用で source へ移る ... [0m[32mok[0m [0m[38;5;245m(376ms)[0m
+C7 F-0106: COST_USD が無い成功は見積もり額を cost_source estimate で記録 ... [0m[32mok[0m [0m[38;5;245m(273ms)[0m
+C8 F-0107: 大きい source は縦横比を保って縮小、検査を通り、再実行で git の差分が出ない ... [0m[32mok[0m [0m[38;5;245m(3s)[0m
+C8 F-0107: 比率違い の source は FAIL で止まり、拡大・トリミングした export を作らない ... [0m[32mok[0m [0m[38;5;245m(184ms)[0m
+C8 F-0107: 規定より小さい の source は FAIL で止まり、拡大・トリミングした export を作らない ... [0m[32mok[0m [0m[38;5;245m(47ms)[0m
+C8 F-0107: 書き出しの最後に検査を通す（export に違反が残っていれば終了コード 0 以外） ... [0m[32mok[0m [0m[38;5;245m(189ms)[0m
+C9 F-0108: カタログに <kind>-<名前>.imageset を作り、actool が通り Assets.car に名前が載り、既存要素と再実行で差分なし ... [0m[32mok[0m [0m[38;5;245m(2s)[0m
+C10 F-0109: kind=hammy の生成部に渡る最終プロンプトに design-mood の必須項目と「文字・ロゴを入れない」がある ... [0m[32mok[0m [0m[38;5;245m(198ms)[0m
+C10 F-0109: kind=creature の生成部に渡る最終プロンプトに design-mood の必須項目と「文字・ロゴを入れない」がある ... [0m[32mok[0m [0m[38;5;245m(156ms)[0m
+C10 F-0109: kind=background の生成部に渡る最終プロンプトに design-mood の必須項目と「文字・ロゴを入れない」がある ... [0m[32mok[0m [0m[38;5;245m(257ms)[0m
+C10/C13: assets/README.md に雛形と design-mood の対応表、検査コマンドの名前・引数・終了コード・ネットワーク不使用がある ... [0m[32mok[0m [0m[38;5;245m(191µs)[0m
+[0m[38;5;245mrunning 5 tests from ./assets/tools/adopt_test.ts[0m
+adopt moves the pair and fills in the name ... [0m[32mok[0m [0m[38;5;245m(57ms)[0m
+an existing png or json of the same name changes nothing ... [0m[32mok[0m [0m[38;5;245m(117ms)[0m
+invalid work files, names and sidecars are rejected ... [0m[32mok[0m [0m[38;5;245m(439ms)[0m
+installPair leaves neither half when one side fails ... [0m[32mok[0m [0m[38;5;245m(3ms)[0m
+a failure midway through adopt keeps the work pair only ... [0m[32mok[0m [0m[38;5;245m(29ms)[0m
+[0m[38;5;245mrunning 20 tests from ./assets/tools/check_test.ts[0m
+CLI accepts the three kinds with read permission only ... [0m[32mok[0m [0m[38;5;245m(533ms)[0m
+CLI absent and empty export, DS_Store, usage and internal errors ... [0m[32mok[0m [0m[38;5;245m(237ms)[0m
+(a) not-png ... [0m[32mok[0m [0m[38;5;245m(22ms)[0m
+(b) corner-opaque uses pixel alpha ... [0m[32mok[0m [0m[38;5;245m(77ms)[0m
+(c) coverage ... [0m[32mok[0m [0m[38;5;245m(83ms)[0m
+(d) one translucent background pixel ... [0m[32mok[0m [0m[38;5;245m(180ms)[0m
+(e) size-mismatch ... [0m[32mok[0m [0m[38;5;245m(32ms)[0m
+(f) too-large-bytes without malformed data ... [0m[32mok[0m [0m[38;5;245m(368ms)[0m
+(g) too-large-edge ... [0m[32mok[0m [0m[38;5;245m(28ms)[0m
+(h) bad-name variants ... [0m[32mok[0m [0m[38;5;245m(767ms)[0m
+(i) extra-file and symlinks ... [0m[32mok[0m [0m[38;5;245m(64ms)[0m
+(j) missing-source image and sidecar ... [0m[32mok[0m [0m[38;5;245m(161ms)[0m
+fully opaque RGBA creature fails corners and coverage ... [0m[32mok[0m [0m[38;5;245m(78ms)[0m
+coverage inclusive boundaries and alpha 128 threshold ... [0m[32mok[0m [0m[38;5;245m(823µs)[0m
+checks every file and reports dimensions/bytes even when decoding fails ... [0m[32mok[0m [0m[38;5;245m(37ms)[0m
+PNG RGB/RGBA filters 0–4 reconstruct exact pixels ... [0m[32mok[0m [0m[38;5;245m(973µs)[0m
+PNG encode roundtrip and sips-produced image ... [0m[32mok[0m [0m[38;5;245m(16ms)[0m
+PNG rejects unsupported formats, corruption and unsafe allocations ... [0m[32mok[0m [0m[38;5;245m(1ms)[0m
+CLI rejects a missing or non-directory --assets with exit 2 ... [0m[32mok[0m [0m[38;5;245m(72ms)[0m
+CLI keeps each NG line on one line for names with newlines ... [0m[32mok[0m [0m[38;5;245m(24ms)[0m
+[0m[38;5;245mrunning 14 tests from ./assets/tools/export_test.ts[0m
+shrinks larger same-ratio sources and keeps transparent corners ... [0m[32mok[0m [0m[38;5;245m(2s)[0m
+rejects smaller and wrong-ratio sources without writing ... [0m[32mok[0m [0m[38;5;245m(1s)[0m
+copies exact-size sources byte for byte and replaces changed ones ... [0m[32mok[0m [0m[38;5;245m(638ms)[0m
+second run rewrites nothing and leaves git clean ... [0m[32mok[0m [0m[38;5;245m(4s)[0m
+does not write images that fail checkImage but writes the rest ... [0m[32mok[0m [0m[38;5;245m(834ms)[0m
+reports missing sidecar, bad names, unknown kinds and nesting ... [0m[32mok[0m [0m[38;5;245m(320ms)[0m
+never writes through symlinks at or below export ... [0m[32mok[0m [0m[38;5;245m(718ms)[0m
+does not read symlinked sources ... [0m[32mok[0m [0m[38;5;245m(192ms)[0m
+a write failure does not stop other files ... [0m[32mok[0m [0m[38;5;245m(438ms)[0m
+runs checkAssets over the whole export ... [0m[32mok[0m [0m[38;5;245m(187ms)[0m
+absent or empty source succeeds with 対象なし ... [0m[32mok[0m [0m[38;5;245m(60ms)[0m
+usage errors exit 2 and internal errors exit 1 ... [0m[32mok[0m [0m[38;5;245m(138ms)[0m
+a missing or non-directory --assets fails and creates nothing ... [0m[32mok[0m [0m[38;5;245m(39ms)[0m
+keeps each NG line on one line for names with newlines ... [0m[32mok[0m [0m[38;5;245m(21ms)[0m
+[0m[38;5;245mrunning 13 tests from ./assets/tools/generate_test.ts[0m
+three kinds pass D-400 arguments in order; ledger and sidecar ... [0m[32mok[0m [0m[38;5;245m(944ms)[0m
+quality, model and estimate options reach the runner ... [0m[32mok[0m [0m[38;5;245m(350ms)[0m
+cost is read only from the last non-blank line ... [0m[32mok[0m [0m[38;5;245m(352ms)[0m
+zero and two references reach the generator and sidecar ... [0m[32mok[0m [0m[38;5;245m(781ms)[0m
+references outside the allowed directories never call the generator ... [0m[32mok[0m [0m[38;5;245m(237ms)[0m
+invalid input and usage stop before the generator ... [0m[32mok[0m [0m[38;5;245m(840ms)[0m
+malformed templates stop before the generator ... [0m[32mok[0m [0m[38;5;245m(174ms)[0m
+generator failures leave nothing in work or source ... [0m[32mok[0m [0m[38;5;245m(1s)[0m
+an exception while starting the runner removes the work directory ... [0m[32mok[0m [0m[38;5;245m(81ms)[0m
+two runs in the same second keep both results ... [0m[32mok[0m [0m[38;5;245m(373ms)[0m
+publish never overwrites an existing png or json ... [0m[32mok[0m [0m[38;5;245m(4ms)[0m
+dry-run prints the command with read permission and creates nothing ... [0m[32mok[0m [0m[38;5;245m(60ms)[0m
+--root without --generator or --dry-run is a usage error ... [0m[32mok[0m [0m[38;5;245m(42ms)[0m
+[0m[38;5;245mrunning 21 tests from ./assets/tools/import_test.ts[0m
+import writes universal single-scale imagesets for every kind ... [0m[32mok[0m [0m[38;5;245m(330ms)[0m
+existing elements stay byte-identical and the catalog compiles ...
+[0m[38;5;245m------- post-test output -------[0m
+actool  exit=0
+assetutil Name: Tint, background-sea, creature-fish, old
+actool --app-icon AppIcon --output-partial-info-plist /var/folders/tz/v0j00h113y15dwn1qq2xssz40000gn/T/7d7e578a5611e451/partial.plist exit=0
+assetutil Name: AppIcon, Tint, background-sea, creature-fish, old
+[0m[38;5;245m----- post-test output end -----[0m
+existing elements stay byte-identical and the catalog compiles ... [0m[32mok[0m [0m[38;5;245m(1s)[0m
+second run leaves the whole catalog untouched ... [0m[32mok[0m [0m[38;5;245m(307ms)[0m
+only files whose content differs are rewritten ... [0m[32mok[0m [0m[38;5;245m(279ms)[0m
+an imageset missing one file is completed ... [0m[32mok[0m [0m[38;5;245m(86ms)[0m
+a hard link to an outside file is replaced, not written through ... [0m[32mok[0m [0m[38;5;245m(89ms)[0m
+a violating export changes nothing and reports each violation ... [0m[32mok[0m [0m[38;5;245m(188ms)[0m
+bad target (extra file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(330ms)[0m
+bad target (.DS_Store) changes nothing ... [0m[32mok[0m [0m[38;5;245m(316ms)[0m
+bad target (subdirectory) changes nothing ... [0m[32mok[0m [0m[38;5;245m(319ms)[0m
+bad target (symlinked file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(317ms)[0m
+bad target (dangling symlinked file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(318ms)[0m
+bad target (symlinked imageset) changes nothing ... [0m[32mok[0m [0m[38;5;245m(333ms)[0m
+bad target (regular file) changes nothing ... [0m[32mok[0m [0m[38;5;245m(322ms)[0m
+bad target (name differing only in case) changes nothing ... [0m[32mok[0m [0m[38;5;245m(314ms)[0m
+catalog must be an existing real .xcassets directory ... [0m[32mok[0m [0m[38;5;245m(170ms)[0m
+relative paths and a trailing slash are accepted ... [0m[32mok[0m [0m[38;5;245m(90ms)[0m
+usage errors exit 2 and change nothing ... [0m[32mok[0m [0m[38;5;245m(254ms)[0m
+empty or absent export succeeds with 対象なし ... [0m[32mok[0m [0m[38;5;245m(53ms)[0m
+a missing or non-directory --assets fails and changes nothing ... [0m[32mok[0m [0m[38;5;245m(51ms)[0m
+keeps each NG line on one line for names with newlines ... [0m[32mok[0m [0m[38;5;245m(31ms)[0m
+[0m[38;5;245mrunning 1 test from ./assets/tools/lib/report_test.ts[0m
+ngLine replaces CR and LF in both path and message ... [0m[32mok[0m [0m[38;5;245m(172µs)[0m
+
+[0m[32mok[0m | 118 passed | 0 failed [0m[38;5;245m(45s)[0m
+
+対象なし
+RESULT assets SKIP export 対象なし（assets/tools の deno test は PASS）
+
+== summary
+RESULT static PASS 
+RESULT db PASS 
+RESULT functions SKIP supabase/functions なし
+RESULT core PASS 
+RESULT app PASS tests: result=Passed total=3 passed=3 failed=0 skipped=0 expected_failures=0
+RESULT e2e PASS 2 screenshots
+RESULT assets SKIP export 対象なし（assets/tools の deno test は PASS）
+VERIFY: PASS (SKIP は上の一覧を参照)

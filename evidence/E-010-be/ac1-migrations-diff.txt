@@ -1,0 +1,2 @@
+A	supabase/migrations/20261202100000_e010_setup_family.sql
+A	supabase/migrations/20261202100100_e010_members.sql
