@@ -2,7 +2,7 @@ import StampCore
 import SwiftUI
 
 /// 演出の進み具合を外へ知らせる合図。音をつなぐのは E-064-ios。
-/// 頭は「印が灯る瞬間」（相手の報告や起動で着いたときは、バーがいっぱいになる瞬間）。1 回の報告で鳴らすのは 1 つ
+/// 頭は「印が灯る瞬間」（相手の報告や起動で見せるときは、演出を始める瞬間）。1 回の報告で鳴らすのは 1 つ
 enum VoyageEffectCue: Sendable, Equatable {
     case reportDone, reportNotDone, allReported, arrive
     /// タップで飛ばした
@@ -420,17 +420,20 @@ final class VoyageDirector {
         return steps
     }
 
+    /// 印が灯ってから光が届き終わるまで。報告なしで見せるときも、音と絵の間をそろえる（D-439）
+    private static let lightsLanded: TimeInterval = 1.04
+
     /// 相手の報告や起動で着いたとき
     private func playArrival(_ moment: VoyageMoment) {
         arrival = moment
         onCue(.arrive)
-        play(arrivalSteps(from: 0))
+        play(arrivalSteps(from: Self.lightsLanded))
     }
 
     /// 見せ終える前にアプリが閉じた全部報告を、もう一度見せるとき
     private func playAllReported(_ moment: VoyageMoment) {
         onCue(.allReported)
-        play(constellationSteps(from: 0, moment: moment))
+        play(constellationSteps(from: Self.lightsLanded, moment: moment))
     }
 }
 
