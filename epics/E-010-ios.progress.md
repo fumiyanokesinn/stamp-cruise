@@ -128,3 +128,5 @@
 - PMO の答え（msg_1bbd801b607a、D-505）: 案 A。OFL 1.1 の本文は ofl/mplus1p/OFL.txt（38f49ac、sha256 da15da6b1496d4de18f97e2ad1b722ef8a1c121149c2c93b2cf7eac6ac27b35c）から。著作権の行は Bold・ExtraBold の両方で「Copyright 2016 The Rounded M+ Project Authors.」と確かめた。Reserved Font Name の記載は両方とも無い。メンバー 4 に伝えた
 - また「Decide it yourself」の通知（msg_328c33837f2e）が PMO の答えと同時に届いた。PMO の答えに従った
 - main を取り込んだ a3a22c3 の検査: static・core・app（83 件）・db PASS。e2e は実行中
+- main を取り込んだ a3a22c3 の検査（文字の直しの前）: static・core・app（83 件）・db（3107 件）・e2e（28 件、16 枚）とも PASS。seed と D-205・D-206 の影響なし
+- メンバー 4 が許可画面で停止（コマンドの末尾に git stash list）。D-093 (1) により deny した（apr_3ba7f589b2d6c57f）
