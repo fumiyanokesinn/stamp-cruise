@@ -1,0 +1,7 @@
+d5e0f35941927bdc2fdecf51a3a14ef8c82fa4f8
+ .../migrations/20261202190000_e020_voyages.sql     | 460 +++++++++++++++++++++
+ supabase/migrations/20261202190100_e020_stamp.sql  | 400 ++++++++++++++++++
+ .../migrations/20261202190200_e020_destination.sql | 295 +++++++++++++
+ supabase/seed.sql                                  | 103 +++++
+ 4 files changed, 1258 insertions(+)
+PM の報告: RESULT db PASS migrations 適用のみ / CHECK: PASS（gitleaks db）。PMO は動かしていない

@@ -203,3 +203,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-033 | 402292d を確認（SHA 一致、main を含む、差分は assets/ だけ、audio_check PASS を PMO も 1 回実行）。F-1252・F-1253・F-1256 を true。F-1250・F-1251・F-1254・F-1255 は証拠がそろわないか make verify・単体テストを求めるため false、F-1257 は耳の確認で false → approve・ship
 - 2026-12-02 | E-033 | 出荷完了（8802454）
 - 2026-12-02 | H-092・H-057 | run-25 の報告により、H-092 を done・merged=fc73761、H-057 に merged=f0585bc を記録。PMO の mark-rev は check-rev が rc=10 を返したので単独で実行した（前に止められた連結コマンドに含まれていた。連絡文は打ち直していない）。線引きは H-089 で未決
+- 2026-12-02 | E-020-be | d5e0f35 を確認（SHA 一致、main を含む、差分は supabase の migrations 3 と seed だけ、RLS・権限の行を読んだ）。features は passes: false のまま → approve・ship
