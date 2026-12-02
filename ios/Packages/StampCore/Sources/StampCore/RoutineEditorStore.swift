@@ -127,7 +127,7 @@ public final class RoutineEditorStore {
 
     public var nextDaysText: String {
         let days = nextDays
-        return days.isEmpty ? RoutineText.noNextDays : days.map(\.shortHeading).joined(separator: "、")
+        return days.isEmpty ? RoutineText.noNextDays : days.map(\.shortHeading).joined(separator: "・")
     }
 
     // MARK: 案内
