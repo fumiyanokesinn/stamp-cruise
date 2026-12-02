@@ -130,3 +130,6 @@
 - main を取り込んだ a3a22c3 の検査: static・core・app（83 件）・db PASS。e2e は実行中
 - main を取り込んだ a3a22c3 の検査（文字の直しの前）: static・core・app（83 件）・db（3107 件）・e2e（28 件、16 枚）とも PASS。seed と D-205・D-206 の影響なし
 - メンバー 4 が許可画面で停止（コマンドの末尾に git stash list）。D-093 (1) により deny した（apr_3ba7f589b2d6c57f）
+- E-010-ios-4 follow-up（文字）: worker_done 6288d10 → check-ownership ok → merge 75ed2f7。PM が確かめたこと: Bold・ExtraBold の sha256 が D-309 と一致、OFL.txt の差は 1 行目だけ、アプリの変更は Theme・画面の書体指定・CenteredScroll・project.yml の除外だけ
+- メンバーの報告: アプリの増え方は .ttf 約 7.2 MB（IPA 全体は未測定）。AccessibilityXXXL で見出しが語の途中で折り返る（切れてはいない）
+- 検査 final-3（75ed2f7）: 実行中。recheck round 3（--agent claude、--diff a3a22c3..HEAD。main の取り込み分は除いた）: 開始。visual-qa: 開始（文字の条件とスライドつき）
