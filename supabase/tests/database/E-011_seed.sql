@@ -1,7 +1,7 @@
 -- E-011-be-1: へんしゅう家族の seed（D-126・D-204 (g)）の行と値。E-002 の seed の行は変わらない（E-002_seed.sql が確かめる）
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(9);
+select plan(8);
 
 select results_eq(
   $$ select id, name, timezone, day_start_hour from public.families
@@ -53,14 +53,10 @@ select is(
   2::bigint, 'seed: the test users use the same fixed local password as the E-002 seed'
 );
 
+-- D-201 (1): UI テストがこの家族に書き込むので、ルーティン 0 件・残高 0 は確かめない。行の存在だけを見る
 select is(
-  (select count(*) from public.routines where family_id = '10000000-0000-4000-8000-000000000003'),
-  0::bigint, 'seed: へんしゅう家族 has no routines'
-);
-
-select is(
-  (select energy_balance from public.family_state where family_id = '10000000-0000-4000-8000-000000000003'),
-  0, 'seed: へんしゅう家族 family_state starts at 0'
+  (select count(*) from public.family_state where family_id = '10000000-0000-4000-8000-000000000003'),
+  1::bigint, 'seed: へんしゅう家族 has a family_state row'
 );
 
 -- E-002 の seed の家族は 4 件の daily のまま、今日の予定が変わらない（条件 13）。
