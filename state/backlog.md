@@ -62,3 +62,4 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-063-ios | owner: ios | status: in_progress | deps: - | needs: - | 探検・発見・アクアリウムの画面の部品（組み込みは E-064-ios）
 - E-062-ios | owner: ios | status: in_progress | deps: - | needs: - | 報告と航行の画面の部品（組み込みは E-064-ios）
 - E-067-audio | owner: ios | status: review | deps: E-066-audio | needs: - | 演出に合わせた新しい音 7 つに入れ替え（D-439。出荷は E-064-ios にまとめる）
+- E-068-be | owner: backend | status: in_progress | deps: E-062-be | needs: - | 判断をサーバーに寄せる（D-441・D-545。E-061-be・E-062-be・E-063-be の分もこの 1 本で出荷）
