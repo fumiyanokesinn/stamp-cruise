@@ -1,0 +1,22 @@
+HTTP から RPC を呼んだ結果（ローカル Supabase、2026-12-02、QA が手で実行して書き写した。トークンは保存していない）
+
+ログインなし（apikey だけ）
+- get_today         401 42501 permission denied for function get_today
+- create_routine    401 42501 permission denied for function create_routine
+- update_routine    401 42501 permission denied for function update_routine
+- reorder_routines  401 42501 permission denied for function reorder_routines
+- archive_routine   401 42501 permission denied for function archive_routine
+
+ログインあり（seed の test-edit-a@example.com。サインインは 200）
+- get_today 自分の家族（p_at は省く）      200 {"date": "2026-12-02", "rows": []}
+- get_today 別の家族                       403 42501 not_family_member
+- create_routine 曜日に 8                  400 SC021 invalid_rule details=weekdays
+- archive_routine 別の家族のやること       403 42501 not_family_member
+- create_routine 正しい内容                200 created（名前の前後の空白は消え、weekdays は昇順、担当者はメンバーの順、sort_order 1、time_of_day 21:30）
+- create_routine 同じ client_id で再送     replayed、同じ id（HTTP の番号は出力を切ったので見ていない）
+- get_today                                200 1 行（section scheduled、担当者 2 人、stamp_id は null）
+- reorder_routines 同じ順                  200 unchanged
+- archive_routine                          archived（HTTP の番号は出力を切ったので見ていない）
+- update_routine アーカイブ済み            400 SC025 routine_archived
+
+HTTP で試していないもの: update_routine の成功、reorder_routines で順が変わる場合。どちらも pgTAP で確かめた。

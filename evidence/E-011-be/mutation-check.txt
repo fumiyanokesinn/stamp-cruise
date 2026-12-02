@@ -1,0 +1,36 @@
+わざと壊した関数で、QA の受入テストが失敗するかを見た結果。製品コードは変えていない。
+01〜16 はトランザクションの中で壊し、rollback した。
+17・18 は共有のローカル DB に一時的に保存した。DB のロックの中で行い、最後に DB を作り直して戻した（restore exit=0）。
+1 回目の exit=0 は grep の終了コードで、テストの終了コードではない。判定は Result の行で見る。
+1 回目の 10〜12 は、例の表の JSON を読めずに落ちただけなので証拠にしない。2 回目の結果を使う。
+
+## 1 回目（01〜16）
+01_family_check_create exit=0 Result: FAIL  6 failed
+02_family_check_archive exit=0 Result: FAIL  5 failed
+03_family_check_today exit=0 Result: FAIL  2 failed
+04_limit_51 exit=0 Result: FAIL  2 failed
+05_replay_ignores_rule exit=0 Result: FAIL  1 failed
+06_update_keeps_assignees exit=0 Result: FAIL  3 failed
+07_update_archived exit=0 Result: FAIL  1 failed
+08_reorder_stale exit=0 Result: FAIL  2 failed
+09_archive_again exit=0 Result: FAIL  3 failed
+10_month_end exit=0 Result: FAIL  0 failed
+11_count_off_by_one exit=0 Result: FAIL  0 failed
+12_week_starts_sunday exit=0 Result: FAIL  0 failed
+13_until_excluded exit=0 Result: FAIL  1 failed
+14_day_start_order exit=0 Result: FAIL  3 failed
+15_legacy_max_day exit=0 Result: FAIL  2 failed
+16_interval_100 exit=0 Result: FAIL  4 failed
+
+## 2 回目（10〜12 と 17・18。control は壊していない状態）
+control_cases Result: PASS
+10_month_end Result: FAIL 2 failed, sql errors: 0
+11_count_off_by_one Result: FAIL 3 failed, sql errors: 0
+12_week_starts_sunday Result: FAIL 3 failed, sql errors: 0
+control_concurrency Result: PASS
+17_no_lock_create apply: Result: PASS / test: Result: FAIL 8 failed
+18_no_lock_update apply: Result: PASS / test: Result: FAIL 3 failed
+restore exit=0
+
+17 の中身: 家族の未アーカイブが 51 件になった（上限 50）。
+18 の中身: 「2 つとも待ちに入る」の確認と、「同じ値を同時に送ると片方は unchanged」の確認などが落ちた。

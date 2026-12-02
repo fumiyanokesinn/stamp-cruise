@@ -1,0 +1,9 @@
+Target: local stack (127.0.0.1:54322)
+psql:/private/tmp/claude-501/-Users-user-orca-workspaces-stamp-cruise-e-011-be-qa/53147eea-390f-4ac0-bc5e-9ea9cd421b0d/scratchpad/mig/replay.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/private/tmp/claude-501/-Users-user-orca-workspaces-stamp-cruise-e-011-be-qa/53147eea-390f-4ac0-bc5e-9ea9cd421b0d/scratchpad/mig/replay.sql:9: NOTICE:  drop cascades to trigger routines_fill_rule on table routines
+/private/tmp/claude-501/-Users-user-orca-workspaces-stamp-cruise-e-011-be-qa/53147eea-390f-4ac0-bc5e-9ea9cd421b0d/scratchpad/mig/replay.sql .. ok
+All tests successful.
+Files=1, Tests=6,  0 wallclock secs ( 0.00 usr +  0.00 sys =  0.00 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.4.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

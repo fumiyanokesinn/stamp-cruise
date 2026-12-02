@@ -1,0 +1,43 @@
+lock db: 待機中（holder: pid=69876 worktree=/Users/user/orca/workspaces/stamp-cruise/e-010-ios started=2026-12-02T14:58:50+0900）
+lock db: 取得（待ち 768 秒）
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-010_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-010_rls.sql ................... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-010_setup_family.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-010_setup_family.sql .......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-010_update_member.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-010_update_member.sql ......... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_archive.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_archive.sql ............... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_concurrency.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_concurrency.sql:158: NOTICE:  routine_limit
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_concurrency.sql:242: NOTICE:  stale_order
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_concurrency.sql:292: NOTICE:  client_id_conflict
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_concurrency.sql ........... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_create.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_create.sql ................ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_edit_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_edit_rls.sql .............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_migration.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_migration.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_reorder.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_reorder.sql ............... ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_rule.sql:6: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_rule.sql .................. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_schedule_cases.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_schedule_cases.sql ........ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_seed.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_seed.sql .................. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_today_rls.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_today_rls.sql ............. ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_today_rows.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_today_rows.sql ............ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_today_schedule.sql:5: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_today_schedule.sql ........ ok
+psql:/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_update.sql:4: NOTICE:  extension "pgtap" already exists, skipping
+/Users/user/orca/workspaces/stamp-cruise/e-011-be-qa/supabase/tests/database/E-011_update.sql ................ ok
+All tests successful.
+Files=53, Tests=3107, 29 wallclock secs ( 0.80 usr  0.28 sys +  0.61 cusr  0.81 csys =  2.50 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.4.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+RESULT db PASS 
