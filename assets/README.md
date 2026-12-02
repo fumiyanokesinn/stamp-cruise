@@ -247,10 +247,10 @@ deno run --no-config --no-lock --allow-read assets/tools/hammy_check.ts [--asset
 E-032 の素材一式（生物 18・惑星 3・背景 5）を検査する（D-409）。`check.ts` の検査とは別で、ネットワークと API キーを使わない。`hammy`・`trial-` で始まる名前は対象外。
 
 ```bash
-deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets <dir>] [--progress <E-032.progress.md>] [--ledger <ai-ledger.jsonl 形式のファイル>]
+deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets <dir>] [--progress <E-032.progress.md>] [--ledger <ai-ledger.jsonl 形式のファイル>] [--prompts <dir>]
 ```
 
-終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。
+終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。どちらも渡さないと「progress 未検査（--progress と --ledger なし）」の行を出して、生成の記録は見ない。`--prompts` は `sidecar-prompt` が突き合わせる雛形の場所の差し替え（既定は repo の `assets/prompts`）。
 
 | rule | 違反条件 |
 | --- | --- |
@@ -259,7 +259,7 @@ deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets
 | `sidecar-value` | sidecar の `kind`・`name`・`size`・`background`・`model`・`quality` などの値が決まりと違う |
 | `sidecar-template` | `template_id` が決まりと違う（planet は `planet-v1`、creature・background は `<kind>-v<n>` で n ≥ 2）、または同じ kind の中で混在している |
 | `sidecar-prompt` | `prompt` に、今の `assets/prompts/<kind>.txt` の全行（creature・background は加えて必須の語句）が無い。creature は向きの語（D-409 (5)）も見る |
-| `progress-rows` | `--progress` の `## 生成の記録` 節の表が決まりと違う、行数が 100 超、または採用が対象ごとに 1 行でない |
+| `progress-rows` | `--progress` の `## 生成の記録` 節の表が決まりと違う、行数が 100 超、同じ call が複数行、または採用が対象ごとに 1 行でない |
 | `progress-ledger` | `--progress` と `--ledger` の reserved・settled・時刻が合わない |
 | `progress-cost` | 採用の行の `settled usd` が、同名の sidecar の `cost_usd` と一致しない |
 
@@ -270,10 +270,10 @@ deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets
 `assets/content/species-*.json` の 18 種の文言を検査する（D-124・D-409 (5)）。`check.ts`・`e032_check.ts` とは別で、ネットワークと API キーを使わない。
 
 ```bash
-deno run --no-config --no-lock --allow-read assets/tools/species_check.ts [--content <dir>] [--assets <dir>]
+deno run --no-config --no-lock --allow-read assets/tools/species_check.ts [--content <dir>]
 ```
 
-終了コードは 0 = PASS（`PASS 18` を出す）、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--assets` は受け付けるが、PNG の存在は `e032_check.ts` が見るので、今は使わない。
+終了コードは 0 = PASS（`PASS 18` を出す）、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。引数は `--content` だけ（既定は repo の `assets/content`）。それ以外を渡すと終了コード 2。PNG の存在は `e032_check.ts` が見る。
 
 | rule | 違反条件 |
 | --- | --- |
