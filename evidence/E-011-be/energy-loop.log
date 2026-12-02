@@ -1,0 +1,11 @@
+Applying migration 20261202130000_e011_schedule.sql...
+Applying migration 20261202130100_e011_edit.sql...
+Applying migration 20261202130200_e011_today.sql...
+Target: local stack (127.0.0.1:54322)
+psql:/private/tmp/claude-501/-Users-user-orca-workspaces-stamp-cruise-e-011-be-qa/53147eea-390f-4ac0-bc5e-9ea9cd421b0d/scratchpad/energy/energy-loop.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/private/tmp/claude-501/-Users-user-orca-workspaces-stamp-cruise-e-011-be-qa/53147eea-390f-4ac0-bc5e-9ea9cd421b0d/scratchpad/energy/energy-loop.sql .. ok
+All tests successful.
+Files=1, Tests=5,  0 wallclock secs ( 0.01 usr  0.00 sys +  0.01 cusr  0.00 csys =  0.02 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v3.4.0)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli

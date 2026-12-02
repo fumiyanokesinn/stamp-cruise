@@ -12,3 +12,4 @@
 8. **HTTP の確認では、へんしゅう家族に 1 件だけ作り、すぐアーカイブした**。最後に `make verify-db`（DB の作り直し）で消した。
 9. **本番に古い形の行があるか（D-145 の条件）は、QA では未確認**。本番には接続していない。実装 PM の progress に記述はあるが、判定の根拠にしない（C-13）。出荷の前に PMO が確かめる。
 10. **元の状態の検証は、後から流した**（C-20）。最初の `make verify-db`（14:44）には、書きかけの QA のテスト E-011_create.sql が混ざっていた。失敗はその 1 ファイルだけ。このため、abf31d50 だけの状態で verify-db と verify-static を流し直した（verify-db-baseline.log・verify-static-baseline.log）。
+11. **E-011_cases.sql は単独では流せない**。例の表の JSON を `../database/` から読むため、`make verify-db` で流すか、`supabase/tests/database/` のファイルと一緒に流す。JSON を読めないと cast のエラーで落ちる。
