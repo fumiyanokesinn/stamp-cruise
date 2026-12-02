@@ -648,3 +648,39 @@ Deno.test("progress 未検査の行は --progress なしでだけ出る", async 
   const withP = await run();
   ok(!withP.info.some((l) => l.includes("未検査")));
 });
+
+Deno.test("progress-rows: ちょうど 100 行（26 採用＋74 不採用）は PASS", async () => {
+  const r = await run(async (f) => {
+    const rows: string[] = [];
+    const ledger: string[] = [];
+    for (let i = 0; i < 74; i++) {
+      const t = "2026-12-02T01:00:00Z";
+      rows.push(
+        `| ${
+          100 + i
+        } | x${i} | ${t} | creature/aquaris-fish | 不採用 | 0.3 | 0.05 |`,
+      );
+      for (
+        const [state, usd] of [["reserved", 0.3], ["settled", 0.05]] as const
+      ) {
+        ledger.push(JSON.stringify({
+          at: t,
+          call: `x${i}`,
+          service: "openai-image",
+          usd,
+          state,
+          rc: state === "settled" ? 0 : null,
+        }));
+      }
+    }
+    const text = await Deno.readTextFile(f.progress);
+    await Deno.writeTextFile(
+      f.progress,
+      text.replace("\n\n## 次の節", `\n${rows.join("\n")}\n\n## 次の節`),
+    );
+    const old = await Deno.readTextFile(f.ledger);
+    await Deno.writeTextFile(f.ledger, old + ledger.join("\n") + "\n");
+  });
+  equal(r.violations, []);
+  ok(r.info.some((l) => l.includes("rows=100 (limit 100)")));
+});
