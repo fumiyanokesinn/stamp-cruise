@@ -11,7 +11,7 @@ final class HomeStoreTests: XCTestCase {
     private let failures: [HomeGatewayError] = [.transport, .server(code: "SC001"), .server(code: nil)]
 
     private func makeStore(_ gateway: MockHomeGateway, _ ids: ClientIdSource = ClientIdSource()) -> HomeStore {
-        HomeStore(gateway: gateway, makeClientId: { ids.make() })
+        HomeStore(gateway: gateway, makeClientId: { ids.make() }, now: { Seed.beforeDayStart })
     }
 
     private func allStates(_ store: HomeStore) -> [SlotKey: SlotState] {

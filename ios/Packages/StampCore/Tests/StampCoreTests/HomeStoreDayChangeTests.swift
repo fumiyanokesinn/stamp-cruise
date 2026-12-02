@@ -10,7 +10,7 @@ final class HomeStoreDayChangeTests: XCTestCase {
     private let tomorrow = FamilyDay(isoDate: "2026-12-02")!
 
     private func makeStore(_ gateway: MockHomeGateway, _ ids: ClientIdSource = ClientIdSource()) -> HomeStore {
-        HomeStore(gateway: gateway, makeClientId: { ids.make() })
+        HomeStore(gateway: gateway, makeClientId: { ids.make() }, now: { Seed.beforeDayStart })
     }
 
     func testLoadOfNewDayDiscardsPendingClientId() async {

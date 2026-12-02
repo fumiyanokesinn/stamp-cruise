@@ -60,6 +60,16 @@ struct SupabaseHomeGateway: HomeGateway {
             throw HomeGatewayError.server(code: nil)
         }
 
+        let families: [FamilyRow] = try await client
+            .from("families")
+            .select("id,timezone,day_start_hour")
+            .eq("id", value: familyId)
+            .execute()
+            .value
+        guard let family = families.first else {
+            throw HomeGatewayError.server(code: nil)
+        }
+
         let isoDate: String = try await client
             .rpc("family_today", params: FamilyTodayParams(familyId: familyId))
             .execute()
@@ -93,7 +103,9 @@ struct SupabaseHomeGateway: HomeGateway {
             members: members.filter { $0.familyId == familyId }.map(\.record),
             routines: routines.map(\.record),
             assignees: assignees.map(\.record),
-            stamps: stamps.map(\.record)
+            stamps: stamps.map(\.record),
+            timeZoneIdentifier: family.timezone,
+            dayStartHour: family.dayStartHour
         )
     }
 }
@@ -142,6 +154,16 @@ private struct MemberRow: Decodable {
 
     var record: MemberRecord {
         MemberRecord(id: id, userId: userId, displayName: displayName, role: role, createdAt: createdAt)
+    }
+}
+
+private struct FamilyRow: Decodable {
+    let timezone: String
+    let dayStartHour: Int
+
+    enum CodingKeys: String, CodingKey {
+        case timezone
+        case dayStartHour = "day_start_hour"
     }
 }
 

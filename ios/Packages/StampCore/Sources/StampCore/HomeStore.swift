@@ -22,6 +22,8 @@ public final class HomeStore {
     public private(set) var today: FamilyDay?
     /// 押印失敗の短い案内
     public private(set) var notice: String?
+    /// 家族の次の日付の変わり目（load・refresh の成功で更新）
+    public private(set) var nextDayStart: Date?
 
     private var stamped: Set<SlotKey> = []
     private var sending: Set<SlotKey> = []
@@ -30,10 +32,16 @@ public final class HomeStore {
 
     private let gateway: any HomeGateway
     private let makeClientId: @Sendable () -> UUID
+    private let now: @Sendable () -> Date
 
-    public init(gateway: some HomeGateway, makeClientId: @escaping @Sendable () -> UUID = UUID.init) {
+    public init(
+        gateway: some HomeGateway,
+        makeClientId: @escaping @Sendable () -> UUID = UUID.init,
+        now: @escaping @Sendable () -> Date = Date.init
+    ) {
         self.gateway = gateway
         self.makeClientId = makeClientId
+        self.now = now
     }
 
     public func slotState(_ key: SlotKey) -> SlotState {
@@ -45,27 +53,54 @@ public final class HomeStore {
         phase = .loading
         notice = nil
         do {
-            let data = try await gateway.loadHome()
-            let snapshot = HomeSnapshot.build(from: data)
-            // 前の日の client_id を新しい日に送ると client_id_conflict になる
-            if data.today != today {
-                pendingClientIds = [:]
-            }
-            today = data.today
-            stamped = Set(
-                data.stamps
-                    .filter { $0.date == data.today.isoDate }
-                    .map { SlotKey(routineId: $0.routineId, memberId: $0.memberId) }
-            )
-            phase = snapshot.rows.isEmpty ? .empty(data.today) : .loaded(snapshot)
+            apply(try await gateway.loadHome())
         } catch {
             phase = .offline
         }
     }
 
+    /// 表示を変えずに今日の一覧を読み直す（.loading を挟まない）。
+    /// 失敗しても表示はそのまま。ただし日付の変わり目を過ぎていたら、古い一覧を見せ続けないよう .offline にする
+    public func refresh() async {
+        do {
+            apply(try await gateway.loadHome())
+        } catch {
+            if isPastDayStart {
+                phase = .offline
+            }
+        }
+    }
+
+    private var isPastDayStart: Bool {
+        guard let nextDayStart else { return false }
+        return now() >= nextDayStart
+    }
+
+    private func apply(_ data: HomeData) {
+        let snapshot = HomeSnapshot.build(from: data)
+        // 前の日の client_id を新しい日に送ると client_id_conflict になる
+        if data.today != today {
+            pendingClientIds = [:]
+        }
+        today = data.today
+        nextDayStart = data.today.nextStart(
+            timeZoneIdentifier: data.timeZoneIdentifier, dayStartHour: data.dayStartHour
+        )
+        stamped = Set(
+            data.stamps
+                .filter { $0.date == data.today.isoDate }
+                .map { SlotKey(routineId: $0.routineId, memberId: $0.memberId) }
+        )
+        phase = snapshot.rows.isEmpty ? .empty(data.today) : .loaded(snapshot)
+    }
+
     public func tap(_ key: SlotKey) async {
+        // 家族の日付が変わっているかもしれない間は、前の日の「押印済み」を信じず、送る前に読み直して判定し直す
+        if isPastDayStart {
+            await refresh()
+        }
         guard let date = today, slotState(key) == .unstamped else { return }
-        // 連打を防ぐため、最初の await より前に sending にする
+        // 連打を防ぐため、判定してから sending にするまでに await を挟まない
         sending.insert(key)
         defer { sending.remove(key) }
         notice = nil

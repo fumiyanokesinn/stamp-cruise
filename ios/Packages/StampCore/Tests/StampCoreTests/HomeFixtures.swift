@@ -16,6 +16,8 @@ enum Seed {
     static let book = id(3, 4)
 
     static let today = FamilyDay(isoDate: "2026-12-01")!
+    /// today の日中（Asia/Tokyo 12:00）。日付の変わり目（12-02 04:00）より前に固定し、実際の時計に依らないようにする
+    static let beforeDayStart = Date(timeIntervalSince1970: 1_796_094_000)
 
     static func member(_ id: UUID, _ name: String, createdAt: TimeInterval) -> MemberRecord {
         MemberRecord(
@@ -55,8 +57,13 @@ enum Seed {
         members: [MemberRecord] = members,
         routines: [RoutineRecord] = routines,
         assignees: [AssigneeRecord] = assignees,
-        stamps: [StampRecord] = []
+        stamps: [StampRecord] = [],
+        timeZoneIdentifier: String = "Asia/Tokyo",
+        dayStartHour: Int = 4
     ) -> HomeData {
-        HomeData(today: today, members: members, routines: routines, assignees: assignees, stamps: stamps)
+        HomeData(
+            today: today, members: members, routines: routines, assignees: assignees, stamps: stamps,
+            timeZoneIdentifier: timeZoneIdentifier, dayStartHour: dayStartHour
+        )
     }
 }
