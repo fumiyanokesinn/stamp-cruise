@@ -697,6 +697,8 @@ def ts(minutes):  # until からの相対分
 n = [0]; err = []
 stub = base / "stub"; stub.mkdir(parents=True)
 (stub / "python3").write_text("#!/bin/sh\nexit 127\n"); (stub / "python3").chmod(0o755)
+stub1 = base / "stub1"; stub1.mkdir(parents=True)
+(stub1 / "python3").write_text("#!/bin/sh\nexit 1\n"); (stub1 / "python3").chmod(0o755)
 def run(claude=None, codex=None, last=None, now="2026-12-02T10:30:00Z", nolast=False, path=None):
     # claude: [(cwd 末尾名, 行のリスト | 生テキスト)]  codex: [(cwd 末尾名, 行のリスト)]
     n[0] += 1
@@ -751,6 +753,7 @@ cases = [
     ("2 件目の user にだけ Role: pdm", run([("stamp-cruise", [{"type": "user", "cwd": "/w/stamp-cruise", "message": {"content": "hello"}}, {"type": "user", "message": {"content": "Role: pdm"}}, {"type": "assistant", "timestamp": ts(5)}])]), 1),
     ("last.json が無い", run([("e-002-be", meta)], nolast=True), 0),
     ("python3 が起動できない", run([("e-002-be", meta)], path=str(stub)), 0),
+    ("python3 が終了コード 1", run([("e-002-be", meta)], path=str(stub1)), 0),
     ("他リポの cwd の Claude", run([("e-002-be", [{"type": "assistant", "cwd": "/w/other/e-1", "timestamp": ts(5)}])]), 1),
     ("壊れた last.json", run([("e-002-be", meta)], last="{broken"), 0),
     ("until の無い last.json", run([("e-002-be", meta)], last="{}"), 0),
@@ -764,6 +767,7 @@ rs = [
     ("reason heartbeat", reason(lambda: run(now=ts(180))), "reason=heartbeat"),
     ("reason product", reason(lambda: run([asst("e-002-be")])), "reason=product file=s0.jsonl"),
     ("reason python 起動不可", reason(lambda: run([("e-002-be", meta)], path=str(stub))), "reason=error rc=127"),
+    ("reason python 終了コード 1", reason(lambda: run([("e-002-be", meta)], path=str(stub1))), "reason=error rc=1"),
     ("reason error", reason(lambda: run(last=json.dumps({"until": 5}))), "reason=error ValueError"),
 ]
 cases += [(c, got, want) for c, got, want in rs]
