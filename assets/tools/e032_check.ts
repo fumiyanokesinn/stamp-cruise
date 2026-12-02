@@ -63,7 +63,8 @@ const HEADER = [
   "reserved usd",
   "settled usd",
 ];
-// E-030 acceptance の MUST と、雛形に必ずある短い語句
+// 出どころ: E-030 acceptance の MUST（creature・background）と、E-032 受入条件 2（D-065 の 1 枚 1 場面など）。
+// 現行の雛形と 26 個の sidecar の prompt に実在する短い語句だけを置く
 const MUST: Record<KindName, string[]> = {
   creature: [
     "実在の生物",
@@ -83,11 +84,15 @@ const MUST: Record<KindName, string[]> = {
     "ゴールド",
     "紫",
     "柔らかい発光",
+    "場面・色味・明るさは上の 1 つだけに従い",
     "画像の中に文字・ロゴを入れない",
   ],
   planet: [
     "ガラス玉",
     "発光は球体の内側だけ",
+    "既存作品に似せない",
+    "リング・衛星・ハミー・生物を入れない",
+    "背景は透過にする",
     "画像の中に文字・ロゴを入れない",
   ],
 };

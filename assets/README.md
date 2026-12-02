@@ -250,7 +250,7 @@ E-032 の素材一式（生物 18・惑星 3・背景 5）を検査する（D-40
 deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets <dir>] [--progress <E-032.progress.md>] [--ledger <ai-ledger.jsonl 形式のファイル>]
 ```
 
-終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。どちらも渡さないと「progress 未検査（--progress と --ledger なし）」の行を出して、生成の記録は見ない。
+終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`file-set` が見るのは creature・background・planet の置き場だけで、それ以外の kind のフォルダ（`hammy`・`trial-` のほか新しい kind）は見ない。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。どちらも渡さないと「progress 未検査（--progress と --ledger なし）」の行を出して、生成の記録は見ない。
 
 | rule | 違反条件 |
 | --- | --- |

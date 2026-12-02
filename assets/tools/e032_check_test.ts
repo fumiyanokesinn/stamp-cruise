@@ -5,7 +5,6 @@ import { checkE032, NAMES } from "./e032_check.ts";
 import { encodePng } from "./lib/png.ts";
 
 const cli = fileURLToPath(new URL("./e032_check.ts", import.meta.url));
-const repoPrompts = fileURLToPath(new URL("../prompts", import.meta.url));
 const decoder = new TextDecoder();
 const kinds = Object.keys(NAMES) as (keyof typeof NAMES)[];
 const FRONT = [
@@ -14,6 +13,16 @@ const FRONT = [
   "bubbleleaf-comb-jelly",
   "bubbleleaf-siphonophore",
 ];
+// repo の雛形に依存しない固定の文（検査の必須の語句＋向きの語）。repo の実物は acceptance 側が見る。
+const BASE: Record<keyof typeof NAMES, string> = {
+  creature:
+    "実在の生物。自然な骨格・目・口・比率。キャラクター化しない。既存作品に似せない。グロテスク・リアルすぎる質感は避ける。発光は被写体の内側だけ。画像の中に文字・ロゴを入れない。",
+  background:
+    "深いネイビー〜群青。真っ黒にはしない。シアン。ゴールド。紫。柔らかい発光。場面・色味・明るさは上の 1 つだけに従い描く。画像の中に文字・ロゴを入れない。",
+  planet:
+    "ガラス玉のように光る球体。発光は球体の内側だけ。既存作品に似せない。リング・衛星・ハミー・生物を入れない。背景は透過にする。画像の中に文字・ロゴを入れない。",
+};
+
 type Fixture = {
   dir: string;
   prompts: string;
@@ -24,14 +33,6 @@ type Sidecar = Record<string, unknown>;
 
 let tinyPng: Uint8Array | undefined;
 
-async function makePrompts(): Promise<string> {
-  const dir = await Deno.makeTempDir();
-  for (const k of ["creature", "background", "planet"]) {
-    await Deno.copyFile(join(repoPrompts, `${k}.txt`), join(dir, `${k}.txt`));
-  }
-  return dir;
-}
-
 function direction(name: string): string {
   if (FRONT.includes(name)) return "正面を向き、上が頭";
   if (name === "aquaris-garden-eel") return "砂から体を出す";
@@ -41,18 +42,12 @@ function direction(name: string): string {
 function sidecar(
   kind: string,
   name: string,
-  tpl: string,
   templateId: string,
 ): Sidecar {
-  const t = tpl.split("\n");
-  const body = t.slice(t.indexOf("---") + 1).join("\n").replaceAll(
-    "{{subject}}",
-    name,
-  );
   return {
     kind,
     name,
-    prompt: `${body}\n題材：${name}\n${
+    prompt: `${BASE[kind as keyof typeof BASE]}\n題材：${name}\n${
       kind === "creature" ? direction(name) : ""
     }`,
     template_id: templateId,
@@ -72,14 +67,13 @@ async function build(
 ): Promise<Fixture> {
   tinyPng ??= await encodePng(1, 1, new Uint8Array([255, 255, 255, 255]));
   const dir = await Deno.makeTempDir();
-  const prompts = await makePrompts();
+  const prompts = await Deno.makeTempDir(); // 雛形を書き換えるテスト用の置き場（検査は読まない）
   const rows: string[] = [];
   const ledger: string[] = [];
   let n = 0;
   for (const kind of kinds) {
     await Deno.mkdir(join(dir, `source/${kind}`), { recursive: true });
     await Deno.mkdir(join(dir, `export/${kind}`), { recursive: true });
-    const tpl = await Deno.readTextFile(join(prompts, `${kind}.txt`));
     const id = kind === "planet"
       ? "planet-v1"
       : kind === "creature"
@@ -90,7 +84,7 @@ async function build(
       await Deno.writeFile(join(dir, `export/${kind}/${name}.png`), tinyPng);
       await Deno.writeTextFile(
         join(dir, `source/${kind}/${name}.json`),
-        JSON.stringify(sidecar(kind, name, tpl, id)),
+        JSON.stringify(sidecar(kind, name, id)),
       );
       n++;
       const t = `2026-12-02T00:00:${String(n).padStart(2, "0")}Z`;
@@ -392,21 +386,27 @@ Deno.test("sidecar-prompt: 雛形行・必須語・向きの欠落", async () =>
   }
 });
 
-Deno.test("sidecar-prompt: 雛形に 1 文足して creature-v3 にしても PASS", async () => {
-  const r = await run(async (f) => {
-    const path = join(f.prompts, "creature.txt");
-    const text = (await Deno.readTextFile(path))
-      .replace("id: creature-v2", "id: creature-v3") +
-      "新しく足した 1 文。\n";
-    await Deno.writeTextFile(path, text);
-    for (const name of NAMES.creature) {
-      await Deno.writeTextFile(
-        join(f.dir, `source/creature/${name}.json`),
-        JSON.stringify(sidecar("creature", name, text, "creature-v3")),
-      );
-    }
-  });
-  equal(r.violations, []);
+Deno.test("sidecar-prompt: 雛形ファイルを読まない（雛形を書き換えても結果が同じ）", async () => {
+  const f = await build();
+  try {
+    const opts = { assets: f.dir, progress: f.progress, ledger: f.ledger };
+    const before = await checkE032(opts);
+    equal(before.violations, []);
+    // creature.txt に 1 文足して id を creature-v3 にした版。sidecar は creature-v2 のまま。
+    const tpl = `id: creature-v3\n---\n${BASE.creature}\n新しく足した 1 文。\n`;
+    await Deno.writeTextFile(join(f.prompts, "creature.txt"), tpl);
+    const withPrompts = { ...opts, prompts: f.prompts } as typeof opts;
+    const after = await checkE032(withPrompts);
+    equal(after.violations, []);
+    equal(after.info, before.info);
+    const id = JSON.parse(
+      await Deno.readTextFile(join(f.dir, "source/creature/aquaris-fish.json")),
+    ).template_id;
+    equal(id, "creature-v2");
+  } finally {
+    await Deno.remove(f.dir, { recursive: true });
+    await Deno.remove(f.prompts, { recursive: true });
+  }
 });
 
 Deno.test("file-set: 3 kind 以外の kind フォルダ（decoration）は見ない", async () => {
@@ -697,4 +697,26 @@ Deno.test("progress-rows: ちょうど 100 行（26 採用＋74 不採用）は 
   });
   equal(r.violations, []);
   ok(r.info.some((l) => l.includes("rows=100 (limit 100)")));
+});
+
+Deno.test("sidecar-prompt: 1 枚 1 場面などの必須の語句の欠落は NG", async () => {
+  const cases: [string, string][] = [
+    ["background/space", "場面・色味・明るさは上の 1 つだけに従い"],
+    ["planet/aquaris", "リング・衛星・ハミー・生物を入れない"],
+    ["planet/aquaris", "背景は透過にする"],
+    ["planet/aquaris", "既存作品に似せない"],
+  ];
+  for (const [target, word] of cases) {
+    const r = await expectRule(
+      (f) =>
+        editSidecar(f, target, (s) => {
+          s.prompt = (s.prompt as string).replace(word, "");
+        }),
+      "sidecar-prompt",
+      target,
+    ).catch((e) => {
+      throw new Error(`${target} ${word}: ${e.message}`);
+    });
+    ok(r.violations.some((v) => v.message.includes(word)));
+  }
 });
