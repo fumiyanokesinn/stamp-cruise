@@ -8,6 +8,9 @@ struct RoutineCustomRepeatView: View {
 
     @State private var draft: RoutineCustomDraft
     @ScaledMetric(relativeTo: .body) private var circleSize: CGFloat = 46
+    /// 曜日の丸。7 個を幅 320pt に 1 行で並べるため 40pt（7×40=280）。押せる高さは 44pt 以上
+    @ScaledMetric(relativeTo: .body) private var weekdaySize: CGFloat = 40
+    @ScaledMetric(relativeTo: .body) private var weekdayTapHeight: CGFloat = 44
 
     init(store: RoutineEditorStore, onClose: @escaping () -> Void) {
         self.store = store
@@ -134,9 +137,17 @@ struct RoutineCustomRepeatView: View {
                 RoutineEditorKit.Row(showsDivider: false) {
                     VStack(alignment: .leading, spacing: 10) {
                         heading("曜日（複数えらべる）")
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: circleSize), spacing: 8)], spacing: 8) {
-                            ForEach(RoutineWeekday.displayOrder, id: \.rawValue) { weekday in
-                                weekdayCircle(weekday)
+                        // 7 個が入る幅なら 1 行。文字が大きく入らないときだけ折り返す
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 0) {
+                                ForEach(RoutineWeekday.displayOrder, id: \.rawValue) { weekday in
+                                    weekdayCircle(weekday)
+                                }
+                            }
+                            LazyVGrid(columns: [GridItem(.adaptive(minimum: weekdaySize), spacing: 0)], spacing: 0) {
+                                ForEach(RoutineWeekday.displayOrder, id: \.rawValue) { weekday in
+                                    weekdayCircle(weekday)
+                                }
                             }
                         }
                         if let guidance, rule.validate() == .weekdays { note(guidance) }
@@ -173,9 +184,11 @@ struct RoutineCustomRepeatView: View {
             Text(weekday.symbol)
                 .font(Theme.font(.body))
                 .foregroundStyle(isSelected ? Theme.choiceFill : .white)
-                .frame(width: circleSize, height: circleSize)
+                .frame(width: weekdaySize, height: weekdaySize)
                 .background { if isSelected { Circle().fill(Theme.cyan) } }
                 .overlay { Circle().strokeBorder(Theme.cyan, lineWidth: 1) }
+                .frame(minWidth: weekdaySize, maxWidth: .infinity, minHeight: weekdayTapHeight)
+                .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(weekday.title)
