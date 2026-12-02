@@ -95,15 +95,15 @@ final class HomeUITests: XCTestCase {
         assertOffline(app)
     }
 
-    // MARK: - 受入 9（未ログイン）
+    // MARK: - 設定がまだ（D-123・D-307）
 
-    func testLaunchWithoutCredentialsShowsSignInPending() {
+    func testLaunchWithoutCredentialsShowsNotConfigured() {
         let app = XCUIApplication()
         app.launch()
 
-        let pending = element("home.signInPending", in: app)
-        XCTAssertTrue(pending.waitForExistence(timeout: timeout), "未ログインの文言が出ない")
-        XCTAssertEqual(pending.label, HomeText.signInPending)
+        let message = element("owner.missingMessage", in: app)
+        XCTAssertTrue(message.waitForExistence(timeout: timeout), "「設定がまだ」の文言が出ない")
+        XCTAssertEqual(message.label, OwnerText.notConfigured)
 
         let appName = app.staticTexts[AppIdentity.displayName]
         XCTAssertTrue(appName.waitForExistence(timeout: timeout), "アプリ名が出ない")

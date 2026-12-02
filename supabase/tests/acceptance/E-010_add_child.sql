@@ -83,6 +83,11 @@ insert into public.routines (id, family_id, title, icon, sort_order) values
   ('ac010300-0000-4000-8000-00000000ac01', 'ac010000-0000-4000-8000-00000000ac0a', 'QA kid r', 'book', 1);
 insert into public.routine_assignees (family_id, routine_id, member_id) values
   ('ac010000-0000-4000-8000-00000000ac0a', 'ac010300-0000-4000-8000-00000000ac01', current_setting('t.kid')::uuid);
+-- E-012-be-1: 押される子どもが全達成にならないよう、まだ押さない今日のやることを足す
+insert into public.routines (id, family_id, title, icon, sort_order) values
+  ('ac010300-0000-4000-8000-00000000ac02', 'ac010000-0000-4000-8000-00000000ac0a', 'QA kid r unstamped', 'book', 2);
+insert into public.routine_assignees (family_id, routine_id, member_id) values
+  ('ac010000-0000-4000-8000-00000000ac0a', 'ac010300-0000-4000-8000-00000000ac02', current_setting('t.kid')::uuid);
 select pg_temp.as_user('ac010100-0000-4000-8000-00000000aca2');
 set local role authenticated;
 select set_config('t.s', (public.stamp('ac010300-0000-4000-8000-00000000ac01', current_setting('t.kid')::uuid,

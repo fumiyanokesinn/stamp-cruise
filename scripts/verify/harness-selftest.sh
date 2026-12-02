@@ -159,6 +159,56 @@ expect_pmo allow "scripts/release/ship.sh E-001 epic/E-001"
 expect_pmo allow "scripts/release/ship.sh E-001 epic/E-001${NL}"   # 末尾だけの改行は落とす
 expect_pmo allow "./scripts/pmo/approve.sh E-001 abc merge"
 expect block "scripts/release/ship.sh E-001 epic/E-001"
+# git commit の -n（H-092）。止まる: ふつうの打ち方の各形（結合形・つないだ 2 つ目以降・前置き・git -C・改行・heredoc の前の -n）
+for ex in \
+  "git commit -n -m x" "git commit -an -m x" "git commit -nm x" "git commit -m x -n" "git commit -a -n" "git commit -m x --amend -n" \
+  "git add . && git commit -n -m x" "git add .; git commit -n -m x" "git add . || git commit -n -m x" "git status | git commit -n -m x" \
+  "git add .${NL}git commit -n -m x" "(git commit -n -m x)" 'echo $(git commit -n -m x)' \
+  "env FOO=1 git commit -n -m x" "time git commit -n -m x" "sudo git commit -n -m x" "/usr/bin/git commit -n -m x" \
+  "git -C . commit -n -m x" "git -c user.name=x commit -n -m x" "git --no-pager commit -n -m x" \
+  "git commit -n -F - <<EOF${NL}fix: x${NL}EOF"; do
+  expect block "$ex"
+done
+# 通る: 文や値の中の -n・-- より後ろ・commit 以外・echo/printf/grep の引数・heredoc で渡す文・shlex で分けられない形（守るだけの検査）
+for ex in \
+  "git commit -m x" "git commit -am x" "git commit -m 'fix: -n option'" "git commit -m '-n'" 'git commit -m "feat: x; git commit -n"' \
+  "git commit -m x -- -n" "git commit -uno -m x" "git commit --amend --no-edit" \
+  "git log -n 3" "git push -n origin x" "git status -sn" "git add . && git log -n 3" \
+  "echo git commit -n" "printf 'git commit -n\\n'" "grep git commit -n" \
+  "git commit -F - <<'EOF'${NL}fix: x -n it's${NL}git commit -n -m y${NL}EOF" "cat <<EOF${NL}git commit -n${NL}EOF" "git commit -m 'unterminated"; do
+  expect allow "$ex"
+done
+expect_msg "打ち直さず" "git commit -n -m x"
+expect_msg "コミットの文が長ければ -F" "git add scripts/pmo/x.sh${NL}git push -f"
+# hook の入力が読めない・command が文字列でない（stdin。HOME は一時。拒否の文に入力の中身を出さない）
+expect_stdin() {  # $1=block|allow $2=stdin に流す文字列
+  err=$(printf '%s' "$2" | HOME="$PH" python3 "$G" 2>&1 >/dev/null); rc=$?
+  if [ "$1" = block ]; then
+    { [ $rc = 2 ] && [[ "$err" != *"$MARK"* ]] && [[ "$err" == *"打ち直さず"* ]]; } || { echo "  NG guard/stdin (block, rc=$rc): $2"; fail=1; }
+  else
+    [ $rc = 0 ] || { echo "  NG guard/stdin (allow, rc=$rc): $2"; fail=1; }
+  fi
+}
+for inp in "" "not json $MARK" "[]" "{}" '{"tool_input":{}}' '{"tool_input":null}' '{"tool_input":{"command":null}}' \
+  '{"tool_input":{"command":["git","status"]}}' "{\"tool_input\":{\"command\":123,\"x\":\"$MARK\"}}"; do
+  expect_stdin block "$inp"
+done
+expect_stdin allow "{\"tool_input\":{\"command\":\"git status\"},\"cwd\":\"$T\"}"
+expect_stdin allow '{"tool_input":{"command":""}}'
+expect_json block "git commit -n -m x" "$T"
+expect_json allow "git commit -m x" "$T"
+# 長い入力は 5 秒以内に終わる（$1=期待する終了コード $2=stdin を作る Python 式）
+expect_fast() {
+  got=$(python3 -I -c 'import json,os,subprocess,sys
+try: print(subprocess.run([sys.executable,sys.argv[1]],input=eval(sys.argv[2]).encode(),capture_output=True,timeout=5,env=dict(os.environ,HOME=sys.argv[3])).returncode)
+except subprocess.TimeoutExpired: print("timeout")' "$G" "$2" "$PH")
+  [ "$got" = "$1" ] || { echo "  NG guard/long (期待 rc=$1, 結果 $got): $2"; fail=1; }
+}
+expect_fast 2 '"x"*5000000'
+expect_fast 0 'json.dumps({"tool_input":{"command":"git commit -m x "+"a "*400000}})'
+expect_fast 2 'json.dumps({"tool_input":{"command":"git commit -n -m x "+"a "*400000}})'
+expect_fast 0 'json.dumps({"tool_input":{"command":"git commit -m \"" + "a"*100000 + "\""}})'
+expect_fast 2 'json.dumps({"tool_input":{"command":"git commit -m \"" + "a"*100000 + "\" -n"}})'
 # 止まる（オプション）
 for ex in \
   "git -c x=y add scripts/pmo/x.sh" "git -C . add scripts/pmo/x.sh" "git --exec-path=x add scripts/pmo/x.sh" "FOO=1 git add scripts/pmo/x.sh" \

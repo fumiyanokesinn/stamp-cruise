@@ -14,8 +14,8 @@ struct HomeScreen: View {
                     await session.start()
                 }
             }
-            // 日付の変わり目の見張り。画面にいる間だけ動き、変わり目が更新されたら張り直す
-            .task(id: session.store.nextDayStart) {
+            // 日付の変わり目の見張り。画面にいる間だけ動き、変わり目かサインインの状態が変わったら張り直す
+            .task(id: session.watchKey) {
                 await session.watchDayChange()
             }
             .onChange(of: scenePhase) { _, phase in
@@ -26,6 +26,17 @@ struct HomeScreen: View {
     }
 
     @ViewBuilder private var content: some View {
+        if session.signInState == .rejected {
+            // D-307 (1): 選択は消さず、ホームの通信失敗と同じ形で owner.message と「もう一度」を出す
+            OfflineView(message: OwnerText.rejected, messageID: "owner.message") {
+                Task { await session.start() }
+            }
+        } else {
+            phaseContent
+        }
+    }
+
+    @ViewBuilder private var phaseContent: some View {
         switch session.phase {
         case .loading:
             ProgressView()
@@ -33,7 +44,7 @@ struct HomeScreen: View {
                 .tint(Theme.cyan)
                 .accessibilityIdentifier("home.loading")
         case .offline:
-            OfflineView {
+            OfflineView(message: HomeText.offline, messageID: "home.offlineMessage") {
                 Task { await session.start() }
             }
         case .loaded(let snapshot):
@@ -54,7 +65,7 @@ struct HomeScreen: View {
         case .empty(let today):
             HomeDayView(today: today) {
                 Text(HomeText.empty)
-                    .font(.system(.body, design: .rounded, weight: .semibold))
+                    .font(Theme.font(.body))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .accessibilityIdentifier("home.emptyMessage")
@@ -75,28 +86,31 @@ private struct HomeDayView<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                HStack(spacing: 8) {
+                IconHeading {
                     Image(systemName: "calendar")
-                        .fontWeight(.regular)
+                        .font(Theme.iconFont(.title2))
                         .foregroundStyle(Theme.cyan)
                         .accessibilityHidden(true)
+                } title: {
                     Text(today.heading)
+                        .font(Theme.font(.title2))
                         .accessibilityIdentifier("home.dateHeading")
                 }
-                .font(.system(.title2, design: .rounded, weight: .bold))
                 .foregroundStyle(.white)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
+                    IconHeading {
                         Image(systemName: "checkmark.square")
+                            .font(Theme.iconFont(.headline, weight: .bold))
                             .foregroundStyle(Theme.cyan)
                             .accessibilityHidden(true)
+                    } title: {
                         Text(HomeText.sectionTitle)
+                            .font(Theme.font(.headline))
                             .foregroundStyle(.white)
                             .accessibilityAddTraits(.isHeader)
                             .accessibilityIdentifier("home.sectionTitle")
                     }
-                    .font(.system(.headline, design: .rounded, weight: .bold))
 
                     content
                 }
@@ -110,17 +124,25 @@ private struct HomeDayView<Content: View>: View {
 }
 
 private struct OfflineView: View {
+    let message: String
+    let messageID: String
     let retry: () -> Void
 
     var body: some View {
+        CenteredScroll { panel }
+    }
+
+    private var panel: some View {
         VStack(spacing: 20) {
-            SentenceText(HomeText.offline)
+            SentenceText(message)
+                .font(Theme.font(.body))
                 .foregroundStyle(.white)
-                .accessibilityIdentifier("home.offlineMessage")
+                .accessibilityIdentifier(messageID)
 
             Button(action: retry) {
+                // 「もう一度」は見出しではないので Bold（大きさは headline と同じ 17pt）
                 Text(HomeText.retry)
-                    .font(.system(.headline, design: .rounded, weight: .bold))
+                    .font(Theme.font(.body))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 24)
                     .frame(minWidth: 180, minHeight: 48)
@@ -140,28 +162,13 @@ private struct OfflineView: View {
     }
 }
 
-/// 語の途中で折り返さないよう「。」で改行して見せる。読み上げと label は元の文言のまま。
-private struct SentenceText: View {
-    let text: String
-
-    init(_ text: String) {
-        self.text = text
-    }
-
-    var body: some View {
-        Text(text.replacingOccurrences(of: "。", with: "。\n"))
-            .multilineTextAlignment(.center)
-            .accessibilityLabel(text)
-    }
-}
-
 /// 押印失敗の短い案内。警告の色やアイコンは使わない（D-026）。
 private struct StampNoticeView: View {
     let text: String
 
     var body: some View {
         SentenceText(text)
-            .font(.system(.subheadline, design: .rounded, weight: .medium))
+            .font(Theme.font(.subheadline))
             .foregroundStyle(.white)
             .accessibilityIdentifier("home.stampNotice")
             .padding(.horizontal, 18)

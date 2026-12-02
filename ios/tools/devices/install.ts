@@ -1,6 +1,7 @@
 // 使える iPhone に Release ビルドを入れ、署名の期限を記録する（D-300・D-301）
 // 画面に出すのはここと lib で組み立てた行だけ（失敗の文は stderr、ほかは stdout）。外部コマンドの出力はログのファイルにだけ書く。
 
+import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -31,6 +32,10 @@ const NO_DEVICE =
 const TRUST =
   "端末の設定 → 一般 → VPN とデバイス管理 で開発元を信頼してから起動してください";
 
+// 案内の文は D-307 (3)
+const NO_ACCOUNTS =
+  "ios/accounts.local.json がありません。アカウントのファイル（ios/accounts.local.json）を用意してからもう一度";
+
 type Env = Record<string, string | undefined>;
 
 type Options = {
@@ -56,6 +61,12 @@ export async function runInstall(opts: Options): Promise<number> {
   const teamId = loadTeamId(env, repoRoot);
   if (!teamId) {
     err(TEAM_ID_HELP);
+    return 2;
+  }
+
+  // 有無だけを見る（中身は読まない）。ビルドの前に止める（D-306）
+  if (!existsSync(join(repoRoot, "ios", "accounts.local.json"))) {
+    err(NO_ACCOUNTS);
     return 2;
   }
 

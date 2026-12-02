@@ -14,6 +14,24 @@ const NOW = new Date("2026-12-01T03:00:00Z");
 // testdata の期限は NOW の 7 日後ではない値にする（記録がプロファイル由来だと区別するため）。
 // DUE は testdata の期限（2026-12-07T18:42:00Z）の 1 日前を過ぎた時刻
 const DUE = new Date("2026-12-07T04:00:00Z");
+// 2 アカウントのファイル（D-306 (a) の書式の偽の値。有無だけ見られる）
+const ACCOUNTS = JSON.stringify({
+  supabase: { url: "https://example.invalid", publishableKey: "fake-key" },
+  adults: [
+    {
+      slot: "adult1",
+      displayName: "Fake One",
+      email: "one@example.invalid",
+      password: "fake-pass-1",
+    },
+    {
+      slot: "adult2",
+      displayName: "Fake Two",
+      email: "two@example.invalid",
+      password: "fake-pass-2",
+    },
+  ],
+});
 const NO_DEVICE =
   "iPhone が見つかりません。ケーブルか同じ Wi-Fi でつなぎ、ロックを解除してください";
 const TRUST =
@@ -58,6 +76,8 @@ async function withFixture(fn: (f: Fixture) => Promise<void>) {
     await Deno.mkdir(bin);
     await Deno.mkdir(`${root}/ios`, { recursive: true });
     await Deno.mkdir(`${tmp}/home`);
+    // 2 アカウントのファイル（有無だけ見られる。中身は読まれない）
+    await Deno.writeTextFile(`${root}/ios/accounts.local.json`, ACCOUNTS);
     const env: Record<string, string> = {
       HOME: `${tmp}/home`,
       STAMPCRUISE_STATE_DIR: state,
@@ -149,6 +169,38 @@ Deno.test("受入 2: Team ID が無ければ 2。手順を出し、何も呼ば�
       assert.ok(errors.join("\n").includes(step));
     }
     assert.deepEqual(await f.calls(), []);
+  }));
+
+Deno.test("2 アカウントのファイルが無ければ 2。案内は 1 行で、xcodegen・xcodebuild・security を呼ばない", () =>
+  withFixture(async (f) => {
+    await Deno.remove(`${f.root}/ios/accounts.local.json`);
+    const { code, lines, errors } = await f.run();
+    assert.equal(code, 2);
+    assert.deepEqual(lines, []);
+    assert.equal(errors.length, 1);
+    assert.match(
+      errors[0],
+      /^ios\/accounts\.local\.json がありません。.+もう一度$/,
+    );
+    assert.deepEqual(await f.calls(), []);
+  }));
+
+Deno.test("ファイルがあればビルドまで進み、security は Keychain の値を読まない", () =>
+  withFixture(async (f) => {
+    const { code } = await f.run();
+    assert.equal(code, 0);
+    assert.equal((await f.calls("xcodegen")).length, 1);
+    assert.equal((await f.calls("xcodebuild")).length, 1);
+    const security = await f.calls("security");
+    assert.ok(security.length > 0);
+    for (const call of security) {
+      assert.ok(
+        !call.some((a) =>
+          /^(find|add|delete)-(generic|internet)-password$/.test(a)
+        ),
+        call.join(" "),
+      );
+    }
   }));
 
 Deno.test("Team ID は ios/signing.local からも読み、xcodebuild に渡すが画面に出さない", () =>
@@ -597,8 +649,9 @@ async function entry(
   script: string,
   args: string[],
   env: Record<string, string>,
+  root = REPO,
 ) {
-  const out = await new Deno.Command(`${REPO}/ios/tools/${script}`, {
+  const out = await new Deno.Command(`${root}/ios/tools/${script}`, {
     args,
     clearEnv: true,
     env,
@@ -611,16 +664,29 @@ async function entry(
   return { code: out.code, stdout: text(out.stdout), stderr: text(out.stderr) };
 }
 
+// ios/tools を一時フォルダに写し、偽の ios/accounts.local.json を置く（本物のリポジトリにはファイルを作らない）
+async function copiedRoot(f: Fixture): Promise<string> {
+  const root = `${f.tmp}/entry-repo`;
+  await Deno.mkdir(`${root}/ios`, { recursive: true });
+  const r = await new Deno.Command("cp", {
+    args: ["-R", `${REPO}/ios/tools`, `${root}/ios/tools`],
+  }).output();
+  assert.equal(r.code, 0);
+  await Deno.writeTextFile(`${root}/ios/accounts.local.json`, ACCOUNTS);
+  return root;
+}
+
 const PATH = `${dirname(Deno.execPath())}:/usr/bin:/bin`;
 
 Deno.test("install-devices（入口）: 終了コード 0・3・4・5・64 と、stdout・stderr の出力", () =>
   withFixture(async (f) => {
+    const root = await copiedRoot(f);
     const run = (args: string[] = []) =>
       entry(f, "install-devices", args, {
         ...f.env,
         PATH,
         STAMPCRUISE_NOW: NOW.toISOString(),
-      });
+      }, root);
 
     const help = await run(["--help"]);
     assert.equal(help.code, 0, help.stderr);
