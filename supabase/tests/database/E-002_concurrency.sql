@@ -24,6 +24,7 @@ select
   set_config('t.r2', gen_random_uuid()::text, true),
   set_config('t.r3', gen_random_uuid()::text, true),
   set_config('t.r4', gen_random_uuid()::text, true),
+  set_config('t.r5', gen_random_uuid()::text, true),
   set_config('t.client', gen_random_uuid()::text, true);
 
 -- 1 回の dblink_exec の複数文は 1 トランザクション
@@ -42,16 +43,21 @@ select dblink_exec('admin', format($sql$
     (%6$L, %1$L, 'routine 1', 'drop', 1),
     (%7$L, %1$L, 'routine 2', 'book', 2),
     (%8$L, %1$L, 'routine 3', 'drop', 3),
-    (%9$L, %1$L, 'routine 4', 'book', 4);
+    (%9$L, %1$L, 'routine 4', 'book', 4),
+    -- E-012-be-1: 押される人が全達成にならないよう、まだ押さない今日のやることを足す（大人 1・大人 2 の両方が担当）
+    (%10$L, %1$L, 'routine 5 unstamped', 'drop', 5);
   insert into public.routine_assignees (family_id, routine_id, member_id) values
     (%1$L, %6$L, %4$L),
     (%1$L, %7$L, %5$L),
     (%1$L, %8$L, %4$L),
-    (%1$L, %9$L, %5$L);
+    (%1$L, %9$L, %5$L),
+    (%1$L, %10$L, %4$L),
+    (%1$L, %10$L, %5$L);
 $sql$,
   current_setting('t.family'), current_setting('t.u1'), current_setting('t.u2'),
   current_setting('t.m1'), current_setting('t.m2'),
-  current_setting('t.r1'), current_setting('t.r2'), current_setting('t.r3'), current_setting('t.r4')));
+  current_setting('t.r1'), current_setting('t.r2'), current_setting('t.r3'), current_setting('t.r4'),
+  current_setting('t.r5')));
 
 select set_config('t.today', d::text, true)
 from dblink('admin', format('select private.family_date(%L, now())', current_setting('t.family'))) as t(d date);

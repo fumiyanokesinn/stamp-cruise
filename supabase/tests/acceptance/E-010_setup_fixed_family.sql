@@ -185,6 +185,12 @@ insert into public.routines (id, family_id, title, icon, sort_order) values
 insert into public.routine_assignees (family_id, routine_id, member_id)
 select current_setting('t.fam')::uuid, 'ac010300-0000-4000-8000-000000000001', m.id
 from public.members m where m.family_id = current_setting('t.fam')::uuid;
+-- E-012-be-1: 押される人が全達成にならないよう、まだ押さない今日のやること（大人 2 人が担当）を足す
+insert into public.routines (id, family_id, title, icon, sort_order) values
+  ('ac010300-0000-4000-8000-000000000002', current_setting('t.fam')::uuid, 'QA r unstamped', 'drop', 2);
+insert into public.routine_assignees (family_id, routine_id, member_id)
+select current_setting('t.fam')::uuid, 'ac010300-0000-4000-8000-000000000002', m.id
+from public.members m where m.family_id = current_setting('t.fam')::uuid;
 
 select set_config('request.jwt.claims', json_build_object('sub', 'ac010100-0000-4000-8000-0000000000a1', 'role', 'authenticated')::text, true);
 set local role authenticated;
