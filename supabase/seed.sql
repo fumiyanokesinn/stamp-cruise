@@ -109,9 +109,9 @@ insert into public.members (id, family_id, user_id, display_name, icon, role, cr
 
 -- E-020-be: 航行・到着・探索・ホームの航行表示の UI テスト用（D-132・D-148 (4)・D-209 (h)）。ローカル専用で migrations に入れない（本番に無い）。
 -- 毎回新しい家族「航行テスト家族」と大人 2 人（パパ・ママ）を作り、p_state の状態まで進める。
---   before_departure: 目的地なし・到着なし / traveling: 01 へ p_progress/5（0〜4）/ arrived: 01 に到着して初回探索前 /
---   explored: 01 の初回探索済み・02 と 03 が解放・目的地なし。ほかの値は 22023
--- エネルギーは押印と同じ内部の関数で入れる（台帳の reason は 'test_energy'）。パスワードは上と同じローカル専用の固定値
+--   before_departure: 目的地なし・到着なし / traveling: 01 へ p_progress/10（0〜9）/ arrived: 01 に到着して初回探索前 /
+--   explored: 01 の初回探索済み。ほかの値は 22023
+-- バーは報告と同じ内部の関数で進める。パスワードは上と同じローカル専用の固定値
 create function public.test_create_voyage_family(p_state text, p_progress integer default 3) returns jsonb
 language plpgsql
 volatile
@@ -128,12 +128,12 @@ declare
   v_member_id uuid;
   v_routine_id uuid;
   v_email text;
-  v_energy integer;
+  v_cue_id uuid;
 begin
   if p_state is null or p_state not in ('before_departure', 'traveling', 'arrived', 'explored') then
     raise exception using errcode = '22023', message = 'invalid_argument';
   end if;
-  if p_state = 'traveling' and (p_progress is null or p_progress not between 0 and 4) then
+  if p_state = 'traveling' and (p_progress is null or p_progress not between 0 and 9) then
     raise exception using errcode = '22023', message = 'invalid_argument';
   end if;
 
@@ -177,15 +177,20 @@ begin
       jsonb_build_object('user_id', v_user_id, 'member_id', v_member_id, 'email', v_email)
     );
 
-    -- 押していない毎日のやることを 1 人 2 つずつ（1 つ押しても全達成にならず +1 だけ）
-    insert into public.routines (family_id, title, icon, frequency, sort_order)
-    values (v_family_id, case v_index when 1 then '水を飲む' else 'ストレッチ' end, 'drop', 'daily', v_index * 2 - 1)
+    -- 標準のきっかけは members の trigger が作る
+    select c.id into strict v_cue_id
+    from public.cues c
+    where c.member_id = v_member_id and c.standard_key = 'anytime';
+
+    -- 報告していない毎日のやることを 1 人 2 つずつ
+    insert into public.routines (family_id, member_id, cue_id, title, icon, frequency, sort_order)
+    values (v_family_id, v_member_id, v_cue_id, case v_index when 1 then '水を飲む' else 'ストレッチ' end, 'drop', 'daily', v_index * 2 - 1)
     returning id into v_routine_id;
     insert into public.routine_assignees (family_id, routine_id, member_id) values (v_family_id, v_routine_id, v_member_id);
     v_routines := v_routines || jsonb_build_array(jsonb_build_object('routine_id', v_routine_id, 'member_id', v_member_id));
 
-    insert into public.routines (family_id, title, icon, frequency, sort_order)
-    values (v_family_id, case v_index when 1 then '早めに寝る' else '絵本を読む' end, 'moon.zzz', 'daily', v_index * 2)
+    insert into public.routines (family_id, member_id, cue_id, title, icon, frequency, sort_order)
+    values (v_family_id, v_member_id, v_cue_id, case v_index when 1 then '早めに寝る' else '絵本を読む' end, 'moon.zzz', 'daily', v_index * 2)
     returning id into v_routine_id;
     insert into public.routine_assignees (family_id, routine_id, member_id) values (v_family_id, v_routine_id, v_member_id);
     v_routines := v_routines || jsonb_build_array(jsonb_build_object('routine_id', v_routine_id, 'member_id', v_member_id));
@@ -194,9 +199,14 @@ begin
   if p_state <> 'before_departure' then
     perform private.start_first_voyage(v_family_id);
 
-    v_energy := case p_state when 'traveling' then p_progress else 5 end;
-    perform private.post_energy(v_family_id, v_energy, 'test_energy', null);
-    perform private.advance_voyage(v_family_id, v_energy);
+    perform private.advance_progress(
+      v_family_id,
+      case p_state
+        when 'traveling' then p_progress
+        else (select v.required from public.voyages v where v.family_id = v_family_id and v.planet_id = 'aquaris')
+      end,
+      gen_random_uuid()
+    );
 
     if p_state = 'explored' then
       perform private.mark_first_explored(v_family_id, 'aquaris');
@@ -220,3 +230,6 @@ from (values
   ('30000000-0000-4000-8000-000000000013'::uuid, '20000000-0000-4000-8000-000000000002'::uuid, 'bath', 'ストレッチ', 1)
 ) as s (id, member_id, standard_key, title, sort_order)
 join public.cues c on c.member_id = s.member_id and c.standard_key = s.standard_key;
+
+-- E-062-be: seed の家族は setup_fixed_family を通らないので、最初の航行をここで作る（無いとバーが出ない）
+select private.start_first_voyage(f.id) from public.families f;

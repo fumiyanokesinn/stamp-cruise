@@ -16,7 +16,7 @@ begin
     return;
   end if;
 
-  -- (2) 航行が無ければ何もしない（報告の記録は残る）
+  -- (2) 航行が無ければエラー。進まないのに今日の分だけ使い切ることを防ぐ（報告ごと取り消しになる）
   select v.* into v_voyage
   from public.family_state s
   join public.voyages v on v.id = s.current_voyage_id and v.family_id = s.family_id
@@ -24,7 +24,7 @@ begin
   for update of v;
 
   if not found then
-    return;
+    raise exception using errcode = 'P0002', message = 'voyage_missing';
   end if;
 
   -- (3) 着いたあとは全部を探検へ
@@ -123,8 +123,15 @@ begin
         credited = r.credited + excluded.credited,
         updated_at = now();
 
-  -- (8)
+  -- (8) 航行が無い家族は、最初の航行を作ってから進める（家族の鍵を持っているので、2 人同時でも 1 つ）
   if v_n >= 1 then
+    if exists (
+      select 1 from public.family_state s
+      where s.family_id = w.family_id and s.current_voyage_id is null
+    ) then
+      perform private.start_first_voyage(w.family_id);
+    end if;
+
     perform private.advance_progress(w.family_id, v_n, p_client_id);
   end if;
 
