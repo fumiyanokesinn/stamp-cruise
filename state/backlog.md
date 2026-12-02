@@ -51,16 +51,16 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1b: 最初の完成版（D-427〜D-433・D-538。上の Phase 1 の todo より優先。残りは設計書 3 冊がそろったら分ける）
 
-- E-060-asset | owner: asset | status: review | deps: - | needs: - | 探検の背景 2 枚の採用、アプリ用の絵の取り込み（音は D-434 で取りやめ）
+- E-060-asset | owner: asset | status: done | deps: - | needs: - | 探検の背景 2 枚の採用、アプリ用の絵の取り込み（音は D-434 で取りやめ）
 - E-061-be | owner: backend | status: done | deps: - | needs: - | はじめる・登録・2 人の共有（サーバー。setup.md S1・S2）
-- E-061-ios | owner: ios | status: review | deps: - | needs: - | はじめる・登録の土台（StampCore・接続。setup.md C1〜C3）
+- E-061-ios | owner: ios | status: done | deps: - | needs: - | はじめる・登録の土台（StampCore・接続。setup.md C1〜C3）
 - E-062-be | owner: backend | status: done | deps: E-061-be（S1） | needs: - | 報告と航行（サーバー）
 - E-063-be | owner: backend | status: done | deps: E-061-be（S1） | needs: - | 探検・発見・アクアリウム（サーバー。explore.md S1・S2）
-- E-064-ios | owner: ios | status: review | deps: E-061-ios, E-062-ios, E-063-ios, E-060-asset, E-066-audio | needs: - | 画面の組み立て（持ち主選び・ホーム・登録の画面、報告・航行・探検・アクアリウム・音の組み込み）
+- E-064-ios | owner: ios | status: done | deps: E-061-ios, E-062-ios, E-063-ios, E-060-asset, E-066-audio | needs: - | 画面の組み立て（持ち主選び・ホーム・登録の画面、報告・航行・探検・アクアリウム・音の組み込み）
 - E-065-ios | owner: ios | status: done | deps: E-064-ios, E-062-be, E-063-be | needs: - | 全部をつないで動かす（シミュレーター 2 台 + ローカル）
 - E-066-audio | owner: ios | status: done | deps: - | needs: - | user が選んだ 10 の音と再生の部品
-- E-063-ios | owner: ios | status: review | deps: - | needs: - | 探検・発見・アクアリウムの画面の部品（組み込みは E-064-ios）
-- E-062-ios | owner: ios | status: review | deps: - | needs: - | 報告と航行の画面の部品（組み込みは E-064-ios）
-- E-067-audio | owner: ios | status: review | deps: E-066-audio | needs: - | 演出に合わせた新しい音 7 つに入れ替え（D-439。出荷は E-064-ios にまとめる）
+- E-063-ios | owner: ios | status: done | deps: - | needs: - | 探検・発見・アクアリウムの画面の部品（組み込みは E-064-ios）
+- E-062-ios | owner: ios | status: done | deps: - | needs: - | 報告と航行の画面の部品（組み込みは E-064-ios）
+- E-067-audio | owner: ios | status: done | deps: E-066-audio | needs: - | 演出に合わせた新しい音 7 つに入れ替え（D-439。出荷は E-064-ios にまとめる）
 - E-068-be | owner: backend | status: done | deps: E-062-be | needs: - | 判断をサーバーに寄せる（D-441・D-545。E-061-be・E-062-be・E-063-be の分もこの 1 本で出荷）
 - E-069-ios | owner: ios | status: in_progress | deps: E-064-ios | needs: - | 後回しの見た目: 大きい文字で見出しが惑星に重なる、探検中の時計の文字、小さい iPhone での一覧の狭さ
