@@ -59,6 +59,8 @@ targets:
     platform: iOS
     sources:
       - path: StampCruiseAcceptanceTests
+      # 接続先とテストユーザーは UI テストと同じファイルを使う（D-303 の値を複製しない。D-407 (qa PM)）
+      - path: StampCruiseUITests/LocalSupabase.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
