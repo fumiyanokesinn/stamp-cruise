@@ -42,3 +42,7 @@
 - QA に見てもらう差分: c41aadd は 2 本のテストのほか、testUnreachableServerShowsGentleOfflineAndRetry の「出ていない」の確認 1 行も新しい部品名に置き換えた（古い名前のままだと、必ず通る確認になるため）。D-096 の「2 本」に入らない 1 行なので、報告に書く
 - E-010-ios-5 の追加: worker_done 7f2ac5a → check-ownership ok → merge。UI テストは未実行（画面が無いため）
 - E-010-ios-2: 作業中（端末の表示で動作を確認）
+- E-010-ios-2: worker_done e4fffdb → check-ownership ok → merge 5a59a25。PM 実行 make verify-static PASS、make verify-app PASS（41 件）。git check-ignore ios/accounts.local.json 成功。メンバーの報告: Keychain のテストは設定前 -34018・設定後 PASS、ファイルなしの Release ビルドは失敗、日付の受入テストは 18.7 秒で PASS（PM は未実行）
+
+## wave 2
+- E-010-ios-4（画面とサインイン）を起動。base 5a59a25。見本は完成図の project/Main.dc.html。ロゴ（E-015）と設定への案内文（E-016、D-123 に無い）は作らない
