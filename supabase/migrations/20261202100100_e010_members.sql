@@ -60,7 +60,7 @@ begin
   where s.family_id = p_family_id
   for update;
 
-  v_name := btrim(p_display_name, E' \t\r\n\f\v　');
+  v_name := btrim(p_display_name, E' \t\r\n　');
 
   -- (4) 再送
   select * into v_member
@@ -153,7 +153,7 @@ begin
   from public.members m
   where m.id = p_member_id;
 
-  v_name := btrim(p_display_name, E' \t\r\n\f\v　');
+  v_name := btrim(p_display_name, E' \t\r\n　');
 
   -- (4) 値の検査
   if char_length(v_name) not between 1 and 10 then

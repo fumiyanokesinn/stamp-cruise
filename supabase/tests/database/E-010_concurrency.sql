@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create extension if not exists dblink with schema extensions;
-select plan(13);
+select plan(23);
 
 -- 接続 -----------------------------------------------------------------------
 -- 127.0.0.1 は trust で dblink が拒否するので、コンテナの IP に scram でつなぐ
@@ -189,19 +189,92 @@ select is(
   0, 'ledger: sum(energy_ledger.amount) equals energy_balance for both families'
 );
 
+-- update_member: 同じ名前への同時変更（a が updated、b はロック待ちのあと SC012） -----
+select set_config('t.kid_x', (select id::text from public.members
+  where family_id = current_setting('t.f1')::uuid and display_name = 'kid 1'), true);
+select set_config('t.kid_y', (select id::text from public.members
+  where family_id = current_setting('t.f1')::uuid and display_name = 'kid 2'), true);
+select pg_temp.sign_in('a', current_setting('t.u1'));
+select pg_temp.sign_in('b', current_setting('t.u2'));
+
+select ok(
+  pg_temp.race(
+    format('select public.update_member(%L, %L, %L)', current_setting('t.kid_x'), 'N1', 'preset5'),
+    format('select public.update_member(%L, %L, %L)', current_setting('t.kid_y'), 'N1', 'preset5')
+  ),
+  'update_member: both calls were in flight at the same time (b waited on the lock)'
+);
+select set_config('t.b', pg_temp.receive_b()::text, true);
+
+select is(current_setting('t.a')::jsonb ->> 'outcome', 'updated', 'update_member: the call holding the lock first (a) is updated');
+select ok(
+  current_setting('t.b')::jsonb ->> 'error' like '%duplicate_display_name%',
+  'update_member: the waiting call (b) fails with duplicate_display_name (not a unique violation)'
+);
+select is(
+  (select count(*)::int from public.members where family_id = current_setting('t.f1')::uuid and display_name = 'N1'),
+  1, 'update_member: only one child is named N1'
+);
+
+-- setup_fixed_family: 同じ引数の同時の 2 回（service_role の 2 接続） -------------
+-- 家族名は 20 文字までなので E-010 conc + uuid の先頭 8 文字（後片付けはこの名前と user で探す）
+select
+  set_config('t.u5', gen_random_uuid()::text, true),
+  set_config('t.u6', gen_random_uuid()::text, true),
+  set_config('t.tag', 'E-010 conc ' || left(gen_random_uuid()::text, 8), true);
+select dblink_exec('admin', format($sql$
+  insert into auth.users (id, email) values
+    (%1$L, 'e010-concurrency-%1$s@example.test'),
+    (%2$L, 'e010-concurrency-%2$s@example.test');
+$sql$, current_setting('t.u5'), current_setting('t.u6')));
+select dblink_exec(n, 'set role service_role') from unnest(array['a', 'b']) as n;
+
+select set_config('t.sql_setup', format('select public.setup_fixed_family(%L, %L, %L, %L, %L, %L, %L)',
+  current_setting('t.tag'), current_setting('t.u5'), 'adult A', 'preset1', current_setting('t.u6'), 'adult B', 'preset2'), true);
+
+select ok(
+  pg_temp.race(current_setting('t.sql_setup'), current_setting('t.sql_setup')),
+  'setup: both calls were in flight at the same time (b waited on the lock)'
+);
+select set_config('t.b', pg_temp.receive_b()::text, true);
+
+select is(current_setting('t.a')::jsonb ->> 'outcome', 'created', 'setup: the call holding the lock first (a) is created');
+select is(current_setting('t.b')::jsonb ->> 'outcome', 'replayed', 'setup: the waiting call (b) is replayed');
+select ok(
+  current_setting('t.a')::jsonb ->> 'family_id' is not null
+  and current_setting('t.a')::jsonb -> 'family_id' = current_setting('t.b')::jsonb -> 'family_id'
+  and current_setting('t.a')::jsonb -> 'member_ids' = current_setting('t.b')::jsonb -> 'member_ids',
+  'setup: both calls return the same family_id and member_ids'
+);
+select is(
+  (select count(*)::int from public.families where name = current_setting('t.tag')),
+  1, 'setup: one family exists'
+);
+select is(
+  (select count(*)::int from public.members
+   where user_id in (current_setting('t.u5')::uuid, current_setting('t.u6')::uuid)),
+  2, 'setup: the family has the two members'
+);
+
 -- 後片付け -------------------------------------------------------------------
 select dblink_exec('admin', format('delete from public.families where id in (%L, %L)',
   current_setting('t.f1'), current_setting('t.f2')));
-select dblink_exec('admin', format('delete from auth.users where id in (%L, %L, %L, %L)',
-  current_setting('t.u1'), current_setting('t.u2'), current_setting('t.u3'), current_setting('t.u4')));
+select dblink_exec('admin', format('delete from public.families where name = %L', current_setting('t.tag')));
+select dblink_exec('admin', format('delete from auth.users where id in (%L, %L, %L, %L, %L, %L)',
+  current_setting('t.u1'), current_setting('t.u2'), current_setting('t.u3'), current_setting('t.u4'),
+  current_setting('t.u5'), current_setting('t.u6')));
 
 select is(
   (select count(*) from public.families where id in (current_setting('t.f1')::uuid, current_setting('t.f2')::uuid))
   + (select count(*) from public.members where family_id in (current_setting('t.f1')::uuid, current_setting('t.f2')::uuid))
+  + (select count(*) from public.families where name = current_setting('t.tag'))
+  + (select count(*) from public.members
+     where user_id in (current_setting('t.u5')::uuid, current_setting('t.u6')::uuid))
   + (select count(*) from auth.users
      where id in (current_setting('t.u1')::uuid, current_setting('t.u2')::uuid,
-                  current_setting('t.u3')::uuid, current_setting('t.u4')::uuid)),
-  0::bigint, 'cleanup: the families, their members and the four auth users are deleted'
+                  current_setting('t.u3')::uuid, current_setting('t.u4')::uuid,
+                  current_setting('t.u5')::uuid, current_setting('t.u6')::uuid)),
+  0::bigint, 'cleanup: the families, their members and the six auth users are deleted'
 );
 
 select dblink_disconnect(n) from unnest(array['admin', 'a', 'b']) as n;
