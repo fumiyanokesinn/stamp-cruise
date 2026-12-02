@@ -1,12 +1,15 @@
 import StampCore
 import SwiftUI
 
-/// 音を鳴らす場面。SoundPlayer へのつなぎは組み込みの側が書く
-enum DiscoverySound: Equatable {
+/// 演出の瞬間を外へ知らせる。音（SoundPlayer）へのつなぎは組み込みの側が書く（D-439）
+enum DiscoveryCue: Equatable {
     /// 洞くつに着いた
     case cave
-    /// 発見。種類が届いた時に鳴らし始める
-    case found(Rarity)
+    /// 種類が届き、その種類の演出を始めた。出会いの音の頭。ここから先は演出案の秒数で進む。
+    /// 動きを減らす設定では、すぐ結果を出した瞬間
+    case revealStarted(Rarity)
+    /// 出会いの演出を飛ばした（始まる前に飛ばしたときは revealStarted を知らせない）
+    case skipped(Rarity)
 }
 
 /// 全画面（fullScreenCover）の中身。洞くつ（E2）→ 場面 5 の演出 → 発見（E3）
@@ -14,16 +17,15 @@ struct DiscoveryCover: View {
     let store: ExploreStore
     /// 発見の「アクアリウムで見る」。アクアリウムのタブへ移る
     let openAquarium: () -> Void
-    var playSound: @MainActor (DiscoverySound) -> Void = { _ in }
+    var onCue: @MainActor (DiscoveryCue) -> Void = { _ in }
     var announce: @MainActor (String) -> Void = VoiceOver.announce
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var stage: DiscoveryStage = .still
     /// 返事を待つ間にタップした。届いたら、演出を飛ばして結果を出す
     @State private var skipsReveal = false
-    /// この 1 匹を、もう読み上げたか・現れた振動を済ませたか
+    /// この 1 匹を、もう読み上げたか
     @State private var didAnnounce = false
-    @State private var didAppear = false
     @State private var normalHaptic = 0
     @State private var strongHaptic = 0
 
@@ -107,18 +109,21 @@ struct DiscoveryCover: View {
             break
         case .waiting:
             stage = .still
-            playSound(.cave)
+            onCue(.cave)
         case .opening:
             skipsReveal = false
             didAnnounce = false
-            didAppear = false
             stage = .approaching(since: now)
         case .retry:
             // 近づく動きをやめて、元の画面に戻す
             stage = .retreating(since: now, from: reduceMotion ? 0 : stage.approach(at: now))
         case .revealed(let item):
-            if reduceMotion || skipsReveal {
-                playSound(.found(item.rarity))
+            if skipsReveal {
+                onCue(.skipped(item.rarity))
+                finish(item)
+            } else if reduceMotion {
+                onCue(.revealStarted(item.rarity))
+                if item.rarity == .superRare { strongHaptic += 1 } else { normalHaptic += 1 }
                 finish(item)
             } else {
                 stage = .revealing(item, since: now, from: stage.approach(at: now))
@@ -129,7 +134,9 @@ struct DiscoveryCover: View {
     private func skip() {
         switch stage {
         case .approaching: skipsReveal = true
-        case .revealing(let item, _, _): finish(item)
+        case .revealing(let item, _, _):
+            onCue(.skipped(item.rarity))
+            finish(item)
         case .still, .retreating, .done: break
         }
     }
@@ -137,11 +144,6 @@ struct DiscoveryCover: View {
     /// 結果を出す。飛ばしても、最後まで見ても同じ
     private func finish(_ item: AquariumItem) {
         stage = .done(item)
-        // 飛ばしたときも、出会ったしるしに 1 回ふるえる
-        if !didAppear {
-            didAppear = true
-            if item.rarity == .superRare { strongHaptic += 1 } else { normalHaptic += 1 }
-        }
         announceOnce(item)
     }
 
@@ -155,7 +157,7 @@ struct DiscoveryCover: View {
     private func runReveal() async {
         guard let item = stage.revealingItem else { return }
         let timeline = RevealTimeline(rarity: item.rarity)
-        playSound(.found(item.rarity))
+        onCue(.revealStarted(item.rarity))
         var elapsed = 0.0
         for (time, haptic) in timeline.haptics {
             guard await wait(time - elapsed) else { return }
@@ -165,7 +167,6 @@ struct DiscoveryCover: View {
             case .strong: strongHaptic += 1
             }
         }
-        didAppear = true
         guard await wait(timeline.textTime - elapsed) else { return }
         announceOnce(item)
         guard await wait(timeline.end - timeline.textTime) else { return }
@@ -254,14 +255,14 @@ extension View {
     func discoveryCover(
         store: ExploreStore,
         openAquarium: @escaping () -> Void,
-        playSound: @escaping @MainActor (DiscoverySound) -> Void = { _ in }
+        onCue: @escaping @MainActor (DiscoveryCue) -> Void = { _ in }
     ) -> some View {
         fullScreenCover(isPresented: Binding(
             get: { store.isPresented },
             // 閉じる操作は store が持つ
             set: { if !$0 { store.close() } }
         )) {
-            DiscoveryCover(store: store, openAquarium: openAquarium, playSound: playSound)
+            DiscoveryCover(store: store, openAquarium: openAquarium, onCue: onCue)
         }
     }
 }
