@@ -47,6 +47,7 @@ struct RoutineEditSheet: View {
                             run { await editor.archive() }
                         }
                         .font(Theme.font(.body))
+                        .foregroundStyle(.red)
                         .accessibilityIdentifier("edit.archive")
                     }
                     .listRowBackground(Self.rowColor)
