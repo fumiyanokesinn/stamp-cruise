@@ -1,0 +1,102 @@
+{
+  "files": [
+    {
+      "file": "se/stamp.caf",
+      "title": "Pleasing Bell Sound Effect",
+      "author": "spring-spring",
+      "source_url": "https://opengameart.org/content/pleasing-bell-sound-effect",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "downloaded_at": "2026-12-02",
+      "modifications": "ステレオをモノラル化、先頭の無音を除去、+22 dB、末尾 0.15 秒のフェードアウト、44.1 kHz 16 bit CAF に変換"
+    },
+    {
+      "file": "se/alldone.caf",
+      "title": "Bell dings/chimes (bell_ding4)",
+      "author": "pwl",
+      "source_url": "https://opengameart.org/node/53288",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "downloaded_at": "2026-12-02",
+      "modifications": "ステレオをモノラル化、先頭の無音を除去、+7 dB、末尾 0.3 秒のフェードアウト、44.1 kHz 16 bit CAF に変換"
+    },
+    {
+      "file": "se/arrival.caf",
+      "title": "Sonar Ping",
+      "author": "spiceman",
+      "source_url": "https://opengameart.org/content/sonar-ping",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "downloaded_at": "2026-12-02",
+      "modifications": "MP3 からデコード、ステレオをモノラル化、先頭の無音を除去、+1.5 dB、末尾 0.3 秒のフェードアウト、44.1 kHz 16 bit CAF に変換"
+    },
+    {
+      "file": "se/discovery.caf",
+      "title": "Bell dings/chimes (bell_ding3)",
+      "author": "pwl",
+      "source_url": "https://opengameart.org/node/53288",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "downloaded_at": "2026-12-02",
+      "modifications": "ステレオをモノラル化、先頭の無音を除去、-1 dB、末尾 0.2 秒のフェードアウト、44.1 kHz 16 bit CAF に変換"
+    },
+    {
+      "file": "se/tap.caf",
+      "title": "Pop sounds (pop4)",
+      "author": "ezduzziteh",
+      "source_url": "https://opengameart.org/content/pop-sounds-0",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "downloaded_at": "2026-12-02",
+      "modifications": "ステレオをモノラル化、先頭の無音を除去、+3 dB、末尾 0.02 秒のフェードアウト、44.1 kHz 16 bit CAF に変換"
+    },
+    {
+      "file": "bgm/lounge.m4a",
+      "title": "Steller Dreams",
+      "author": "synth-thetic",
+      "source_url": "https://opengameart.org/content/steller-dreams",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "downloaded_at": "2026-12-02",
+      "modifications": "48 kHz FLAC を 44.1 kHz に変換、終端 6 秒を始端にクロスフェードして繰り返しの継ぎ目を消し（153.6 秒→147.6 秒）、+3 dB、AAC-LC 160 kbps の M4A に変換"
+    },
+    {
+      "file": "bgm/voyage.m4a",
+      "title": "Underwater Theme II",
+      "author": "cleytonkauffman",
+      "source_url": "https://opengameart.org/content/underwater-theme-ii",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "downloaded_at": "2026-12-02",
+      "modifications": "WAV（44.1 kHz ステレオ）を -5 dB、AAC-LC 160 kbps の M4A に変換。ループは作者が継ぎ目なしとしており、始端と終端のつながりを実測で確認（変更なし）"
+    }
+  ]
+}
