@@ -139,3 +139,8 @@
   - 軽い点（未対応）: 最大の文字で語の途中の折り返し（「はどち/ら？」「スタン/プクル/ーズ」）、人型アイコンと丸が大きくならない、星が日付に重なる（E-014）
   - 画像が無い: 最大の文字での home の empty・offline・押印後
 - 検査 final-3（75ed2f7）: static・core・app（89 件）・db PASS。e2e は実行中。recheck round 3: sc-principles は approve（指摘 0）、残り 4 役は待ち
+- 検査 final-3（75ed2f7）: static・core・app（89 件）・db PASS、e2e 2 回 PASS（26 枚ずつ。2 回目 33 件）。seed の家族は前後で同じ（17 行）
+- recheck round 3（5 役とも Claude）: 全員 approve、must 0、imo 10（重なりをまとめて 6 つ）。採否は修正後に記録する
+  - 直す: logic-3.1・sc-spec-3.1・sc-ios-3.1（最大の文字で開かない画面）、logic-3.2・sc-spec-3.2（切れの判定なし）、logic-3.3・sc-spec-3.3（「もう一度」の太さ）、sc-ios-3.2（見出しの折り返し）、consistency-3.1（iconFont）、visual-qa の届くことの確認 → E-010-ios-4 に follow-up
+  - 直さない: consistency-3.2（SHA256SUMS とフォントの一致を確かめるテスト。scripts/verify は ios PM の範囲外）
+- PMO に質問中: 4 巡目のレビュー（決まりは 3 巡まで）、home-offline の見出しとアイコン（E-014 で扱う案）
