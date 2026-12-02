@@ -98,6 +98,11 @@ final class OwnerUITests: XCTestCase {
         assertStillChoosing(app)
         assertNoAlarmingWords(app)
         attachScreenshot(of: app, name: "owner-error")
+
+        // もう一度選べる: パパのパスワードは正しいので、押すとホームが出る
+        choose("パパ", in: app)
+        assertSeedHome(app)
+        assertCurrentOwner(LocalSupabase.papaAuthID, in: app)
     }
 
     func testWithoutAccountsShowsNotConfigured() {
@@ -127,6 +132,12 @@ final class OwnerUITests: XCTestCase {
         assertStillChoosing(app)
         assertNoAlarmingWords(app)
         attachScreenshot(of: app, name: "owner-offline")
+
+        // もう一度選べる: 同じ文言がまた出て、選択の画面に残る
+        choose("ママ", in: app)
+        XCTAssertTrue(message.waitForExistence(timeout: timeout), "2 回目も文言が出ない")
+        XCTAssertEqual(message.label, HomeText.offline)
+        assertStillChoosing(app)
     }
 
     func testChosenLaunchWithUnreachableServerShowsHomeOffline() {
@@ -197,11 +208,15 @@ final class OwnerUITests: XCTestCase {
     }
 
     private func chooseMama(in app: XCUIApplication) {
-        let mama = app.buttons.matching(identifier: "owner.choice").matching(
-            NSPredicate(format: "label == %@", "ママ")
+        choose("ママ", in: app)
+    }
+
+    private func choose(_ name: String, in app: XCUIApplication) {
+        let button = app.buttons.matching(identifier: "owner.choice").matching(
+            NSPredicate(format: "label == %@", name)
         ).firstMatch
-        XCTAssertTrue(mama.waitForExistence(timeout: timeout), "ママの選択肢が出ない")
-        mama.tap()
+        XCTAssertTrue(button.waitForExistence(timeout: timeout), "\(name)の選択肢が出ない")
+        button.tap()
     }
 
     private func allLabels(_ app: XCUIApplication) -> [String] {
@@ -225,9 +240,13 @@ final class OwnerUITests: XCTestCase {
     }
 
     private func assertCurrentOwnerIsMama(_ app: XCUIApplication) {
+        assertCurrentOwner(LocalSupabase.mamaAuthID, in: app)
+    }
+
+    private func assertCurrentOwner(_ authID: String, in app: XCUIApplication) {
         let current = element("owner.current", in: app)
         XCTAssertTrue(current.waitForExistence(timeout: timeout), "owner.current が無い")
-        XCTAssertEqual(current.value as? String, LocalSupabase.mamaAuthID)
+        XCTAssertEqual(current.value as? String, authID)
     }
 
     /// 選択の画面に残り、2 つとも押せる
