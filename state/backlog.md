@@ -17,7 +17,7 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1: MVP
 
-- E-010-be | owner: backend | status: in_progress | deps: E-002-be | needs: - | 固定の家族と大人 2 アカウント（D-067）: 本番・ローカルの seed／作成手順、members と auth.users の対応、RLS。招待・家族作成の RPC は作らない
+- E-010-be | owner: backend | status: review(PMO verify 中, 89c80cb) | deps: E-002-be | needs: - | 固定の家族と大人 2 アカウント（D-067）: 本番・ローカルの seed／作成手順、members と auth.users の対応、RLS。招待・家族作成の RPC は作らない
 - E-010-ios | owner: ios | status: todo | deps: E-002-ios, E-010-be の契約 | needs: - | 端末の持ち主の選択（D-067）: はじめての起動で「この iPhone はどちら？」、認証情報はビルド時にローカルファイルから、セッション保持
 - E-011-be | owner: backend | status: todo | deps: E-002-be | needs: - | ルーティン編集（サーバー）
 - E-011-ios | owner: ios | status: todo | deps: E-002-ios, E-011-be の契約 | needs: - | ルーティン編集（画面）

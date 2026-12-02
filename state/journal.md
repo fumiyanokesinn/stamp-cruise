@@ -99,3 +99,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-002-ios | PM 完了（d6f40c3、verify PASS・e2e は db ロック下で PASS、GATE は PMO 承認済みの見送り 2 件のみ）。PMO が make verify 全体を background で再実行中（C-23 の対処）。押印の色は D-085 で spec（通常はシアン、全達成はゴールド）を正とし E-012-ios で直す | PMO verify → QA
 - 2026-12-02 | E-002-ios | PMO の make verify 全体 PASS（d6f40c3: static・db・core・app 27・e2e 5 枚）→ QA 起動 | QA の判定待ち
 - 2026-12-02 | 運用 | user「後は PMO がアプリの完成まで独自で判断」→ D-086。以後は周回を続け、user への連絡は完成・(b)(c)(d) だけ | 周回続行
+- 2026-12-02 | E-010-be | PM 完了（89c80cb、verify PASS・db 613 件、GATE OK、signup 無効を確認）。PMO が make verify 全体を background で再実行中。update_member の後着上書き（idempotency-1.1）は E-016 で検討。Codex の枠が戻った兆候あり（recheck が Codex で完走） | PMO verify → QA
