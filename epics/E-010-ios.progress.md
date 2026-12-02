@@ -35,3 +35,6 @@
 - E-010-ios-3: worker_done d9d11ae（受入テストの独立したコミット。追加だけ）と c10f767 → check-ownership ok → merge。PM の検証結果は次の記録に書く
 - E-010-ios-2: 作業中
 - 着手前の db PASS。着手前の e2e は実行中
+- E-010-ios-3: merge cafa369。PM 実行 ios/tools/test.sh 142 件 PASS、make verify-static PASS
+- 着手前の e2e PASS（スクリーンショット 11 枚）。着手前から落ちている領域は無い
+- E-010-ios-5（UI テスト）を wave 1 の途中で起動（task/E-010-ios-5。base は cafa369。ファイルは E-010-ios-2 と重ならない。実行は統合後に PM が行う）
