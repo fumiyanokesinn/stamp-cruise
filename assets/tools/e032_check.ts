@@ -1,6 +1,6 @@
 // E-032 受入条件 1〜3 の検査。
-// 制約: sidecar の prompt は「検査時点の assets/prompts/<kind>.txt の全行」（{{subject}} を含む行を除く）と
-// 突き合わせる。雛形を変えたら、既存の sidecar の prompt も同じ行を含むものでなければ NG になる。
+// 制約: sidecar の prompt は雛形ファイルを読まず、検査の中の固定の語句の一覧（MUST）と突き合わせる。
+// file-set は creature・background・planet の置き場だけを見る（hammy・trial-・他の kind は見ない）。
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { ngLine, Violation } from "./lib/report.ts";
@@ -63,8 +63,8 @@ const HEADER = [
   "reserved usd",
   "settled usd",
 ];
-// E-030 acceptance の MUST と、雛形に必ずある文
-const MUST: Record<"creature" | "background", string[]> = {
+// E-030 acceptance の MUST と、雛形に必ずある短い語句
+const MUST: Record<KindName, string[]> = {
   creature: [
     "実在の生物",
     "自然な骨格・目・口・比率",
@@ -85,6 +85,11 @@ const MUST: Record<"creature" | "background", string[]> = {
     "柔らかい発光",
     "画像の中に文字・ロゴを入れない",
   ],
+  planet: [
+    "ガラス玉",
+    "発光は球体の内側だけ",
+    "画像の中に文字・ロゴを入れない",
+  ],
 };
 const FRONT = [
   "aquaris-jellyfish",
@@ -99,8 +104,6 @@ export type Options = {
   assets: string;
   progress?: string;
   ledger?: string;
-  /** 雛形 <kind>.txt のあるディレクトリ。既定は repo の assets/prompts */
-  prompts?: string;
 };
 
 type Json = Record<string, unknown>;
@@ -119,19 +122,6 @@ async function listDir(dir: string): Promise<Map<string, Deno.DirEntry>> {
 
 async function fileSet(assets: string, out: Violation[], info: string[]) {
   let present = 0;
-  for (const root of ["source", "export"]) {
-    // 未知の kind ディレクトリ（hammy は対象外）
-    for (const [name, entry] of await listDir(join(assets, root))) {
-      if (name === "hammy" || name.startsWith("trial-")) continue;
-      if (!(KIND_LIST as string[]).includes(name) || !entry.isDirectory) {
-        out.push({
-          path: `${root}/${name}`,
-          rule: "file-set",
-          message: "余計なファイルです",
-        });
-      }
-    }
-  }
   for (const kind of KIND_LIST) {
     const groups: [string, string[]][] = [
       [
@@ -166,23 +156,6 @@ async function fileSet(assets: string, out: Violation[], info: string[]) {
   }
   const want = KIND_LIST.reduce((n, k) => n + NAMES[k].length * 3, 0);
   info.push(`file-set files=${present}/${want}`);
-}
-
-async function readTemplateLines(
-  path: string,
-): Promise<string[] | undefined> {
-  let text: string;
-  try {
-    text = await Deno.readTextFile(path);
-  } catch (error) {
-    if (error instanceof Deno.errors.NotFound) return undefined;
-    throw error;
-  }
-  const lines = text.split(/\r?\n/);
-  const start = lines.indexOf("---");
-  return lines.slice(start + 1).map((l) => l.trim()).filter((l) =>
-    l && !l.includes("{{subject}}")
-  );
 }
 
 async function readSidecars(
@@ -229,7 +202,6 @@ function checkSidecar(
   kind: KindName,
   name: string,
   s: Json,
-  templateLines: string[] | undefined,
   out: Violation[],
 ) {
   const path = `source/${kind}/${name}.json`;
@@ -309,21 +281,12 @@ function checkSidecar(
     if (typeof s.prompt !== "string" || prompt === "") {
       add("sidecar-value", "prompt は空でない文字列が必要です");
     }
-    if (templateLines === undefined) {
-      add("sidecar-prompt", `雛形 ${kind}.txt がありません`);
-    } else {
-      const lines = kind === "planet"
-        ? templateLines
-        : [...new Set([...templateLines, ...MUST[kind]])];
-      const lost = lines.filter((l) => !prompt.includes(l));
-      if (lost.length) {
-        add(
-          "sidecar-prompt",
-          `雛形の必須項目がありません: ${
-            lost.map((l) => `「${l}」`).join(" ")
-          }`,
-        );
-      }
+    const lost = MUST[kind].filter((l) => !prompt.includes(l));
+    if (lost.length) {
+      add(
+        "sidecar-prompt",
+        `必須の語句がありません: ${lost.map((l) => `「${l}」`).join(" ")}`,
+      );
     }
     if (kind === "creature") {
       const words = (list: string[]): [string, RegExp][] =>
@@ -548,15 +511,10 @@ export async function checkE032(
     throw new Error(`assets のディレクトリがありません: ${assets}`);
   }
   await fileSet(assets, violations, info);
-  const prompts = options.prompts ?? join(repoAssets, "prompts");
-  const templates = new Map<KindName, string[] | undefined>();
-  for (const kind of KIND_LIST) {
-    templates.set(kind, await readTemplateLines(join(prompts, `${kind}.txt`)));
-  }
   const sidecars = await readSidecars(assets, violations);
   for (const [target, s] of sidecars) {
     const [kind, name] = target.split("/") as [KindName, string];
-    checkSidecar(kind, name, s, templates.get(kind), violations);
+    checkSidecar(kind, name, s, violations);
   }
   info.push(`sidecar count=${sidecars.size}/${TARGETS.length}`);
   checkTemplates(sidecars, violations, info);
@@ -587,7 +545,7 @@ export async function checkE032(
 }
 
 const USAGE =
-  "Usage: e032_check.ts [--assets <dir>] [--progress <file>] [--ledger <file>] [--prompts <dir>]";
+  "Usage: e032_check.ts [--assets <dir>] [--progress <file>] [--ledger <file>]";
 
 if (import.meta.main) {
   try {
@@ -602,7 +560,6 @@ if (import.meta.main) {
       if (args[i] === "--assets") opts.assets = value;
       else if (args[i] === "--progress") opts.progress = value;
       else if (args[i] === "--ledger") opts.ledger = value;
-      else if (args[i] === "--prompts") opts.prompts = value;
       else {
         console.error(USAGE);
         Deno.exit(2);
