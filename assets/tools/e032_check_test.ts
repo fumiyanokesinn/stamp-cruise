@@ -559,10 +559,35 @@ Deno.test("CLI: PASS は 0、違反は 1、使い方の誤りは 2", async () =>
         stderr: decoder.decode(out.stderr),
       };
     };
-    // 本物の prompts は planet.txt が無い可能性があるので、違反として 1 になる/ならないは問わず形だけ見る
-    const ng = await exec("--assets", f.dir);
-    ok(ng.code === 0 || ng.code === 1, ng.stderr);
-    ok(ng.stdout.includes("file-set files=78/78"));
+    const pr = ["--prompts", f.prompts];
+    const pass = await exec("--assets", f.dir, ...pr);
+    equal(pass.code, 0, pass.stdout + pass.stderr);
+    equal(pass.stdout.trim().split("\n").at(-1), "PASS 26");
+    ok(pass.stdout.includes("progress 未検査（--progress と --ledger なし）"));
+    const withProgress = await exec(
+      "--assets",
+      f.dir,
+      ...pr,
+      "--progress",
+      f.progress,
+      "--ledger",
+      f.ledger,
+    );
+    equal(withProgress.code, 0, withProgress.stdout);
+    equal(withProgress.stdout.trim().split("\n").at(-1), "PASS 26");
+    ok(!withProgress.stdout.includes("未検査"));
+    await Deno.writeTextFile(f.ledger, "");
+    const ledgerNg = await exec(
+      "--assets",
+      f.dir,
+      ...pr,
+      "--progress",
+      f.progress,
+      "--ledger",
+      f.ledger,
+    );
+    equal(ledgerNg.code, 1);
+    ok(ledgerNg.stdout.includes("progress-ledger"));
     equal((await exec("--bogus", "x")).code, 2);
     equal((await exec("--progress", f.progress)).code, 2);
     equal((await exec("--assets", join(f.dir, "nowhere"))).code, 2);
@@ -601,4 +626,25 @@ Deno.test("sidecar-prompt: 頭を右 は括弧つきの言い方も通り、頭�
     "aquaris-fish",
   );
   ok(r.violations.some((v) => v.message.includes("頭を右")));
+});
+
+Deno.test("progress-rows: 同じ call を複数行に書くと NG", async () => {
+  const r = await expectRule(async (f) => {
+    const text = await Deno.readTextFile(f.progress);
+    await Deno.writeTextFile(
+      f.progress,
+      text.replace(
+        "\n\n## 次の節",
+        "\n| 27 | c1 | 2026-12-02T00:00:01Z | creature/aquaris-fish | 不採用 | 0.3 | 0.05 |\n\n## 次の節",
+      ),
+    );
+  }, "progress-rows");
+  ok(r.violations.some((v) => v.message.includes("call c1 が複数行")));
+});
+
+Deno.test("progress 未検査の行は --progress なしでだけ出る", async () => {
+  const without = await run(undefined, false);
+  ok(without.info.includes("progress 未検査（--progress と --ledger なし）"));
+  const withP = await run();
+  ok(!withP.info.some((l) => l.includes("未検査")));
 });
