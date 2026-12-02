@@ -185,7 +185,7 @@ async function product(
   equal(result.code, 0, result.stderr);
   const path = result.stdout.trimEnd().split("\n").at(-1)!;
   ok(
-    /^assets\/work\/(hammy|creature|background)-\d{8}-\d{6}-\d{6}\.png$/.test(
+    /^assets\/work\/(hammy|creature|planet|background)-\d{8}-\d{6}-\d{6}\.png$/.test(
       path,
     ),
     path,
@@ -208,12 +208,13 @@ const base = (generator: string, kind = "creature", subject = "jellyfish") => [
   generator,
 ];
 
-Deno.test("three kinds pass D-400 arguments in order; ledger and sidecar", () =>
+Deno.test("every kind passes D-400 arguments in order; ledger and sidecar", () =>
   sandbox(async (box) => {
     const generator = await stub(box);
     const expected = {
       hammy: ["1024x1536", "transparent"],
       creature: ["1024x1024", "transparent"],
+      planet: ["1024x1024", "transparent"],
       background: ["1184x2560", "opaque"],
     };
     const seen = new Set<string>();
@@ -270,7 +271,9 @@ Deno.test("three kinds pass D-400 arguments in order; ledger and sidecar", () =>
         kind,
         name: null,
         prompt: call.prompt,
-        template_id: `${kind}-${kind === "hammy" ? "v4" : "v2"}`,
+        template_id: `${kind}-${
+          ({ hammy: "v4", creature: "v2", planet: "v1", background: "v3" })[kind]
+        }`,
         model: "gpt-image-2.5-sunburst",
         size,
         quality: "high",
@@ -283,7 +286,7 @@ Deno.test("three kinds pass D-400 arguments in order; ledger and sidecar", () =>
       seen.add(path);
       seen.add(path.replace(/png$/, "json"));
     }
-    equal((await generator.calls()).length, 3);
+    equal((await generator.calls()).length, allKinds.length);
     // 作業ディレクトリは残らない。
     equal(
       await entries(join(box.root, "assets/work")),
@@ -669,4 +672,36 @@ Deno.test("--root without --generator or --dry-run is a usage error", () =>
     equal(await entries(join(repo, "assets")), ["tools"]);
     equal(output.code, 2, stderr);
     ok(stderr.includes("Usage:"), stderr);
+  }));
+
+Deno.test("planet-v1 and background-v3 templates: format, subject once, background has no scene words", async () => {
+  for (const [kind, id] of [["planet", "planet-v1"], ["background", "background-v3"]]) {
+    const text = await Deno.readTextFile(join(prompts, `${kind}.txt`));
+    const lines = text.split("\n");
+    equal(lines[0], `id: ${id}`);
+    equal(lines[1], "---");
+    equal(text.split("{{subject}}").length - 1, 1);
+    ok(text.includes("画像の中に文字・ロゴを入れない"));
+  }
+  const bg = await Deno.readTextFile(join(prompts, "background.txt"));
+  const common = bg.split("\n").slice(2).filter((l) => !l.includes("{{subject}}")).join("\n");
+  for (const word of ["室内", "水槽", "生き物", "建物", "宇宙", "海", "部屋"]) {
+    ok(!common.includes(word), `common text has ${word}`);
+  }
+  for (const word of ["深いネイビー〜群青", "真っ黒にはしない", "シアン", "ゴールド", "紫", "柔らかい発光"]) {
+    ok(bg.includes(word), word);
+  }
+});
+
+Deno.test("planet dry-run builds a planet command", () =>
+  sandbox(async (box) => {
+    const result = await generate(box, [
+      "--kind", "planet", "--subject", "x", "--dry-run",
+      "--estimate-usd", "0.30",
+    ]);
+    equal(result.code, 0, result.stderr);
+    const line = result.stdout.trim();
+    ok(line.includes("--kind planet"), line);
+    ok(line.includes("--size 1024x1024"), line);
+    ok(line.includes("--background transparent"), line);
   }));
