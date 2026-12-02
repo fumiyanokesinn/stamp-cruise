@@ -5,7 +5,7 @@ import XCTest
 /// - 要素の枠の全体が画面の中に入るまでスクロールする（isHittable は一部が見えるだけで true になるので使わない）。
 ///   画面より大きい要素は、上端と下端の両方に届くこと
 /// - 文字の要素の枠の高さが、標準の文字のときの 2 倍以上（文字の設定が効いている。起動引数が効かず標準のままだと落ちる）
-/// - 2 文の文言（messageProbe）は、行数の分の高さがある（標準で 2 行、最大でも 2 行以上。lineLimit で省略されると、
+/// - 2 文の文言（message）は、行数の分の高さがある（標準で 2 行、最大でも 2 行以上。lineLimit で省略されると、
 ///   標準と最大のどちらでも落ちる。比だけでは標準も同じく省略されるので見つけられない）
 /// スクリーンショットは名前の末尾に -large を付けて残す。-bottom-large はスクロールした後に撮る。
 /// 押印の案内（home.stampNotice）は、押印の通信を失敗させる手段がテスト用の家族のデータを変えずには無いので開かない。
@@ -73,7 +73,8 @@ final class LargeTextUITests: XCTestCase {
 
     func testHome() {
         verify("home", probes: [
-            id("home.dateHeading"), id("home.sectionTitle"), titleText("水を飲む"),
+            id("home.dateHeading"), id("home.sectionTitle")
+        ] + seedTitles.map(titleText) + [
             Probe(name: "いちばん下の丸", isText: false) {
                 $0.buttons.matching(identifier: "home.stampButton")
                     .matching(NSPredicate(format: "label == %@", "絵本を読む ママ")).firstMatch
