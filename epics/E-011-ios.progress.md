@@ -36,3 +36,5 @@
 - ハーネスの穴: check-ownership.sh は、無いブランチを渡しても git の失敗を見ず「ownership: ok」（終了コード 0）を返す。-1〜-5 は PM がブランチの実在を確かめた
 - -6: 起動済み task_221745676bce（Claude）
 - -6: 完了 59b757d。範囲の検査 ok、取り込み済み。これから make check と、シミュレーターで 1 回動かす
+- make check A="core app": PASS（HEAD fc07ee2）。シミュレーターで 1 回目を動かし中
+- -7: 起動済み task_77d95ca1538f（Claude）。PMO の指示の 2 点（時間帯の「なし」、曜日の「土」）だけ
