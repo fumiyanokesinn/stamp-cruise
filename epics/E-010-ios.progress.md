@@ -65,3 +65,4 @@
 - 採否を記録: fixed 9、deferred 4。recheck（round 2）を開始
 - PM の検査（c1b1c00）を開始: static・core・app・ios/tools → db ロックの中で db → e2e → e2e。e2e の前後で seed の家族を比べる
 - 決まりと違うこと（ios PM のミス）: recheck で --agent claude を付け忘れ、round 2 のレビュー役 5 人が Codex で起動した（D-051 は未解除）。PMO に質問中。答えが来るまで round 2 の結果を判定に使わない
+- PMO の判断（msg_8d172952bdbb）: round 2 は Codex のままでよい。ただし 15 分の期限つき。1 人でもクレジット切れか 15 分で動かなければ、その役を止めて Claude で出し直す。途中の切り替えができなければ ask。次からは Claude を指定。完了報告に、どの役が Codex だったかを書く
