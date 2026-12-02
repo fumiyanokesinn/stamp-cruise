@@ -105,3 +105,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-010-be QA | QA の複数行の curl（ローカル Auth・PostgREST への攻撃テスト）が user の hook の確認ダイアログで停止 → PMO が端末に「2（No）」を送って閉じ、許可リストの形（同じ行で API_URL を読み curl を 1 本ずつ）で打ち直すよう指示 | QA 続行
 - 2026-12-02 | H-075/H-027 | PR #20（H-075）を D-088 で承認・出荷。H-027 は担当が止まっていたので open に戻した（次のハーネス PMO が拾う） | -
 - 2026-12-02 | H-075 | PR #20 マージ（cfacb1a）。sync・ハーネス更新を送信 | -
+- 2026-12-02 | E-031 | orca-review の recheck が Codex のクレジット切れで止まり GATE NG（round 1 は全観点 approve・must 0）→ PMO 判断 A: push して worker_done。H-032 を high に上げて追記 | E-031 の worker_done 待ち
