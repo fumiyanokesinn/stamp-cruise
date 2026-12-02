@@ -18,6 +18,8 @@ const LEDGER = Deno.env.get("E031_LEDGER") ??
   join(HOME, ".local/state/stamp-cruise/ai-ledger.jsonl");
 // QA の対象（brief の SHA）。HEAD は QA のコミットを含むので条件 7 はこの SHA で見る
 const TARGET = "f8631a5ca43fc1c73857049d9977014e38fe9939";
+// 差分の起点（QA 時の origin/main との merge-base）。マージ後に origin/main が動いても結果を変えない
+const BASE = "cfacb1a0fec3799c0cefb17e6e5e1fdd1db135fc";
 const dec = new TextDecoder();
 
 // D-118
@@ -174,7 +176,7 @@ const POSE: Record<string, RegExp[]> = {
 };
 
 Deno.test("C2 F-0501: 雛形 hammy.txt が必須要素を含み、id が hammy-v<n>", () => {
-  const t = Deno.readTextFileSync(join(ASSETS, "prompts/hammy.txt"));
+  const t = git("show", `${TARGET}:assets/prompts/hammy.txt`);
   const lines = t.split("\n");
   ok(/^id: hammy-v\d+$/.test(lines[0]), lines[0]);
   equal(lines[1], "---");
@@ -184,7 +186,8 @@ Deno.test("C2 F-0501: 雛形 hammy.txt が必須要素を含み、id が hammy-v
 });
 
 Deno.test("C2 F-0501: 7 つの sidecar のキー・値・参照・prompt", () => {
-  const t = Deno.readTextFileSync(join(ASSETS, "prompts/hammy.txt")).split("\n");
+  // 生成時の雛形と比べる（後で雛形を変えても、生成済みの 7 枚を違反にしない）
+  const t = git("show", `${TARGET}:assets/prompts/hammy.txt`).split("\n");
   const id = t[0].slice("id: ".length);
   const [pre, post] = t.slice(2).join("\n").split("{{subject}}");
   for (const n of NAMES) {
@@ -289,7 +292,7 @@ const ALLOWED_MODIFIED = new Set([
   "assets/tools/acceptance/E-030_acceptance_test.ts",
 ]);
 Deno.test("C7 F-0510: 変更の範囲", () => {
-  const lines = git("diff", "--name-status", "--no-renames", `origin/main...${TARGET}`).trim().split("\n");
+  const lines = git("diff", "--name-status", "--no-renames", `${BASE}...${TARGET}`).trim().split("\n");
   for (const l of lines) {
     const [st, path] = l.split("\t");
     if (st === "A") {
@@ -305,7 +308,7 @@ Deno.test("C7 F-0510: 変更の範囲", () => {
     ok(!/^(ios|scripts)\//.test(path), `ios/・scripts/ の差分 ${path}`);
   }
   // 雛形 hammy を直したので id の n が上がっている
-  const before = git("show", "origin/main:assets/prompts/hammy.txt").split("\n")[0];
+  const before = git("show", `${BASE}:assets/prompts/hammy.txt`).split("\n")[0];
   const after = git("show", `${TARGET}:assets/prompts/hammy.txt`).split("\n")[0];
   ok(Number(after.split("-v")[1]) > Number(before.split("-v")[1]), `${before} → ${after}`);
   const g = new Deno.Command("git", {
