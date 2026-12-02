@@ -10,7 +10,7 @@
 - 1 スキーマ: acceptance/E-002_schema.sql（has_table・has_column・col_is_unique・col_is_pk・既定値、user_id null 2 件可・別家族で同じ user_id は 23505）
 - 2 family_today: acceptance/E-002_family_today.sql（03:59 / 03:59:59.999 / 04:00 JST、UTC 入力、day_start_hour 5 で 04:30→前日・05:00→当日、America/New_York）
 - 3〜9・14 stamp: acceptance/E-002_stamp.sql（家族 A は Pacific/Pago_Pago・day_start_hour 23 で、家族の今日が UTC・東京・東京 4 時切替の日付のどれとも異なる固定にした。代理押印と created_by、台帳 ref_id、再送・duplicate・SC003・SC001（前日・翌日・UTC 日付・東京日付）・SC002 の detail 3 種・別家族ルーティン 42501・別家族ユーザー／家族なし／sub なし／anon 拒否、各エラー後に stamps・台帳・残高不変）
-- 10・11 RLS: acceptance/E-002_rls.sql（7 テーブル × INSERT/UPDATE/DELETE を家族の大人で 21 文とも 42501、自家族の行数一致・他家族 0・家族なし 0・anon 0）
+- 10・11 RLS: acceptance/E-002_rls.sql（7 テーブル × INSERT/UPDATE/DELETE を家族の大人で 21 文とも 42501。family_state の INSERT は upsert なので UPDATE 権限の剥奪でも 42501 になる点は弱いが、rls-attacker の ACL 確認で anon・authenticated は SELECT のみ、自家族の行数一致・他家族 0・家族なし 0・anon 0）
 - 12・13・14 同時実行: acceptance/E-002_concurrency.sql（dblink 4 接続。第 3 接続が family_state を FOR UPDATE で持った門で A・B の両方が待ちになったことを assert してから開ける回と、門なしの回。別ルーティンは残高 = 押印数、同じ組は created 1・duplicate 1・同じ stamp・stamps 1 行・+1 だけ。コミット済みの全家族で sum = balance。最後に dblink で削除し残りが 0 を assert）。D-406 (qa PM) の例外
 - 15 seed: acceptance/E-002_seed.sql（家族・メンバー順・ルーティン・担当 6 組・auth.users 3 人・identities）＋ auth-signin.txt（ローカル `/auth/v1/token?grant_type=password` が 3 人とも HTTP 200・access_token あり。トークンの値は記録しない）。migrations に seed の id・メール・パスワードは 0 件（grep）
 - 16 make verify: verify.log / make-verify-stdout.log（static・db PASS、core・app・e2e PASS、functions・assets SKIP〔ディレクトリなし〕、FAIL 行なし）。verify-db-2nd.log で 2 回続けて PASS（db 15 ファイル 429 件）
@@ -19,10 +19,10 @@
 ## テストの検出力（ミュータント。各回 db reset 後に関数を置き換えて受入テストを実行、最後に reset で復元）
 
 - family_state の FOR UPDATE を除去 → concurrency の AC13 が 5 件 FAIL
-- family_date を東京 4 時固定に → family_today 2 件・stamp 58 件 FAIL
+- family_date を東京 4 時固定に → family_today 2 件 FAIL、stamp は 3 件目（family_today の一致）で FAIL して以降が中断（60 件中 3 件で停止）
 - 再送で +1 する → stamp 8 件 FAIL
 - 家族チェックで家族を絞らない → stamp 5 件 FAIL（AC8・AC9）
-- duplicate 判定を除去 → stamp・concurrency FAIL
+- duplicate 判定を除去 → concurrency の AC13 が 5 件 FAIL、stamp は 23 件目の後の AC5 で一意制約違反により中断
 - 日付チェックを除去 → stamp 9 件 FAIL（AC7 ほか）
 
 ## 残骸の確認
