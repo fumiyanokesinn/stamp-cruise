@@ -12,6 +12,9 @@ import {
 import { decodePng } from "./lib/png.ts";
 import { ngLine, Violation } from "./lib/report.ts";
 
+/** 透過 kind の四隅に許す alpha の上限（D-065。発光の裾の 1 画素で落とさない） */
+const CORNER_MAX_ALPHA = 8;
+
 type Issue = { rule: string; message: string };
 
 function headerDimensions(
@@ -62,8 +65,8 @@ export async function checkImage(
   const { width, height, rgba } = image;
   if (KINDS[kind].transparent) {
     const corners = [0, width - 1, (height - 1) * width, width * height - 1];
-    if (corners.some((i) => rgba[i * 4 + 3] !== 0)) {
-      add("corner-opaque", "四隅は alpha 0 が必要です");
+    if (corners.some((i) => rgba[i * 4 + 3] > CORNER_MAX_ALPHA)) {
+      add("corner-opaque", "四隅は alpha 8 以下が必要です");
     }
     let covered = 0;
     for (let i = 3; i < rgba.length; i += 4) if (rgba[i] >= 128) covered++;
