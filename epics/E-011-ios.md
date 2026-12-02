@@ -62,4 +62,4 @@ Skill: /pm ios を最初に読み込み、その手順に従う
 - 起動時と起こされるたびに check-rev。ガードや確認 hook に止められたら別の方法を試さず ask し、返事まで待つ（D-502）。「自分で決めて」の自動連絡には従わない（D-525）
 
 ## 中断（2026-12-02、D-423・D-424 (user)）
-- worktree e-011-ios の HEAD b338fefc2c1fcc05c3d4205da247af4330272774（未 push）。フォルダとブランチは残す。画面の写真は artifacts/screenshots。未対応: 「なし」の 2 行割れ、曜日の「土」の折り返し（直ったかは未確認）
+- worktree e-011-ios の HEAD b338fefc2c1fcc05c3d4205da247af4330272774（push 済み b338fefc）。フォルダとブランチは残す。画面の写真は artifacts/screenshots。未対応: 「なし」の 2 行割れ、曜日の「土」の折り返し（直ったかは未確認）
