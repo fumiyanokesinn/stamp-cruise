@@ -155,3 +155,4 @@
 - recheck round 4（5 役とも Claude、5c8312a）: 全員 approve、must 0、imo 3（logic-4.1・consistency-4.1・consistency-4.2。全部 LargeTextUITests）。round 3 の 10 件の対応は全部承認。3 件は deferred（追う先の案: E-012-ios）
 - 検査 final-4（5c8312a）: static・core・app（89 件）・db PASS。e2e は実行中
 - GATE: NG（見送り 3 件の承認に 5 巡目がいる）。D-510 の許可は 4 巡目の 1 回だけなので、PMO に質問中
+- PMO の答え（msg_dc74b140b208、D-524）: 案 B。5 巡目はしない。GATE: NG のまま push し、軽い 3 件の見送りと理由、NG の事実を完了報告に書く。--by-user は使わない。UI テスト 2 回と写真の確認 → origin/main（f0585bc 以降）を取り込み → 変更領域の検証 → push → worker_done
