@@ -10,6 +10,9 @@ settings:
 packages:
   StampCore:
     path: Packages/StampCore
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    exactVersion: 2.55.8
 targets:
   StampCruise:
     type: application
@@ -25,6 +28,8 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
     dependencies:
       - package: StampCore
+      - package: Supabase
+        product: Supabase
   StampCruiseTests:
     type: bundle.unit-test
     platform: iOS
@@ -48,11 +53,14 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.fumiyanokesinn.stampcruise.uitests
     dependencies:
       - target: StampCruise
+      - package: StampCore
   StampCruiseAcceptanceTests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - path: StampCruiseAcceptanceTests
+      # 接続先とテストユーザーは UI テストと同じファイルを使う（D-303 の値を複製しない。D-407 (qa PM)）
+      - path: StampCruiseUITests/LocalSupabase.swift
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
