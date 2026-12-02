@@ -11,3 +11,4 @@ D-034 以後: PdM が推奨案つきで起票した Q は、PMO が推奨案（�
 
 
 
+- Q-031 H-064 PR #16（200ff861、`200ff861a63d567cd5a04184bf038af3507930bf`）を適用してよいか。強制層 scripts/ai/image-openai に触れる。--kind の choices と usage に planet を足すだけ（送信本文・他 kind・終了コードは不変、テスト追加）。推奨: 適用する（D-072 のとおり。PMO の D 行で承認可、D-034 による委任）
