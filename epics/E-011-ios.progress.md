@@ -26,3 +26,5 @@
 - -3: Codex が「out of credits」で止まった（ctx_32a94ea55df2、18:03）。account list は 98%・status ok のままで、事前には分からなかった。D-051 と同じ。「上限を上げてもらう」の画面には答えず、worker-stop で終了
 - -3: 書きかけの 4 ファイルを残し、同じ worktree で Claude（sonnet-5-5、medium）に続きを頼んだ（ctx_53fb5d884d6b、起動し直し 1 回目）。以後のメンバーも Claude で起動する
 - -3: 完了 0a35184。範囲の検査 ok、取り込み済み（「次の予定」の区切りだけ -5 で直す）。-4・-5 を Claude で起動する
+- -4: 起動済み task_8346decd088b（Claude）
+- -5: 起動済み task_0a2240776b03（Claude）
