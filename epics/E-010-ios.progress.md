@@ -54,3 +54,6 @@
 - orca-review 20261202-145741 round 1: 5 観点とも approve、must 0、imo 13
 - 直す 9 件（E-010-ios-4 に follow-up）: logic-1.2、sc-ios-1.1、consistency-1.1〜1.4・1.6〜1.8
 - 見送り 4 件: logic-1.1（開いたままセッションが切れたとき。開き直せば直る）、logic-1.3（ファイルの中身の検査。H-063 側）、sc-spec-1.1（spec.md・architecture.md の古い記述。ios PM の範囲外）、consistency-1.5（テストの重複）→ PMO に引き継ぎ先を決めてもらう
+- visual-qa（496daa0 の e2e 1 回目の写真 6 枚）: owner-choice・owner-home・owner-error・owner-offline は合格（must なし）、owner-missing は must 1（見出しにアイコンが無い）→ E-010-ios-4 に追加で依頼。home-offline は比較用
+  - 軽い点（今回は直さない）: 失敗の文言が出るとカードが上へずれる、文言が説明と見分けにくい、owner-home の「早めに寝る」の余白、星が日付に重なる（E-014）
+  - 人が見て決める点: 文字の丸み、パネルの色の明るさとガラスらしさ、カードの塗りの濃さ
