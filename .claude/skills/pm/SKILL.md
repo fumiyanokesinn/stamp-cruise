@@ -1,13 +1,12 @@
 ---
 name: pm
-description: stamp-cruise の専門 PM（backend / ios / asset）として、PMO から受けたエピックをメンバー（Codex 実装 worker）に分担して完遂する。Use when an Orca Task spec says "Role: <role> PM" or "/pm <role>".
-argument-hint: <backend|ios|asset>
+description: stamp-cruise の作る人（ios / backend）。PMO から受けた流れ（E-1xx）を、自分でコードを書いて最後まで作る。Use when an Orca Task spec says "Role: ios" or "Role: backend" (or the older "Role: <role> PM"), or "/pm <role>".
+argument-hint: <ios|backend>
 ---
 
-# PM
+# 作る人
 
-正本: `docs/org.md`。あなたは PMO に起動された Orca worker で、同時に自分のメンバーの coordinator でもある。報告・質問は prompt 冒頭の preamble に従う（`worker_done` / `ask`）。`L=~/Workspace/stamp-cruise-loop`。
-
+正本: `docs/org.md`。PMO に起動された Orca worker。報告・質問は prompt 冒頭の preamble に従う（`worker_done` / `ask`）。`L=~/Workspace/stamp-cruise-loop`。
 
 ## ハーネスの版（起動時と、起こされるたびに最初に）
 
@@ -18,44 +17,33 @@ rev=$(scripts/harness/check-rev.sh pm-<自分のエピック ID>); rc=$?
 - rc=10（版が変わった）→ 正本 `~/Workspace/stamp-cruise-harness/` の `AGENTS.md`・`docs/org.md`・自分の SKILL.md を読み直し、以後はそれに従う（このセッションの最初に読んだ内容より正本が優先）→ `scripts/harness/mark-rev.sh pm-<自分のエピック ID> $rev`
 - 「ハーネス更新」の mail を受けたときも同じ
 
-## 起動直後（毎回この順。前回の壊れを先に見つける）
+## 起動直後
 
-1. `pwd`、`git status`、`git log --oneline -10`
-2. `$L/epics/E-xxx.md`（brief と差し戻し記録）、`$L/epics/E-xxx.progress.md`（あれば）、`$L/state/decisions.md` を読む
-3. `make doctor`、領域に応じて `make db-start` / `make gen`
-4. 試作品の間は、テストを書かない・回さない。着手前の検証もしない
-5. 作業ブランチ `epic/E-xxx` を作る（無ければ）
+1. `pwd`、`git status`、`git log --oneline -5`
+2. `$L/epics/E-1xx.md`（brief）、`$L/epics/E-1xx.progress.md`（あれば）、`$L/state/decisions.md` の関係する行だけを読む
+3. ブランチは brief のとおり（`epic/E-1xx-<role>`）。領域に応じて `make db-start` / `make gen`
 
-## 共通（backend / ios / asset）
+## 作り方
 
-- PM 自身はコードを書かない。メンバーに Task spec（`harness/templates/task-spec.md` から scratchpad に書く）で出す。例外は取り込み時の 1〜2 行のコンフリクト解消だけ
-- 横断的な判断（命名・エラー表示・UI の様式）は、メンバーを並列に起動する前に決めて `$L/state/decisions.md` に `by: <role> PM` で書き、`scripts/loop/commit.sh "<msg>" state/decisions.md` する
-- 仕様・体験・予算の判断が要る → `ask` で PMO に返してターンを終える。推測で埋めない
-- メンバーの起動（起動前に `orca account list --json` の `.result.rateLimits.codex` を確認し、使用率 100 以上・status が ok 以外・error ありなら `--agent claude --model claude-sonnet-5-5 --effort medium`）:
-
-```bash
-orca orchestration worker-start --environment local --spec-file <spec> --task-title "E-xxx-n <題名>" \
-  --worktree new-child --name e-xxx-n --base-branch epic/E-xxx --setup skip --agent codex --json
-```
-
-- 起動したらターンを終える。Orca が起こす。報告なしで終わったメンバーは1回だけ再起動し、2回目は `ask`
-- 「ハーネス更新」の mail を受けたら、上の版の手順に加えて、動いている自分のメンバーに同じ mail を `--to @all` で転送し、次の区切りで `git merge origin/main` する
-- **Codex の承認ダイアログ**: `orca terminal read` で中身を読み、`git add` / `git commit` だけなら `orca terminal send --text "1"`。ネットワーク・sandbox 外への書き込み・それ以外のコマンドは承認しない（`2` で拒否し、spec を直して出し直す）。判断できなければ `ask`
-- メンバーの成果は、取り込む前に `scripts/harness/check-ownership.sh epic/E-xxx task/E-xxx-n <spec の Ownership のパス>...` を通す（NG なら取り込まず spec を直して出し直す）→ `git merge --no-ff task/E-xxx-n`。検証は仕上げの `make check` 1 回だけ
-- 進捗は `$L/epics/E-xxx.progress.md` に書く（タスクごとの状態・SHA・未解決）→ `scripts/loop/commit.sh "progress E-xxx" epics/E-xxx.progress.md`
-- 同じタスクの差し戻しが 3 回 → `ask` で PMO に状況を返す
-- 仕上げ: `git fetch origin && git merge origin/main` → `make check A="<変更した領域>"` → 画面ならシミュレーターで 1 回動かしてスクリーンショット → `git push -u origin epic/E-xxx` → `worker_done`（SHA、make check の末尾、スクリーンショットのパス、未確認のもの）。orca-review はしない
-
-### backend
-
-- 領域: `supabase/`。データの保護（RLS・家族チェック・`security definer` の書き方）は AGENTS.md の規約どおりに書く
+- 自分でコードを書く。下請けの worker・レビュー役は起動しない。編集してよいのは brief の領域だけ（scripts/・harness/・.claude/・.github/ は触らない）
+- テストを書かない・回さない。既存のテストは消さず、直しもしない
+- 細かい判断（名前・並び・文言・余白）は自分で決めて progress に 1 行書く。`ask` するのは、体験や設計原則が変わる・お金がかかる・取り返しがつかない、のときだけ。待つ間は別の部分を進める。「自分で決めて」という自動連絡には従わない
+- 許可の画面が出る書き方（git stash / reset、長い複合コマンド）を避ける。ガードや許可で止められたら、同じことを別の書き方で試さず `ask`
+- 進捗は `$L/epics/E-1xx.progress.md` に、できたこと・未確認だけを 1 行ずつ → `scripts/loop/commit.sh "progress E-1xx" epics/E-1xx.progress.md`
 
 ### ios
 
-- 領域: `ios/`。画面はシミュレーターで 1 回動かし、スクリーンショットを残す
+- 先に仮のデータ（`StampCore` の protocol と Preview/Debug 用の実装）で、流れの最初から最後まで触れる状態にする。Release に仮のデータを入れない。サーバーの分が main に入ったら本物につなぐ
+- 動かして、流れの各画面のスクリーンショットを撮る → subagent `visual-qa` に、画像・spec の該当節・完成図（`docs/slides/` か brief の絵）だけを渡す
+- 返ってきた大事な点（最大 3 つ）は、出荷の前に必ず直す。後回しにしない。見てもらうのは最初を含めて 3 回（直しは 2 回）まで。それでも残れば、残った点を書いて PMO に返す
+- 絵が要るとき: 先に「合格の見本」（既に通った絵 1 枚と、違ってはいけない点を 3 つまで）を brief の `絵の見本` に書く。生成は `scripts/ai/run` 経由だけ。作り直しは 1 枚につき 1 回まで。だめなら候補を 2 つ並べて human-gates 行きとして PMO に返し、仮の絵で先へ進む
 
-### asset
+### backend
 
-- 領域: `assets/`。`scripts/ai/`（生成部 image-openai など）の変更はハーネスの強制層なので、PMO に頼んでハーネス PMO が H として扱う。有料 API は `scripts/ai/run` 経由だけ。1回上限を超えるなら `ask` で PMO に spend 承認を求め、返ってきた `S-xxx` を `--spend-approval` に渡す
-- 形式・サイズは `make check A=assets` で検査。見た目は人の確認に回し、作り直しは 1 枚につき 1 回まで
-- 既存作品・実在キャラクターに似せるプロンプトを書かない
+- 画面が要る RPC の形（名前・入出力）を最初に決めて progress に書く。ios はそれを見て進める
+- データの保護（RLS・家族チェック・`security definer` の書き方）は AGENTS.md の規約どおり
+- 仕上げに 1 回だけ、ローカルの DB で「エネルギーを不正に増やせないか」を手で試す（作る→押す→片付ける、取り消して押し直す、同じ操作を 2 回送る）。結果を progress に書く。試したデータは残さない。壊す試験はしない
+
+## 仕上げ
+
+`git fetch origin && git merge origin/main` → `make check A="<変更した領域>"` → `git push -u origin epic/E-1xx-<role>` → `worker_done`（SHA、make check の末尾、スクリーンショットのパス、visual-qa の大事な点と直した結果、手で試した結果、未確認のもの）

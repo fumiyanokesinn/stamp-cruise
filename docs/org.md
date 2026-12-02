@@ -6,13 +6,11 @@ Orca の入れ子オーケストレーションで動く。上位は下位を wo
 user（仕様・体験・予算・契約・人の確認）
  ├ Auditor  Claude / Orca automation（30 分ごと・製品が動いているとき・最長 2 時間・独立）     skill: /audit
  └ PMO      Claude Opus / Orca coordinator（~/Workspace/stamp-cruise, main）  skill: /pmo
-     ├ PdM        Claude worker（仕様の穴・受入条件）          skill: /pdm
-     ├ Backend PM Claude worker（epic worktree）              skill: /pm backend
-     ├ iOS PM     Claude worker                               skill: /pm ios
-     ├ Asset PM   Claude worker                               skill: /pm asset
+     ├ 作る人（画面）  Claude worker。自分でコードを書く           skill: /pm ios
+     │   └ 見た目の係  subagent visual-qa（作った人とは別）
+     └ 作る人（サーバー） Claude worker。自分でコードを書く         skill: /pm backend
  ├ Harness Evaluator  Claude / Orca automation（30 分ごと・製品が動いているとき・最長 2 時間）  skill: /harness-eval
  └ Harness PMO        Claude / Orca automation（1 時間ごと・指摘があるとき）  skill: /harness-pmo
-          └ メンバー: Codex worker（実装。枠切れ時は Claude worker）
 出荷: scripts/release/ship.sh（PMO が実行するスクリプト。人格を持つ役は置かない）
 ```
 
@@ -25,12 +23,12 @@ user（仕様・体験・予算・契約・人の確認）
 ## 役割と書いてよい場所
 
 - **user**: 予算の決定、外部サービスの契約と認証情報の登録、`state/human-gates.md` の確認。仕様・体験の Q は PMO が推奨案で決め（D-034 (user)）、user は後から覆せる。user に止めて聞くのは (a) 強制層の変更の適用、(b) 新しい契約・支払い、(c) 本番データの削除など取り返しのつかない操作、(d) user の手作業。質問は `state/open-questions.md` に推奨案つきで集まる
-- **PMO**: バックログの優先順位、エピックの発注、承認（`scripts/pmo/approve.sh`）、出荷（`scripts/release/ship.sh`）、user への報告。プロダクトのコードは書かない。書くのは loop だけ
-- **PdM**: 仕様の穴・矛盾・曖昧さの洗い出し。小さく可逆なものは provisional で仮決定し、体験・設計原則・データの不可逆性に関わるものは推奨案つきの Q にする（PMO が推奨案で決める。user に止めて聞くのは D-034 の (a)〜(d) だけ）。エピック着手前に受入条件と検証方法を決める（実装役と評価役の事前合意）。書くのは loop だけ
-- **Backend / iOS / Asset PM**: エピックをタスクに分け、メンバーに実装させ、取り込み・検証・レビューまで終えて PMO に返す。1エピックの担当 PM は1人（領域をまたぐエピックは PMO が領域ごとに分けて順に出す）。書くのは自分の epic ブランチと、loop の `epics/E-xxx.progress.md`、`state/decisions.md`（そのエピック内の横断的な実装判断を `by: <role> PM` で追記）
-- **QA PM**: 試作品の間は置かない。出荷候補は担当 PM が push した `epic/E-xxx` の HEAD。features.json の `passes` と証拠（make check の出力かスクリーンショット）は PMO が書く
+- **PMO**: 流れ（E-1xx）の順番、brief（完成の条件は 5 個まで）、発注、承認（`scripts/pmo/approve.sh`）、出荷（`scripts/release/ship.sh`）、user への報告。プロダクトのコードは書かない。書くのは loop だけ
+- **PdM**: 試作品の間は常には置かない。仕様の穴は PMO が `docs/spec.md` に沿って決める（大きいときだけ `/pdm gap-scan`）
+- **作る人（ios / backend）**: 1 つの流れの自分の領域を、自分で作って動かすところまで担当する。下請けを使わない。絵・音は画面の担当。書くのは自分の epic ブランチ、loop の `epics/E-1xx.progress.md`、`state/decisions.md`（横断的な判断だけ、`by: <role>`）
+- **QA PM**: 試作品の間は置かない。見た目は `visual-qa`、動きは作る人が確かめる。features.json は今ある項目を触らず、流れの完成の条件は `epics/E-1xx.md` で管理する（PMO が証拠つきでチェックを付ける）
 - **Harness Evaluator（評価役）**: 決まりが良い結果を出しているかを、文脈量・トークン使用量・作業量に対する速度・品質の 4 軸で、数値と傾向から評価する。指摘だけを出す（`state/harness-findings.md`）
-- **Harness PMO（ハーネス改善役）**: 監査役・評価役の指摘を受け、Anthropic などの一次情報を調べて改善案を作り、メンバーに実装させ、レビューを通して PR にする。承認・出荷は PMO。試作品の間は、製品を止めている指摘と安全装置の穴だけを扱い、レビュー worker は出さない。強制層（`harness/enforcement-paths.txt`）に触れる変更は user の決定が必要（自分を審査する仕組みを自分で書き換えて通せないようにする）
+- **Harness PMO（ハーネス改善役）**: 監査役・評価役の指摘を受け、Anthropic などの一次情報を調べて改善案を作り、メンバーに実装させ、レビューを通して PR にする。承認・出荷は PMO。試作品の間は、製品を止めている指摘・安全装置の穴・監査で再発した違反だけを扱い、レビュー worker は出さない。強制層（`harness/enforcement-paths.txt`）に触れる変更は user の決定が必要（自分を審査する仕組みを自分で書き換えて通せないようにする）
 - **Auditor**: ハーネスどおりに動いたかを、セッション履歴・git・承認・ガード記録から定期的に評価する。PMO の指揮下に置かない（PMO も監査対象）。書くのは loop の `audits/` だけ。再発の違反は `scripts/audit/wake-pmo.py` で PMO の端末に一行送って起こす（H-075）。照合項目は `harness/audit-checklist.md`
 
 ## 承認と出荷（強制の仕組み）
@@ -46,28 +44,29 @@ user（仕様・体験・予算・契約・人の確認）
 - 正本は `~/Workspace/stamp-cruise-harness`（origin/main を detach で追従する読み取り専用の worktree。`scripts/harness/sync.sh` で最新化）
 - ガード（hook）は各 worktree の写しではなく正本のスクリプトを実行する
 - 全役割は起動時と起こされるたびに `scripts/harness/check-rev.sh <役割>` で版を確かめ、変わっていれば正本の手順を読み直す
-- ハーネス PR がマージされたら PMO が自分の worker 全員に「ハーネス更新」を送り、PM は自分のメンバーに転送する。各ブランチは次の区切りで origin/main を取り込む
+- ハーネス PR がマージされたら PMO が自分の worker 全員に「ハーネス更新」を送る。各ブランチは次の区切りで origin/main を取り込む
 - 定期実行（監査・評価・ハーネス PMO）は毎回 main から新しい worktree で起動するので常に最新
 - 古い版で動いたセッションは監査役が検出する（C-30）
 
 ## 残るリスク（同じ macOS ユーザー・同じ GitHub ログインで全エージェントが動くことによる）
 
 - 全 worker が同じ gh ログイン（admin）と Keychain を共有する。ガード（hook）は Claude の誤操作を止める層で、意図して回避するエージェント（Python から API を叩く等）は止めきれない。`pmo/approval` も同じトークンで付けられる
-- Codex のコードは PM が sandbox の外で `make check` として実行する。`check-ownership.sh` で検証の仕組みの書き換えは先に止めるが、テストコード自体は実行される
 - 監査役がセッション履歴から回避の痕跡（C-05）を検出する。完全に分離するには、PMO 専用の GitHub App（ルールセットで送信元を指定）か、別の macOS ユーザーで worker を動かす必要がある（`state/open-questions.md` Q-008）
 
 ## 職務の分離
 
 - 試作品の間、QA とレビューの分離はしない（user の決定）。main への入口は PMO の承認と CI（秘密情報の検査・組み立て）だけ
 
-## 流れ（1エピック）
+## 流れ（1 つの E-1xx）
 
-1. PMO: 最新の main と loop を取り込み、main の CI と最新の監査を確認。`state/backlog.md` から着手できる最上位のエピックを選ぶ
-2. PdM: 受入条件と検証方法を確定し、features.json に項目を足す。穴の Q は PMO が推奨案で決め、D-034 の (a)〜(d) に当たる Q だけ blocked
-3. 担当 PM: 実装させ、epic ブランチに取り込み、`make check` を通し、画面は 1 回動かして push → `worker_done`（テスト・orca-review なし）
-4. PMO: 報告の SHA と origin の一致、`make check` の結果、スクリーンショットを確かめる（再実行しない）
-5. PMO: features と証拠を loop に記録し、`approve.sh` → `ship.sh` → 結果で次へ
-7. PMO: backlog・journal を更新、人の確認が要るものを human-gates に積む
+1. PMO: `state/flows.md` の一番上の未完了の流れを選び、brief を書く（条件 5 個まで）
+2. PMO: 画面とサーバーの担当を同時に起動する（どちらかが要らなければ 1 人）。画面は仮のデータで先に作る
+3. 担当: 作る → 動かす → 画面は visual-qa の大事な 3 点を直す → `make check` → push → `worker_done`
+4. PMO: SHA・証拠・大事な点が残っていないかを確かめて、すぐ出荷する（サーバー → 画面の順）
+5. 画面の担当: 本物のサーバーにつないで、流れを最初から最後まで動かす → 出荷
+6. PMO: iPhone に入れて触ってもらう依頼を human-gates に書き、待たずに次の流れへ。user の「ここが嫌」は次の作業の先頭に入れる
+
+目標: 流れの着手から触れるまで 90 分。超えたら何を待ったかを `epics/E-1xx.md` に 1 行書く。
 
 ## 全体が止まる条件（user に報告してターンを終える）
 
@@ -92,9 +91,8 @@ user（仕様・体験・予算・契約・人の確認）
 
 マルチエージェントは単一チャットの約15倍のトークンを使い、各部品は「モデル単独ではできないこと」の仮定にすぎない（Anthropic）。Auditor がエピックごとのトークン・所要時間・agent 数と、各層（PdM・PM・監査）が実際に検出したものを集計する。Phase 0 完了時と以後 5 エピックごとに PMO が見直す。
 
-- 小さなエピック（1領域・タスク1〜2個）は PM を挟まず、PMO が直接メンバーを起動してよい。承認は省かない
 - 何も検出しない観点・役割は外す候補にする
-- 並列のメンバーは互いの判断を知らない。横断的な判断は PM が先に決めて `state/decisions.md` に書き、全 Task spec で読ませる
+- 画面とサーバーの担当は、RPC の形を progress で先に合わせる
 
 参考:
 - https://www.anthropic.com/engineering/building-effective-agents
