@@ -2,42 +2,55 @@
   "files": [
     {
       "file": "reportDone.caf",
-      "title": "できた（1E）",
+      "title": "できた：星が灯る瞬間（E-067-audio）",
       "author": "Claude（Anthropic）",
-      "source_url": "ios/tools/make-sounds.py（s1b）",
+      "source_url": "ios/tools/make-sounds.py（f1）",
       "license": "自作（Claude が計算で作成。作り方 make-sounds.py）",
       "commercial_use": true,
       "redistribution": true,
       "attribution_required": false,
       "attribution_text": "",
       "created_at": "2026-12-02",
-      "modifications": "make-sounds.py の s1b を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +0.1 dB（全体で -20 LUFS にそろえる）、CAF に変換。音の高さ・長さ・感じは変えていない"
+      "modifications": "make-sounds.py の f1 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +0.3 dB（全体で -20 LUFS にそろえる）、CAF に変換。長さ・頭の無音・音の感じは変えていない（演出の秒数に合わせてあるため頭を詰めない）"
     },
     {
       "file": "reportNotDone.caf",
-      "title": "できなかった（2E）",
+      "title": "できなかった：月が灯る瞬間（E-067-audio）",
       "author": "Claude（Anthropic）",
-      "source_url": "ios/tools/make-sounds.py（s2b）",
+      "source_url": "ios/tools/make-sounds.py（f2）",
       "license": "自作（Claude が計算で作成。作り方 make-sounds.py）",
       "commercial_use": true,
       "redistribution": true,
       "attribution_required": false,
       "attribution_text": "",
       "created_at": "2026-12-02",
-      "modifications": "make-sounds.py の s2b を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +5.0 dB（全体で -20 LUFS にそろえる）、CAF に変換。音の高さ・長さ・感じは変えていない"
+      "modifications": "make-sounds.py の f2 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ -0.9 dB（全体で -20 LUFS にそろえる）、CAF に変換。長さ・頭の無音・音の感じは変えていない（演出の秒数に合わせてあるため頭を詰めない）"
+    },
+    {
+      "file": "allReported.caf",
+      "title": "全部報告した：最後の報告の印が灯る瞬間（E-067-audio）",
+      "author": "Claude（Anthropic）",
+      "source_url": "ios/tools/make-sounds.py（f3）",
+      "license": "自作（Claude が計算で作成。作り方 make-sounds.py）",
+      "commercial_use": true,
+      "redistribution": true,
+      "attribution_required": false,
+      "attribution_text": "",
+      "created_at": "2026-12-02",
+      "modifications": "make-sounds.py の f3 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +1.8 dB（全体で -20 LUFS にそろえる）、CAF に変換。長さ・頭の無音・音の感じは変えていない（演出の秒数に合わせてあるため頭を詰めない）"
     },
     {
       "file": "arrive.caf",
-      "title": "惑星に着いた（3D）",
+      "title": "着いた：最後の報告の印が灯る瞬間（E-067-audio）",
       "author": "Claude（Anthropic）",
-      "source_url": "ios/tools/make-sounds.py（s3）",
+      "source_url": "ios/tools/make-sounds.py（f4）",
       "license": "自作（Claude が計算で作成。作り方 make-sounds.py）",
       "commercial_use": true,
       "redistribution": true,
       "attribution_required": false,
       "attribution_text": "",
       "created_at": "2026-12-02",
-      "modifications": "make-sounds.py の s3 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +0.2 dB（全体で -20 LUFS にそろえる）、CAF に変換。音の高さ・長さ・感じは変えていない"
+      "modifications": "make-sounds.py の f4 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +2.6 dB（全体で -20 LUFS にそろえる）、CAF に変換。長さ・頭の無音・音の感じは変えていない（演出の秒数に合わせてあるため頭を詰めない）"
     },
     {
       "file": "cave.caf",
@@ -54,42 +67,42 @@
     },
     {
       "file": "foundCommon.caf",
-      "title": "発見：ふつう（5D）",
+      "title": "発見：ふつう：光へ近づき始める瞬間（E-067-audio）",
       "author": "Claude（Anthropic）",
-      "source_url": "ios/tools/make-sounds.py（s5）",
+      "source_url": "ios/tools/make-sounds.py（f5）",
       "license": "自作（Claude が計算で作成。作り方 make-sounds.py）",
       "commercial_use": true,
       "redistribution": true,
       "attribution_required": false,
       "attribution_text": "",
       "created_at": "2026-12-02",
-      "modifications": "make-sounds.py の s5 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ -2.3 dB（全体で -20 LUFS にそろえる）、CAF に変換。音の高さ・長さ・感じは変えていない"
+      "modifications": "make-sounds.py の f5 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +2.0 dB（全体で -20 LUFS にそろえる）、CAF に変換。長さ・頭の無音・音の感じは変えていない（演出の秒数に合わせてあるため頭を詰めない）"
     },
     {
       "file": "foundRare.caf",
-      "title": "発見：レア（6D）",
+      "title": "発見：レア：光へ近づき始める瞬間（E-067-audio）",
       "author": "Claude（Anthropic）",
-      "source_url": "ios/tools/make-sounds.py（s6）",
+      "source_url": "ios/tools/make-sounds.py（f6）",
       "license": "自作（Claude が計算で作成。作り方 make-sounds.py）",
       "commercial_use": true,
       "redistribution": true,
       "attribution_required": false,
       "attribution_text": "",
       "created_at": "2026-12-02",
-      "modifications": "make-sounds.py の s6 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ -2.5 dB（全体で -20 LUFS にそろえる）、CAF に変換。音の高さ・長さ・感じは変えていない"
+      "modifications": "make-sounds.py の f6 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +2.3 dB（全体で -20 LUFS にそろえる）、CAF に変換。長さ・頭の無音・音の感じは変えていない（演出の秒数に合わせてあるため頭を詰めない）"
     },
     {
       "file": "foundUltra.caf",
-      "title": "発見：超レア（7D）",
+      "title": "発見：超レア：光へ近づき始める瞬間（E-067-audio）",
       "author": "Claude（Anthropic）",
-      "source_url": "ios/tools/make-sounds.py（s7）",
+      "source_url": "ios/tools/make-sounds.py（f7）",
       "license": "自作（Claude が計算で作成。作り方 make-sounds.py）",
       "commercial_use": true,
       "redistribution": true,
       "attribution_required": false,
       "attribution_text": "",
       "created_at": "2026-12-02",
-      "modifications": "make-sounds.py の s7 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +0.9 dB（全体で -20 LUFS にそろえる）、CAF に変換。音の高さ・長さ・感じは変えていない"
+      "modifications": "make-sounds.py の f7 を、32 kHz から 44.1 kHz モノラル 16 bit に再サンプルし、大きさだけ +3.3 dB（全体で -20 LUFS にそろえる）、CAF に変換。長さ・頭の無音・音の感じは変えていない（演出の秒数に合わせてあるため頭を詰めない）"
     },
     {
       "file": "tap.caf",
