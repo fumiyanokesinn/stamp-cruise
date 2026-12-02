@@ -382,3 +382,5 @@
 - D-532 (PMO) 2026-12-02 | 音の選択。user の発言「あなたの方で適当に選んでいいよ」「音は」(2026-12-02) により PMO が選ぶ: stamp A pleasing-bell.wav / alldone B bell_ding4.wav / arrival A sonar_ping_0.mp3 / discovery A bell_ding3.wav / tap A pop4.wav / lounge A steller_dreams.flac / voyage A Underwater Theme II。7 つとも配布ページの記録で CC0
   - 理由: 雰囲気の説明と長さ（D-146 (1)）に合い、表記が要らない。alldone A はゲームっぽい恐れ、voyage B は拍の恐れ（D-082 の避ける音）。PMO は耳で聞いていない（未確認）
   - 取り直し: 前の担当がブラウザを名乗って（-A）取ったため、7 つは -A 無しで 1 回だけ取り直す。hook や配布元に止められたら別の方法を試さず ask（D-502）。user が後で変えたいときは差し替えだけで済む
+- D-533 (PMO) 2026-12-02 | E-011-ios。(1) 写真は UI テストを書かず・回さず撮る（user の決定「テストを書かない・回さない」に例外を作らない）。起動時に見せたい画面を直接開く一時的な変更を手元だけで加え、simctl で撮る。コミットも push もしない。撮った後に戻し、make check は戻した後の状態で回す。押して動かす確認は未確認と書く (2) SC024 は「やることは 50 件までです。つかわないものを削除してね」、SC025 は一覧を読み直して「このやることは、もう削除されています」
+- D-534 (PMO) 2026-12-02 | H-092 e9382ee8ecd5170bf097a0912d7012da1b4a83f1 を承認（Q-042、PR #31）。根拠は D-060・D-061 (user)。差分は PMO が c3514c81 で全部読み、e9382ee8 の差分の行は同じ（2 ファイル）。make check と harness-selftest は実装役の報告で、PMO は動かしていない（D-530）
