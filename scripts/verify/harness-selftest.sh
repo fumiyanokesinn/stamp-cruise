@@ -509,12 +509,13 @@ def notify_argv(keys, name="2026-12-02_1100.md"):
 LIST = ["orca", "terminal", "list", "--json"]
 def send_argv(keys):
     return ["orca", "terminal", "send", "--terminal", H, "--text", wake_text(keys), "--enter", "--json"]
-def run(home, args, now="2026-12-02T12:00:00+09:00", env_extra=None):
+def run(home, args, now="2026-12-02T12:00:00+09:00", env_extra=None, preexec=None):
     (wp / "calls.jsonl").write_text("")
     env = {k: v for k, v in os.environ.items() if k != "ORCA_TERMINAL_HANDLE"}
     env.update(HOME=str(home), PATH=str(stubs) + os.pathsep + env["PATH"], WP_DIR=str(wp), WAKE_PMO_NOW=now)
     env.update(env_extra or {})
-    r = subprocess.run([sys.executable, "-B", str(script)] + args, capture_output=True, text=True, env=env)
+    r = subprocess.run([sys.executable, "-B", str(script)] + args, capture_output=True, text=True, env=env,
+                       preexec_fn=preexec)
     calls = [json.loads(x) for x in (wp / "calls.jsonl").read_text(encoding="utf-8").splitlines()]
     return r, calls
 def state(home):
@@ -668,6 +669,19 @@ home = temp / "home-unregistered"
 (wp / "osascript-rc").write_text("1")
 r, calls = run(home, ["send", str(report)], now="2026-12-02T15:00:00+09:00")
 assert r.returncode == 0 and calls == [notify_argv(K)], (r.returncode, calls)
+# 記録の書き込みが途中で失敗しても（ファイルサイズ上限で EFBIG）元の記録は変わらず、exit 0
+import resource, signal
+def small_fsize():
+    signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_FSIZE, (16, 16))
+home = temp / "home-write-fail"
+state(home).mkdir(parents=True)
+original = json.dumps({"keys": {"C-27(E-002-be)": {"last_woken": "2026-12-02T11:00:00+09:00", "count": 1}}}, indent=1)
+state(home).joinpath("wake-pmo.json").write_text(original, encoding="utf-8")
+r, calls = run(home, ["send", str(empty)], preexec=small_fsize)
+assert r.returncode == 0 and r.stdout == "none\n" and r.stderr and calls == [], (r.returncode, r.stdout, r.stderr)
+assert state(home).joinpath("wake-pmo.json").read_text(encoding="utf-8") == original, "記録が壊れた"
+assert sorted(x.name for x in state(home).iterdir()) == ["wake-pmo.json"], list(state(home).iterdir())
 print("  wake-pmo self-test: ok")
 ' "$ROOT" "$T" || { echo "  NG wake-pmo self-test"; fail=1; }
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる

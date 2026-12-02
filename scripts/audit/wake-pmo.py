@@ -15,6 +15,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 WINDOW = dt.timedelta(hours=2)
 KEEP = dt.timedelta(hours=24)  # 報告から消えたキーを記録に残す期間（出たり消えたりで抑止をすり抜けない）
@@ -146,6 +147,26 @@ def terminal_alive(handle):
                and t.get("connected") is True and t.get("writable") is True for t in terms)
 
 
+def write_record(path, data):
+    """一時ファイルに書き切ってから置き換える。失敗しても既存の記録は残す（stderr に出して続ける）。"""
+    tmp = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, prefix=".wake-pmo.",
+                                         suffix=".tmp", delete=False) as f:
+            tmp = f.name
+            f.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+            f.flush()
+        os.replace(tmp, path)
+    except OSError as e:
+        print(f"wake-pmo: 記録を書けない: {e}", file=sys.stderr)
+        if tmp is not None:
+            try:
+                os.unlink(tmp)
+            except OSError:
+                pass
+
+
 def send(args):
     dry = "--dry-run" in args
     rest = [a for a in args if a != "--dry-run"]
@@ -220,12 +241,7 @@ def send(args):
             else:
                 lines.append(f"skipped: user 通知に失敗 {','.join(to_user)}")
     if not dry:
-        try:
-            state_dir().mkdir(parents=True, exist_ok=True)
-            record_path.write_text(json.dumps({"keys": entries}, ensure_ascii=False, indent=1) + "\n",
-                                   encoding="utf-8")
-        except OSError as e:
-            print(f"wake-pmo: 記録を書けない: {e}", file=sys.stderr)
+        write_record(record_path, {"keys": entries})
     print("\n".join(lines) if lines else "none")
     return 0
 
