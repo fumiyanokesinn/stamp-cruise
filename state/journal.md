@@ -112,3 +112,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | E-010-be | QA PASS（qa/E-010-be-89c80cbb 412cd7b、受入 pgTAP 6 本・mutation 6 種検出・824 件、rls-attacker は他家族の経路なし）。main が先に進んでいるので QA に取り込み＋再判定を依頼（E-002-be と同じ扱い）。client_id の全家族一意による存在の推測は契約どおりとして受け入れる | 再判定 → approve → ship
 - 2026-12-02 | E-010-be | main 取り込み後の再判定 PASS（qa/E-010-be-89c80cbb e96809f、824 件。supabase/ の追加は QA の受入テストだけ）→ approve A-023 → ship 中。orca-review・mutation・signup の確認は取り込み前の 89c80cb に対するもの。E-002-ios の修正版 77338c3 は PMO の make verify を実行中 | ship 完了 → backend 枠に E-011-be
 - 2026-12-02 | E-010-be | 出荷完了（PR #21、22980ae）。features 12 件 shipped。backend 枠に E-011-be を起動 | E-002-ios の PMO verify、E-031 QA 待ち
+- 2026-12-02 | E-002-ios | 修正版 77338c3 は PMO の make verify 全体 PASS。E-010-be のマージで main が進んだ（supabase/ に差分）ため、QA の前に PM へ main 取り込みを指示 | PM の worker_done → 再 QA
