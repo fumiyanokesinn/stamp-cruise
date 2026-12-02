@@ -1,7 +1,8 @@
 import { deepStrictEqual as equal, ok } from "node:assert";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkSpecies } from "./species_check.ts";
+import { NAMES } from "./e032_check.ts";
+import { checkSpecies, SPECIES_ASSETS } from "./species_check.ts";
 
 const realContent = fileURLToPath(new URL("../content", import.meta.url));
 const cli = fileURLToPath(new URL("./species_check.ts", import.meta.url));
@@ -264,4 +265,96 @@ Deno.test("種ごとの割り当て: clione が通常・comb-jelly がレア（s
       s.rarity = i < 4 ? "common" : i < 6 ? "rare" : "super_rare"
     );
   });
+});
+
+Deno.test("asset 一覧は e032_check の NAMES.creature と同じ集合", () => {
+  equal(
+    [...SPECIES_ASSETS].sort(),
+    NAMES.creature.map((n) => `creature-${n}`).sort(),
+  );
+});
+
+Deno.test("境界: display_name 3・10 文字は通り 2・11 文字は落ちる", async () => {
+  for (const len of [3, 10]) {
+    equal(
+      await broken((d) => d.aquaris[0].display_name = "ミ".repeat(len)),
+      [],
+    );
+  }
+  for (const len of [2, 11]) {
+    await expectRule(
+      "display-name",
+      (d) => d.aquaris[0].display_name = "ミ".repeat(len),
+    );
+  }
+});
+
+Deno.test("境界: description 40・80 文字は通り 39・81 文字は落ちる", async () => {
+  const desc = (len: number) => "あ".repeat(len - 5) + "あります。";
+  for (const len of [40, 80]) {
+    equal(await broken((d) => d.aquaris[0].description = desc(len)), []);
+  }
+  for (const len of [39, 81]) {
+    await expectRule(
+      "description",
+      (d) => d.aquaris[0].description = desc(len),
+    );
+  }
+});
+
+// D-124 (6)
+const BANNED_NAME_WORDS = [
+  "クラゲ",
+  "エビ",
+  "アナゴ",
+  "エイ",
+  "サカナ",
+  "ウオ",
+  "クマノミ",
+  "チョウチョウ",
+  "カニ",
+  "ウミウシ",
+  "タツノオトシゴ",
+  "シードラゴン",
+  "ドラゴン",
+  "フグ",
+  "トビウオ",
+  "クリオネ",
+  "ガイ",
+  "エボシ",
+];
+const STANDARD_NAMES = [
+  "ミズクラゲ",
+  "チンアナゴ",
+  "クマノミ",
+  "チョウチョウウオ",
+  "ウミウシ",
+  "タツノオトシゴ",
+  "リーフィーシードラゴン",
+  "フグ",
+  "トビウオ",
+  "クリオネ",
+  "クシクラゲ",
+  "カツオノエボシ",
+  "クダクラゲ",
+];
+
+Deno.test("禁止語 18 個は 1 語ずつ display_name の違反になる", async () => {
+  equal(BANNED_NAME_WORDS.length, 18);
+  for (const w of BANNED_NAME_WORDS) {
+    await expectRule(
+      "display-name",
+      (d) => d.aquaris[0].display_name = `ミル${w}ン`,
+    );
+  }
+});
+
+Deno.test("標準和名 13 個は 1 語ずつ description の違反になる", async () => {
+  equal(STANDARD_NAMES.length, 13);
+  for (const w of STANDARD_NAMES) {
+    await expectRule("description", (d) => {
+      d.aquaris[0].description =
+        `銀青色の体に細く光る筋が通る${w}です。泳ぐたびに筋が水中でちらちらと瞬きます。`;
+    });
+  }
 });
