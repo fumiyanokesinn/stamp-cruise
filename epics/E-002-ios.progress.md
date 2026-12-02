@@ -45,3 +45,5 @@
 - ハーネス更新 aa186fa（H-074: ハーネス PMO・評価役の処理順）: PM の手順に影響なし。mark-rev。origin/main を merge（コンフリクトなし）、verify-static PASS。転送先メンバーなし
 - E-002-be が main に入った（242c06f、PR #18、PMO 連絡）。origin/main を merge → 8fe22d6（コンフリクトなし。migrations・seed は epic/E-002-be と同一）。仕上げの make verify を実行中
 - ハーネス更新 649e132（H-056、PM の手順に変更なし）: mark-rev。8fe22d6 の make verify 実行中に届いたため、完了後に merge し、最終 SHA で make verify → make e2e をやり直す
+- make verify @8fe22d6: VERIFY: PASS（static/db/core/app 27/e2e 5 screenshots PASS、functions・assets SKIP）。649e132 を merge → d6f40c3。最終 SHA で make verify → make e2e を background 実行中
+- orca-review round 5（PMO 指示の main 取り込み後の recheck）: epic の差分 origin/main...HEAD は d799919 時点と同一（34 files）。増分のうち統合に関わるのは E-002-be（5f95bcc..8fe22d6、supabase のみ）→ logic・consistency・sc-spec で --diff 5f95bcc..8fe22d6。他の増分は harness・assets・ios/tools（ios 製品コード・supabase に差分なし）
