@@ -1,6 +1,7 @@
 import StampCore
 import SwiftUI
 
+/// 前のホーム。テスト用のサインイン（legacy）だけが使う
 struct HomeScreen: View {
     let session: HomeSession
 
@@ -123,7 +124,7 @@ private struct HomeDayView<Content: View>: View {
     }
 }
 
-private struct OfflineView: View {
+struct OfflineView: View {
     let message: String
     let messageID: String
     let retry: () -> Void

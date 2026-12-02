@@ -66,16 +66,19 @@ public final class CoreStore {
 
     // MARK: 読む
 
-    /// 起動と「もう一度」。端末に前の状態があれば先に出す
+    /// 端末に前の状態があれば、サーバーにつながる前に出す
+    public func showCached() {
+        guard state == nil, let cached = cache.load() else { return }
+        state = cached
+        isStale = true
+        phase = .loaded
+        onChange?()
+    }
+
+    /// 起動と「もう一度」
     public func load() async {
-        if state == nil, let cached = cache.load() {
-            state = cached
-            isStale = true
-            phase = .loaded
-            onChange?()
-        } else if state == nil || phase == .failed {
-            phase = .loading
-        }
+        showCached()
+        if state == nil || phase == .failed { phase = .loading }
         await refresh()
     }
 
@@ -95,13 +98,6 @@ public final class CoreStore {
         }
         fetchTask = task
         await task.value
-    }
-
-    /// 合図が来るたびに取り直す。画面にいる間だけ動かす（キャンセルで止まる）
-    public func listen(to source: any SignalSource) async {
-        for await _ in source.signals() {
-            await refresh()
-        }
     }
 
     private func fetch() async {
@@ -154,6 +150,16 @@ public final class CoreStore {
             let failure = Self.gatewayError(error)
             if failure != .transport { ticket.settle(clientId) }
             throw failure
+        }
+    }
+
+    /// client_id と送り直しを呼ぶ側が持つ書き込み。返ってきた状態を apply する
+    public func send(_ request: () async throws -> CoreState) async throws(CoreGatewayError) {
+        guard canWrite else { throw .transport }
+        do {
+            apply(try await request())
+        } catch {
+            throw Self.gatewayError(error)
         }
     }
 

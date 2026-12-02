@@ -37,6 +37,10 @@ struct ExploreHeader: View {
     let exploration: ExplorationState
     /// 未開封の発見があるとき true
     let canPeek: Bool
+    var hammy = HammyPerch.Pose.sit
+    var isThanking = false
+    /// バーの場所が変わったとき（演出の光が向かう先）
+    var onBarFrame: (CGRect) -> Void = { _ in }
     let peek: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -44,10 +48,7 @@ struct ExploreHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ArtImage(name: "hammy-sit-tablet")
-                .frame(height: 96)
-                .frame(height: 208, alignment: .bottom)
-                .accessibilityHidden(true)
+            HammyPerch(pose: hammy, isThanking: isThanking)
             titleRow
             bar
             Text(ExploreText.species(found: exploration.speciesFound, total: exploration.speciesTotal))
@@ -97,6 +98,7 @@ struct ExploreHeader: View {
             }
         }
         .frame(height: 14)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onBarFrame($0) }
         .accessibilityElement()
         .accessibilityLabel(ExploreText.remainingSpoken(exploration.remaining))
         .accessibilityIdentifier("explore.bar")

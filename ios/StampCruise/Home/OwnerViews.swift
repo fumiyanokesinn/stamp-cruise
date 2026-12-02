@@ -6,8 +6,8 @@ struct OwnerRootView: View {
     let flow: OwnerFlow
 
     var body: some View {
-        if let session = flow.homeSession {
-            HomeScreen(session: session)
+        if let session = flow.familySession {
+            RootTabView(session: session)
                 #if DEBUG
                 .background { CurrentOwnerMarker(flow: flow, session: session) }
                 #endif
@@ -21,7 +21,7 @@ struct OwnerRootView: View {
 /// owner.current: 見えない要素。ホームが出ている間だけ置き、value はサインイン中の auth ユーザーの id（小文字）
 private struct CurrentOwnerMarker: View {
     let flow: OwnerFlow
-    let session: HomeSession
+    let session: FamilySession
 
     var body: some View {
         if session.signInState == .signedIn, let id = flow.currentUserID {
@@ -36,7 +36,7 @@ private struct CurrentOwnerMarker: View {
 }
 #endif
 
-/// 「この iPhone はどちら？」。宇宙の背景の上にガラスのパネル 1 枚。2 つの選択肢は同じ大きさ・同じ扱い
+/// 「この iPhone を使うのは？」。選ぶ →「はじめる」。2 つの選択肢は同じ大きさ・同じ扱い
 struct OwnerChoiceView: View {
     let flow: OwnerFlow
 
@@ -47,96 +47,88 @@ struct OwnerChoiceView: View {
 
     var body: some View {
         CenteredScroll {
-            panel.padding(24)
-        }
-    }
-
-    private var panel: some View {
-        VStack(spacing: 20) {
-            IconHeading(alignment: .center) {
-                Image(systemName: "iphone")
-                    .font(Theme.iconFont(.title2, weight: .bold))
-                    .foregroundStyle(Theme.cyan)
+            VStack(alignment: .leading, spacing: 18) {
+                Spacer(minLength: 24)
+                ArtImage(name: "hammy-nod")
+                    .frame(height: 210)
+                    .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
-            } title: {
-                Text(OwnerText.title)
+                Spacer(minLength: 24)
+                Text(OwnerText.startTitle)
                     .font(Theme.font(.title2))
+                    .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("owner.title")
+                choices
+                if let message = store.message {
+                    SentenceText(message)
+                        .font(Theme.font(.body))
+                        .accessibilityIdentifier("owner.message")
+                }
+                GoldButton(title: OwnerText.start, isBusy: isSigningIn) {
+                    SoundPlayer.shared.play(.tap)
+                    Task { await flow.start() }
+                }
+                .disabled(!store.canStart)
+                .accessibilityIdentifier("owner.start")
             }
-            .foregroundStyle(.white)
-            .multilineTextAlignment(.center)
-
-            Text(OwnerText.guidance)
-                .font(Theme.font(.body))
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
-                .accessibilityIdentifier("owner.guidance")
-
-            choices
-
-            if isSigningIn {
-                ProgressView()
-                    .controlSize(.large)
-                    .tint(Theme.cyan)
-                    .accessibilityIdentifier("owner.progress")
-            } else if let message = store.message {
-                SentenceText(message)
-                    .font(Theme.font(.body))
-                    .foregroundStyle(.white)
-                    .accessibilityIdentifier("owner.message")
-            }
+            .padding(24)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity)
-        .glassPanel()
+        .foregroundStyle(.white)
+        .background {
+            ArtBackground(name: "background-space")
+                .overlay { VoyageStyle.navy.opacity(0.25).ignoresSafeArea() }
+        }
     }
 
     /// 文字を大きくする設定のときは縦に並べ、切れないようにする
     private var choices: some View {
-        let cards = ForEach(flow.accounts.all, id: \.slot) { account in
-            ChoiceCard(name: account.displayName) {
-                Task { await flow.choose(account.slot) }
-            }
-            .disabled(isSigningIn)
-        }
-        return Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(spacing: 14) { cards }
-            } else {
-                HStack(spacing: 14) { cards }
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 14))
+            : AnyLayout(HStackLayout(spacing: 14))
+
+        return layout {
+            ForEach(flow.accounts.all, id: \.slot) { account in
+                ChoiceCard(name: account.displayName, isPicked: store.picked == account.slot) {
+                    store.pick(account.slot)
+                }
+                .disabled(isSigningIn)
             }
         }
     }
 }
 
-/// 選択肢のカード。2 枚は色も大きさも同じ。パネルのガラスの上にガラスを重ねない（塗りだけ）
+/// 選択肢のカード。選ぶと、枠の色とチェックの両方が変わる
 private struct ChoiceCard: View {
     let name: String
+    let isPicked: Bool
     let action: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 14) {
-                Image(systemName: "person")
-                    .font(Theme.iconFont(size: 40))
-                    .foregroundStyle(Theme.cyan)
+            VStack(spacing: 10) {
+                Image(systemName: isPicked ? "checkmark.circle.fill" : "person.fill")
+                    .font(Theme.iconFont(size: 34))
+                    .foregroundStyle(isPicked ? VoyageStyle.gold : VoyageStyle.sea)
                     .accessibilityHidden(true)
                 Text(name)
-                    .font(Theme.font(.title3))
-                    .foregroundStyle(.white)
+                    .font(Theme.font(.title2))
                     .multilineTextAlignment(.center)
             }
-            .frame(maxWidth: .infinity, minHeight: 150)
-            .padding(.horizontal, 8)
-            .background(Theme.choiceFill, in: .rect(cornerRadius: 22))
+            .frame(maxWidth: .infinity, minHeight: 128)
+            .background(.white.opacity(isPicked ? 0.2 : 0.09), in: .rect(cornerRadius: 26))
             .overlay {
-                RoundedRectangle(cornerRadius: 22).strokeBorder(Theme.cyan, lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 26)
+                    .strokeBorder(isPicked ? VoyageStyle.gold : .white.opacity(0.2), lineWidth: isPicked ? 3 : 1)
             }
-            .contentShape(.rect(cornerRadius: 22))
+            .contentShape(.rect(cornerRadius: 26))
         }
         .buttonStyle(.plain)
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy, value: isPicked)
         .accessibilityLabel(name)
+        .accessibilityAddTraits(isPicked ? .isSelected : [])
         .accessibilityIdentifier("owner.choice")
     }
 }

@@ -58,6 +58,9 @@ final class VoyageDirector {
     /// 到着後の報告で、探検のバーを動かす手順。E-064-ios がつなぐ。数はサーバーが返した差から作る
     @ObservationIgnored var exploreSteps: (@MainActor (VoyageSnapshot) -> [BarStep])?
 
+    /// 報告の返事も演出も待っていない状態になったときに呼ぶ
+    @ObservationIgnored var onIdle: (@MainActor () -> Void)?
+
     @ObservationIgnored private let arrivalCue: ArrivalCue
     @ObservationIgnored private let allReportedCue: AllReportedCue
     @ObservationIgnored private let onCue: @MainActor (VoyageEffectCue) -> Void
@@ -88,6 +91,8 @@ final class VoyageDirector {
     var nearness: Double {
         VoyageState.nearness(progress: progress, required: voyage?.required ?? 0)
     }
+
+    var isIdle: Bool { held.isEmpty && scenes.isEmpty && arrivalStage == nil }
 
     func litCount(_ routineId: UUID) -> Int { lit[routineId] ?? 0 }
 
@@ -190,13 +195,14 @@ final class VoyageDirector {
 
     /// 報告の返事も演出も待っていないときだけ、最新の値に合わせる（相手の報告・取り直し）
     private func settle() {
-        guard held.isEmpty, scenes.isEmpty, arrivalStage == nil, let latest else { return }
+        guard isIdle, let latest else { return }
         progress = latest.progress
         planned = progress
         if arrivalCue.arrival != nil {
             playArrival()
         } else {
             isVoyaging = latest.status == .traveling
+            onIdle?()
         }
     }
 

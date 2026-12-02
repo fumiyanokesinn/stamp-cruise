@@ -86,6 +86,30 @@ public enum CoreText {
     public static let routineArchived = "このやることは、もう消されているよ"
     public static let cueTooLong = "きっかけは 20 文字までだよ"
     public static let cueLimit = "きっかけは 20 こまでだよ"
+    public static let homeTab = "ホーム"
+    public static let aquariumTab = "アクアリウム"
+    public static let whoseToday = "だれの今日"
+    public static let emptyTitle = "最初のやることを決めよう"
+    public static let emptyVoyaging = "報告すると、惑星に近づきます。"
+    public static let emptyExploring = "報告すると、探検が進みます。"
+    public static let addRoutine = "やることを登録"
+    public static let editRoutine = "やることを直す"
+    public static let archiveRoutine = "このやることを消す"
+    public static let cueHeading = "きっかけ"
+    public static let routineHeading = "やること"
+    public static let routinePlaceholder = "例：歯みがき"
+    public static let cueOrderHint = "上から 1 日の順に並びます。長押しで動かせます。"
+    public static let makeCue = "きっかけを自分で作る"
+    public static let makeCueTitle = "どんなことのあと？"
+    public static let makeCuePlaceholder = "例：コーヒーをいれたあと"
+    public static let cancel = "やめる"
+    public static let save = "保存"
+    public static let make = "作る"
+    public static let moveUp = "上へ"
+    public static let moveDown = "下へ"
+
+    public static func mine(_ name: String) -> String { "自分（\(name)）" }
+    public static func partnerEmpty(_ name: String) -> String { "\(name)は、まだやることを登録していません" }
 
     /// 例「朝ごはんのあとに、歯みがき」
     public static func sentence(cue: String, routine: String) -> String {
