@@ -45,6 +45,6 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-022 | owner: ios | status: todo | deps: E-021, E-031, E-032 | needs: - | 簡易観察水槽（2D。SwiftUI のアニメーションで種類別の簡単な動き（漂う・泳ぐ）、展示切替、UI 非表示）
 - E-040 | owner: backend+ios | status: blocked(D-019: Developer Program 契約後) | deps: E-010 | needs: - | プッシュ通知（device_tokens、send-push、朝の予定通知、到着通知）
 - E-041 | owner: ios | status: blocked(D-019: Developer Program 契約後) | deps: E-012 | needs: - | ウィジェット（今日の予定表示、App Intents で押印）
-- E-050 | owner: backend | status: todo | deps: E-004, E-012-be | prototype 必須（D-049）| needs: - | 本番環境（Supabase 本番プロジェクト kyhdwqxpxbswoocpqixa への初回反映。Apple 証明書・App Store Connect API キー・TestFlight は Developer Program 契約後に E-052）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）
+- E-050 | owner: backend | status: todo | deps: E-004, E-012-be | prototype 必須（D-049）| needs: - | 本番環境（Supabase 本番プロジェクト kyhdwqxpxbswoocpqixa への初回反映。Apple 証明書・App Store Connect API キー・TestFlight は Developer Program 契約後に E-052）。完了時にそれまでの migrations・functions をまとめて本番反映（PMO が db-push,functions,testflight を承認）。反映の前に、本番に古いルーティンの行が無いことを確かめる（E-011-be の migration）
 - E-052 | owner: ios | status: blocked(D-019: Developer Program 契約後) | deps: E-050 | needs: - | Developer Program 契約後: Sign in with Apple、App Store Connect API キー、TestFlight 外部テスト、プッシュ通知の準備
 - E-051 | owner: backend | status: todo | deps: E-050 | needs: - | バックアップ（日次 db dump、週次写真コピー）
