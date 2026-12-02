@@ -370,6 +370,7 @@ findings.write_text("\n".join([
     "H-06 | source=pmo | status=open | pr=- | H 番号の部分一致は禁止",
     "H-065 | source=eval | status=open | pr=- | blocks=E-002 | E ID の部分一致は禁止",
     "H-066 | source=eval | status=open | pr=- | 本文だけの E-002-be",
+    "H-067 | source=eval | status=open | pr=- | blocks=E-P01 | 英字始まりのエピック",
 ]) + "\n", encoding="utf-8")
 backlog.write_text("\n".join([
     "- E-002-be | owner: backend | status: review(QA 待ち) | deps: E-000 |",
@@ -377,11 +378,12 @@ backlog.write_text("\n".join([
     "- E-004 | owner: ios | status: todo | deps: - |",
     "- E-005 | owner: ios | status: blocked(H-058) | deps: - |",
     "- E-006 | owner: ios | status: in_progress | deps: E-000, H-059 |",
+    "- E-P01 | owner: ios | status: todo | deps: - |",
 ]) + "\n", encoding="utf-8")
 def run(f=findings, b=backlog):
     return subprocess.run([sys.executable, str(script), str(f), str(b)], capture_output=True, text=True)
 result = run()
-expected = "H-056\nH-058\nH-059\nH-063\nH-014 source=audit\nH-014 source=eval\n"
+expected = "H-056\nH-058\nH-059\nH-063\nH-014 source=audit\nH-014 source=eval\nH-067\n"
 assert result.returncode == 0 and result.stdout == expected, (result.returncode, result.stdout, result.stderr)
 backlog.write_text("- E-002-be | owner: backend | status: done | deps: H-056 |\n", encoding="utf-8")
 result = run()

@@ -21,7 +21,7 @@ def blocking_findings(findings, backlog):
     unfinished = set()
     blockers = set()
     for line in backlog.splitlines():
-        match = re.match(r"^- (E-\d+[\w-]*)\s*\|", line)
+        match = re.match(r"^- (E-[A-Za-z0-9][\w-]*)\s*\|", line)
         if not match:
             continue
         data = fields(line, ":")
