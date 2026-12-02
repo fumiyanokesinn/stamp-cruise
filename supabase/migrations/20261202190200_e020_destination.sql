@@ -48,7 +48,7 @@ as $$
           'name', p.name,
           'prefix', p.prefix,
           'description', p.description,
-          'required', p.required_energy,
+          'required', coalesce(v.required, p.required_energy),
           'explore_cost', p.explore_cost,
           'unlocked', private.planet_unlocked(p_family_id, p.id),
           'arrived', coalesce(v.status = 'arrived', false),
