@@ -1,4 +1,5 @@
-// E-032 条件 1・2: 実物の assets/ に e032_check を当て、26 名の PNG・sidecar がそろっていることを確かめる。
+// E-032 条件 1・2: 実装（e032_check.ts の checkE032・NAMES）を使って、コミット済みの実物の assets/ が
+// 受入条件 1・2 を満たすことを確かめる。QA PM が実装と独立に書く受入テストではない（QA は自分で書く）。
 // progress・ledger は渡さない。ネットワークと API キーを使わない。
 import { deepStrictEqual as equal } from "node:assert";
 import { dirname } from "node:path";
