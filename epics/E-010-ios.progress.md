@@ -121,3 +121,5 @@
 - origin/main d5f1dcb（E-011-be）を取り込んだ。ios/ に変更なし。seed の変更は「へんしゅう家族」の追加だけで、既存のテスト家族は変わらない。get_today は新しい関数で、iOS はまだ呼ばない（D-205・D-206 は影響しない見込み。検証で確かめる）
 - 文字の実測（iOS 27.2）: system rounded が丸くするのは英字・数字だけ。日本語は HiraKakuInterface。標準の日本語の丸ゴシックは HiraMaruProN-W4 の 1 つで、太字が無く、.bold() も効かない。見本 artifacts/fontprobe/candidates.png
 - PMO に質問中: 丸い・太めのどちらを優先するか（推奨 A: 丸ゴシックに同じ色の影を重ねて太く見せる）
+- PMO の答えの代わりに Orca の「Decide it yourself」の通知（msg_64652e90e048）。推奨 A に決め、D-308 に記録。PMO の答えが後から来たら従う
+- E-010-ios-4 に follow-up（文字の直し。Claude）
