@@ -304,7 +304,7 @@ struct RoutineEditorView: View {
     @ViewBuilder
     private var timeRow: some View {
         if let time = store.timeOfDay {
-            labeled(RoutineEditorKit.Label.timeOfDay) {
+            labeled(RoutineEditorKit.Label.timeOfDay, titleOnOneLine: true) {
                 HStack(spacing: 8) {
                     DatePicker(
                         RoutineEditorKit.Label.timeOfDay,
@@ -316,10 +316,14 @@ struct RoutineEditorView: View {
                     Text(RoutineEditorKit.Label.timeSuffix)
                         .font(Theme.font(.body))
                         .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .fixedSize()
                     Button { store.setTimeOfDay(nil) } label: {
                         Text(RoutineEditorKit.Label.timeClear)
                             .font(Theme.font(.body))
                             .foregroundStyle(.white)
+                            .lineLimit(1)
+                            .fixedSize()
                             .padding(.horizontal, 12)
                             .padding(.vertical, 6)
                             .overlay { Capsule().strokeBorder(Theme.cyan, lineWidth: 1) }
@@ -363,11 +367,18 @@ struct RoutineEditorView: View {
     }
 
     /// 項目名と値を横に並べる。幅が足りなければ縦に積む。
-    private func labeled<Value: View>(_ title: String, @ViewBuilder value: () -> Value) -> some View {
+    /// titleOnOneLine: 横並びのときは項目名を 1 行で出す。入りきらなければ項目名の下の行に値を置く
+    private func labeled<Value: View>(
+        _ title: String, titleOnOneLine: Bool = false, @ViewBuilder value: () -> Value
+    ) -> some View {
         let value = value()
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                labelText(title)
+                if titleOnOneLine {
+                    labelText(title).lineLimit(1).fixedSize()
+                } else {
+                    labelText(title)
+                }
                 Spacer(minLength: 8)
                 value
             }
