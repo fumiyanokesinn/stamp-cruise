@@ -50,9 +50,23 @@ struct HomeScreen: View {
         case .loaded(let snapshot):
             if let today = session.store.today {
                 HomeDayView(today: today) {
-                    ForEach(snapshot.rows, id: \.routineId) { row in
+                    ForEach(snapshot.rows.filter { $0.section == .scheduled }, id: \.routineId) { row in
                         RoutineRowView(row: row, store: session.store) { key in
                             Task { await session.tap(key) }
+                        }
+                    }
+                    if snapshot.rows.contains(where: { $0.section == .anytime }) {
+                        Text(HomeText.anytimeTitle)
+                            .font(Theme.font(.headline))
+                            .foregroundStyle(.white)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                            .accessibilityIdentifier("home.anytimeTitle")
+
+                        ForEach(snapshot.rows.filter { $0.section == .anytime }, id: \.routineId) { row in
+                            RoutineRowView(row: row, store: session.store) { key in
+                                Task { await session.tap(key) }
+                            }
                         }
                     }
                 }

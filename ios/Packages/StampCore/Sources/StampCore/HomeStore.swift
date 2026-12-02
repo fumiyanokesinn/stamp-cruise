@@ -109,11 +109,19 @@ public final class HomeStore {
         nextDayStart = data.today.nextStart(
             timeZoneIdentifier: data.timeZoneIdentifier, dayStartHour: data.dayStartHour
         )
-        stamped = Set(
-            data.stamps
-                .filter { $0.date == data.today.isoDate }
-                .map { SlotKey(routineId: $0.routineId, memberId: $0.memberId) }
-        )
+        if let todayRows = data.todayRows {
+            stamped = Set(todayRows.flatMap { row in
+                row.assignees.filter { $0.stampId != nil }.map {
+                    SlotKey(routineId: row.routineId, memberId: $0.memberId)
+                }
+            })
+        } else {
+            stamped = Set(
+                data.stamps
+                    .filter { $0.date == data.today.isoDate }
+                    .map { SlotKey(routineId: $0.routineId, memberId: $0.memberId) }
+            )
+        }
         // 読み直しを始めた後に成功した押印は、応答の今日が同じなら消さない（日付が変わっていれば前日の分は残さない）
         stampLog.removeAll { $0.date != data.today }
         for entry in stampLog where entry.epoch > epoch {
