@@ -78,3 +78,41 @@
 - メンバー 4 の OwnerUITests 初回の失敗: testChosenLaunchWithUnreachableServerShowsHomeOffline「ホームの行が出ない」（不通にする前、サインイン直後の一覧待ち 15 秒）。実行は 15:13〜15:17、sim ロックだけ。E-011-be-qa が 15:13:50 以降に supabase db reset を含む変異テストを動かしており、時間は重なる。失敗の xcresult は上書きで消え、原因は断定できない
 - ハーネスの穴: e2e.sh は sim ロックだけを取り、db ロックを取らない。別の worktree の db reset と同時に動きうる（PM は db ロックの中で e2e を動かした）
 - 残り: worker_done
+
+# 完了報告（ios PM）
+- ブランチ: epic/E-010-ios。push した HEAD: c1b1c0051732c820c133cd1526589beef67e51e2（origin/main 6687378 を含む）
+
+## 検証（c1b1c00。artifacts/final-2.log）
+- RESULT static PASS / RESULT core PASS / RESULT app PASS（total=83 passed=83 failed=0 skipped=0）/ ios/tools/test.sh 142 passed 0 failed / RESULT db PASS / RESULT e2e PASS 16 screenshots（2 回。2 回目は 28 件中 28 件合格）
+- e2e の前後で seed の家族のメンバー・ルーティン・担当は同じ（14 行を比較）
+- 動かしていない: functions、assets、make verify の全体。全体は CI で確認（CI に app と e2e は無い）
+- 条件 9: gitleaks を含む static PASS、レビュー、ファイルなしの Release ビルドは exit 65 で「ios/accounts.local.json がありません。アカウントのファイルを用意してからもう一度」。補助の証拠: バイト列の数は Release で STAMPCRUISE_ 0・owner.current 0、Debug で 18・2。上の currentUserID の数は対照が無いので証拠に使わない。ダミーのファイルは削除済み
+- 条件 10: ios/tools のテストで確認。実機への配布は動かしていない（D-096 (3)）
+
+## orca-review（20261202-145741）
+- GATE: OK。指摘 13（must 0・imo 13）/ 修正 9 / 見送り 4 / 却下 0 / 重複 0 / レビュー役承認 13。2 巡
+- round 1 は 5 役とも Claude。round 2 は 5 役（logic・sc-spec・sc-ios・sc-principles・consistency）とも Codex（PM の指定忘れ。PMO の条件つき承認の内）
+- 見送り（PMO に追う先を決めてほしい）: logic-1.1 開いたままセッションが切れたときの回復（未決の振る舞い）/ logic-1.3 ファイルの中身の検査（H-063 で）/ sc-spec-1.1 docs/spec.md・docs/architecture.md の古い記述 / consistency-1.5 UI テスト補助の重複（E-012-ios で）
+
+## 画面
+- 写真: /Users/user/orca/workspaces/stamp-cruise/e-010-ios/artifacts/named2/（owner-choice・owner-home・owner-error・owner-missing・owner-offline の png）
+- visual-qa 1 回目（496daa0）: owner-missing に must 1（アイコンなし）→ 修正。2 回目（c1b1c00）: 5 枚とも合格、must 0。ただし 2 回目の依頼文で PM が「丸みのある太めのゴシック」とスライドの条件を落とした
+- PMO に決めてほしい点: 1 回目の visual-qa は、かな・漢字が標準のゴシックに見え、厳密に読むと全画面の must になり得るとした。直していない
+- 今回入れていない: ロゴ（E-015）、設定への案内文（E-016）
+
+## 人の確認（未確認）
+- 条件 12（E-050 の後の実機 2 台）、実機の Liquid Glass、VoiceOver の実際の読み上げ、見た目の好み（パネルの明るさ・カードの濃さ・文字の丸み）
+
+## QA・PMO に見てほしい差分
+- c41aadd: D-096 の 2 本の置き換えに加え、testUnreachableServerShowsGentleOfflineAndRetry の 1 行（「出ない」の確認の identifier）も変えた。D-096 の「2 本」を超える
+- d9d11ae: E-005 の受入テストの偽ファイル（PMO 承認済み）。E002DayChangeTests は D-095 で変えた
+- メンバー 4 の報告: assertSignInPending の名前が古い。5xx の refresh で supabase-swift が保存済みセッションを消すかは未確認
+- メンバー 4 の OwnerUITests は初回に 1 件失敗（testChosenLaunchWithUnreachableServerShowsHomeOffline「ホームの行が出ない」）、やり直しで 9/9。失敗の記録は上書きで消えた。原因不明（E-011-be-qa の db reset と時間が重なる）。PM の e2e 4 回（496daa0 で 2、c1b1c00 で 2）では落ちていない
+
+## ハーネスが書いてあるとおりに動かなかった点
+- 起動後の最初の ask が bash-guard に止められた。質問文に PMO 専用の場所の名前があったため（その場所の実行はしていない）。PM は名前を消して送り直した。D-502 の前だが、今の決まりなら聞くべき場面
+- 「Your coordinator stopped without answering… Decide it yourself」が PMO の本当の答えと同時に届いた。PMO の答えに従った
+- orca-review recheck は round 1 の agent を引き継がず auto で Codex になる
+- PM の漏れ: 裏の作業の完了通知で起きたときに check-rev を回さなかったことがある
+- e2e.sh は sim ロックだけで db ロックを取らない
+- scripts/audit/__pycache__/ が未追跡で残る（触っていない）
