@@ -25,6 +25,7 @@ enum LocalSupabase {
     static let papaName = "パパ"
     static let mamaName = "ママ"
     static let papaEmail = "test-papa@example.com"
+    static let papaAuthID = "40000000-0000-4000-8000-000000000001"
     static let mamaAuthID = "40000000-0000-4000-8000-000000000002"
     /// サーバーが断る違うパスワード（seed のものと別の値）
     static let wrongPassword = "stampcruise-wrong"
