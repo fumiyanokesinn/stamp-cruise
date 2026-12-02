@@ -8,7 +8,7 @@ public final class CuePicker {
     public enum MakeResult: Sendable, Equatable {
         /// 名前が空なので何もしない
         case nothing
-        /// 新しく作ったか、同じ名前の前からあるものを選んだ
+        /// サーバーが選んだきっかけ。新しく作ったものか、同じ名前の前からあるもの
         case selected(Cue)
         /// 作れなかった。文は message
         case failed
@@ -54,7 +54,6 @@ public final class CuePicker {
         guard !name.isEmpty else { return .nothing }
         guard !isSending else { return .failed }
         message = nil
-        if let existing = selectCue(named: name) { return .selected(existing) }
 
         let retry = pendingMake.flatMap { $0.title == name ? $0 : nil }
         let request = retry ?? MakeRequest(cueId: store.makeId(), title: name)
@@ -62,19 +61,16 @@ public final class CuePicker {
         isSending = true
         defer { isSending = false }
         do {
-            try await store.write(request, ticket: makeTicket) { gateway, clientId in
+            let new = try await store.write(request, ticket: makeTicket) { gateway, clientId in
                 try await gateway.saveCue(cueId: request.cueId, title: request.title, clientId: clientId)
             }
             pendingMake = nil
-            selectedId = request.cueId
-            guard let cue = savedCues.first(where: { $0.id == request.cueId }) else { return .failed }
+            guard let cue = new.cues.first(where: { $0.id == new.selectedCueId }) else { return .failed }
+            selectedId = cue.id
             return .selected(cue)
         } catch {
             if error != .transport { pendingMake = nil }
             if error.needsRefresh { await store.refresh() }
-            if error.code == CoreErrorCode.duplicateCue, let existing = selectCue(named: name) {
-                return .selected(existing)
-            }
             message = error.message
             return .failed
         }
@@ -124,11 +120,5 @@ public final class CuePicker {
 
     private var savedCues: [Cue] {
         store.state.map { $0.cues(for: $0.me) } ?? []
-    }
-
-    private func selectCue(named name: String) -> Cue? {
-        guard let cue = savedCues.first(where: { $0.title == name }) else { return nil }
-        selectedId = cue.id
-        return cue
     }
 }

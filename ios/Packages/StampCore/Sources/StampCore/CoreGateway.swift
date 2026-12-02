@@ -1,7 +1,6 @@
 import Foundation
 
-/// サーバーの入口。書き込みの返り値も、最新の状態。投げるのは CoreGatewayError。
-/// report・openDiscovery は、voyage・explore がここに足す
+/// サーバーの入口。書き込みの返り値も、最新の状態。投げるのは CoreGatewayError
 public protocol CoreGateway: Sendable {
     func getCoreState() async throws -> CoreState
     /// routineId の行が無ければ作り、あれば直す
@@ -10,6 +9,10 @@ public protocol CoreGateway: Sendable {
     func saveCue(cueId: UUID, title: String, clientId: UUID) async throws -> CoreState
     /// cueIds は自分のきっかけ全部
     func reorderCues(cueIds: [UUID], clientId: UUID) async throws -> CoreState
+    func report(_ report: PendingReport) async throws -> CoreState
+    func openDiscovery(_ discoveryId: UUID, clientId: UUID) async throws -> CoreState
+    /// 出来事を見たことにする
+    func ackMoment(_ momentId: UUID, clientId: UUID) async throws -> CoreState
 }
 
 public enum CoreGatewayError: Error, Sendable, Equatable {
@@ -83,7 +86,6 @@ public enum CoreText {
     public static let routineArchived = "このやることは、もう消されているよ"
     public static let cueTooLong = "きっかけは 20 文字までだよ"
     public static let cueLimit = "きっかけは 20 こまでだよ"
-    public static let routineSuggestions = ["歯みがき", "水を飲む", "ストレッチ", "絵本を読む"]
 
     /// 例「朝ごはんのあとに、歯みがき」
     public static func sentence(cue: String, routine: String) -> String {

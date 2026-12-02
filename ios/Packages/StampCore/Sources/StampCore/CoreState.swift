@@ -105,6 +105,22 @@ public struct Routine: Sendable, Equatable, Identifiable, Codable {
     }
 }
 
+/// 「やることを登録」の最初の値と候補。サーバーが決める（D-441）
+public struct RoutineForm: Sendable, Equatable, Decodable {
+    public let defaultCueId: UUID?
+    public let suggestions: [String]
+
+    public init(defaultCueId: UUID?, suggestions: [String]) {
+        self.defaultCueId = defaultCueId
+        self.suggestions = suggestions
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case defaultCueId = "default_cue_id"
+        case suggestions
+    }
+}
+
 /// ホームの 1 かたまり。きっかけ 1 つと、そのやること（1 つ以上）
 public struct CueSection: Sendable, Equatable, Identifiable {
     public let cue: Cue
@@ -119,11 +135,16 @@ public struct CueSection: Sendable, Equatable, Identifiable {
 }
 
 /// get_core_state() の返り値。書き込み RPC の返り値も同じ形。
-/// reports などの 5 つは、voyage・explore が形を決めるので中身を読まずに持つ（取り出すのは decode）
+/// reports などは、使う機能が形を決めるので中身を読まずに持つ（取り出すのは decode）
 public struct CoreState: Sendable, Equatable {
-    /// 他の機能が形を決める部分
+    /// 使う機能が形を決める部分
     public enum Part: String, Sendable, CaseIterable {
         case reports, voyage, exploration, discovery, aquarium
+        /// 自分にまだ見せていない出来事
+        case moments
+        case routineForm = "routine_form"
+        /// save_cue の返り値だけにある
+        case selectedCueId = "selected_cue_id"
     }
 
     public let version: Int
@@ -157,24 +178,29 @@ public struct CoreState: Sendable, Equatable {
     }
 }
 
-// MARK: - 画面のための並び
+// MARK: - 画面のためのまとまり（並びはサーバーが届けた順のまま）
 
 extension CoreState {
     public var mine: Member? { members.first { $0.id == me } }
     public var partner: Member? { members.first { $0.id != me } }
 
-    /// その人のきっかけ全部（本人が決めた順）
+    public var routineForm: RoutineForm? {
+        try? decode(.routineForm, as: RoutineForm.self)
+    }
+
+    /// save_cue で使ったきっかけ。前からある同じ名前のものになることもある
+    public var selectedCueId: UUID? {
+        try? decode(.selectedCueId, as: UUID.self)
+    }
+
+    /// その人のきっかけ全部
     public func cues(for memberId: UUID) -> [Cue] {
-        cues.filter { $0.memberId == memberId }.sorted { $0.sortOrder < $1.sortOrder }
+        cues.filter { $0.memberId == memberId }
     }
 
     /// ホームの並び。やることが 1 つもないきっかけは入らない
     public func sections(for memberId: UUID) -> [CueSection] {
-        let own = routines
-            .filter { $0.memberId == memberId }
-            .sorted {
-                ($0.sortOrder, $0.id.uuidString.lowercased()) < ($1.sortOrder, $1.id.uuidString.lowercased())
-            }
+        let own = routines.filter { $0.memberId == memberId }
         return cues(for: memberId).compactMap { cue in
             let routines = own.filter { $0.cueId == cue.id }
             return routines.isEmpty ? nil : CueSection(cue: cue, routines: routines)
@@ -246,7 +272,7 @@ extension CoreState: Codable {
         try Self.makeEncoder().encode(self)
     }
 
-    /// voyage・explore の差し込み口。部分が無い・null のときは nil。日時は Date で読める
+    /// 部分を取り出す。部分が無い・null のときは nil。日時は Date で読める
     public func decode<Value: Decodable>(_ part: Part, as type: Value.Type) throws -> Value? {
         guard let value = parts[part], value != .null else { return nil }
         return try Self.makeDecoder().decode(type, from: Self.makeEncoder().encode(value))

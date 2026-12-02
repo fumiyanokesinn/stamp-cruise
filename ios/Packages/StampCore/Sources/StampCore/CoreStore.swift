@@ -26,6 +26,8 @@ public final class CoreStore {
     public var notice: String?
     /// phase が failed のときの文
     public private(set) var failureMessage: String?
+    /// 状態が入れ替わるたびに呼ばれる（端末に置いた前の状態を出したときも）
+    @ObservationIgnored public var onChange: (@MainActor () -> Void)?
 
     private let gateway: any CoreGateway
     private let cache: any CoreCache
@@ -70,6 +72,7 @@ public final class CoreStore {
             state = cached
             isStale = true
             phase = .loaded
+            onChange?()
         } else if state == nil || phase == .failed {
             phase = .loading
         }
@@ -126,23 +129,27 @@ public final class CoreStore {
         failureMessage = nil
         phase = .loaded
         cache.save(new)
+        onChange?()
     }
 
     // MARK: 書く
 
     /// 書き込みの入口。返ってきた状態を apply する。
-    /// 返事が無かったときは番号を ticket に残し、同じ request のやり直しで使う
+    /// 返事が無かったときは番号を ticket に残し、同じ request のやり直しで使う。
+    /// 返すのは、この書き込みの返事そのもの
+    @discardableResult
     public func write<Request: Equatable & Sendable>(
         _ request: Request,
         ticket: WriteTicket<Request>,
         send: (any CoreGateway, UUID) async throws -> CoreState
-    ) async throws(CoreGatewayError) {
+    ) async throws(CoreGatewayError) -> CoreState {
         guard canWrite else { throw .transport }
         let clientId = ticket.clientId(for: request, make: makeId)
         do {
             let new = try await send(gateway, clientId)
             ticket.settle(clientId)
             apply(new)
+            return new
         } catch {
             let failure = Self.gatewayError(error)
             if failure != .transport { ticket.settle(clientId) }

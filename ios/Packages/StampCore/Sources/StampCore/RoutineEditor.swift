@@ -14,6 +14,9 @@ public final class RoutineEditor {
     public private(set) var isSaving = false
     public private(set) var message: String?
 
+    /// 入力らんの下の候補。直すときは出さない
+    public let suggestions: [String]
+
     private struct SaveRequest: Equatable, Sendable {
         let cueId: UUID
         let title: String
@@ -23,14 +26,15 @@ public final class RoutineEditor {
     private let saveTicket = WriteTicket<SaveRequest>()
     private let archiveTicket = WriteTicket<UUID>()
 
-    /// やることを登録。きっかけは「朝ごはんのあと」、無ければ並びの 1 番目
+    /// やることを登録。最初のきっかけと候補はサーバーが決める
     public init(store: CoreStore) {
         self.store = store
         routineId = store.makeId()
         original = nil
         title = ""
-        let cues = store.state.map { $0.cues(for: $0.me) } ?? []
-        cueId = (cues.first { $0.standardKey == .breakfast } ?? cues.first)?.id
+        let form = store.state?.routineForm
+        cueId = form?.defaultCueId
+        suggestions = form?.suggestions ?? []
     }
 
     /// やることを直す
@@ -40,6 +44,7 @@ public final class RoutineEditor {
         original = routine
         title = routine.title
         cueId = routine.cueId
+        suggestions = []
     }
 
     /// 今のきっかけ
@@ -52,9 +57,6 @@ public final class RoutineEditor {
         guard let cue, !trimmedTitle.isEmpty else { return nil }
         return CoreText.sentence(cue: cue.title, routine: trimmedTitle)
     }
-
-    /// 入力らんの下の候補。直すときは出さない
-    public var suggestions: [String] { original == nil ? CoreText.routineSuggestions : [] }
 
     public func save() async -> Bool {
         guard canSave, let cueId else { return false }

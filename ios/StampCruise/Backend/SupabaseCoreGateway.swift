@@ -28,8 +28,23 @@ struct SupabaseCoreGateway: CoreGateway {
         try await call("reorder_cues", ReorderCuesParams(cueIds: cueIds, clientId: clientId))
     }
 
-    /// 書き込み RPC を呼ぶ。report・open_discovery もこれを使う
-    func call(_ function: String, _ params: some Encodable & Sendable) async throws -> CoreState {
+    func report(_ report: PendingReport) async throws -> CoreState {
+        try await call("report", ReportParams(
+            routineId: report.routineId, date: report.date.isoDate, outcome: report.outcome.rawValue,
+            clientId: report.clientId
+        ))
+    }
+
+    func openDiscovery(_ discoveryId: UUID, clientId: UUID) async throws -> CoreState {
+        try await call("open_discovery", OpenDiscoveryParams(discoveryId: discoveryId, clientId: clientId))
+    }
+
+    func ackMoment(_ momentId: UUID, clientId: UUID) async throws -> CoreState {
+        try await call("ack_moment", AckMomentParams(momentId: momentId, clientId: clientId))
+    }
+
+    /// 書き込み RPC を呼ぶ
+    private func call(_ function: String, _ params: some Encodable & Sendable) async throws -> CoreState {
         try await call { try client.rpc(function, params: params) }
     }
 
@@ -94,6 +109,40 @@ private struct ReorderCuesParams: Encodable {
 
     enum CodingKeys: String, CodingKey {
         case cueIds = "p_cue_ids"
+        case clientId = "p_client_id"
+    }
+}
+
+private struct ReportParams: Encodable {
+    let routineId: UUID
+    let date: String
+    let outcome: String
+    let clientId: UUID
+
+    enum CodingKeys: String, CodingKey {
+        case routineId = "p_routine_id"
+        case date = "p_date"
+        case outcome = "p_outcome"
+        case clientId = "p_client_id"
+    }
+}
+
+private struct OpenDiscoveryParams: Encodable {
+    let discoveryId: UUID
+    let clientId: UUID
+
+    enum CodingKeys: String, CodingKey {
+        case discoveryId = "p_discovery_id"
+        case clientId = "p_client_id"
+    }
+}
+
+private struct AckMomentParams: Encodable {
+    let momentId: UUID
+    let clientId: UUID
+
+    enum CodingKeys: String, CodingKey {
+        case momentId = "p_moment_id"
         case clientId = "p_client_id"
     }
 }
