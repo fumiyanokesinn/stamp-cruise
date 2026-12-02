@@ -64,3 +64,4 @@
 - メンバーの報告: OwnerUITests は初回に 1 件落ち、1 回やり直して 9 件 PASS。落ちたテストの名前と原因は未確認。PM が e2e を 2 回動かして確かめる
 - 採否を記録: fixed 9、deferred 4。recheck（round 2）を開始
 - PM の検査（c1b1c00）を開始: static・core・app・ios/tools → db ロックの中で db → e2e → e2e。e2e の前後で seed の家族を比べる
+- 決まりと違うこと（ios PM のミス）: recheck で --agent claude を付け忘れ、round 2 のレビュー役 5 人が Codex で起動した（D-051 は未解除）。PMO に質問中。答えが来るまで round 2 の結果を判定に使わない
