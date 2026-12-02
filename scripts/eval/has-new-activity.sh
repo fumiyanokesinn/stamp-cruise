@@ -2,13 +2,15 @@
 # Orca automation の precheck。製品の作業者（epic worktree・PdM）の応答が前回の until 以降にあれば exit 0（起動する）、無ければ exit 1。
 # 数えるもの: Claude の type=assistant 行、Codex の response_item（role が user・developer・system 以外）のうち timestamp が until-5 分より後のもの。
 # 数えないもの: PMO・監査・評価・ハーネス PMO のセッション、timestamp の無いメタ行、mtime、git コミット（PMO の journal・H 文書で起動し続けるのを止める）。
-# 2 時間以上起動していなければ必ず起動する。連続で飛ばすのは最長 2 時間（判定が壊れた時の heartbeat も兼ねる）。
+# 最後に成功した回（last.json の until）から約 2 時間たてば必ず起動する（判定が壊れた時の heartbeat も兼ねる）。until は起動の約 35〜65 秒後に進むので、
+# しきい値は 1 時間 55 分（ちょうど 2 時間後の回を逃して 2 時間 30 分になるのを防ぐ）。起動しても失敗して until が進まない間は 30 分ごとに再試行になる。
+# until が now より後（HAS_NEW_ACTIVITY_NOW が過去のまま残った場合など）も起動側に倒す。理由は stderr に 1 行（本文・cwd は出さない）。
 # last.json が無い・読めない・想定外の例外は exit 0（fail-open。precheck が壊れて監視が黙って止まるのを防ぐ）。
 # 現在時刻は HAS_NEW_ACTIVITY_NOW（ISO 8601）で差し替えられる（テスト用）。
 # usage: has-new-activity.sh <audits|evaluations>
 set -uo pipefail
 L="$HOME/Workspace/stamp-cruise-loop"; stamp="$L/$1/last.json"
-[ -f "$stamp" ] || exit 0
+[ -f "$stamp" ] || { echo "reason=no-stamp" >&2; exit 0; }
 exec python3 - "$stamp" <<'PY'
 import datetime as dt, glob, json, os, pathlib, re, sys
 
@@ -36,6 +38,9 @@ def after(e, since):
     try: return parse(e["timestamp"]) > since
     except Exception: return False
 
+def stamp_dir(cwd):
+    return "stamp-cruise" in cwd.split("/")
+
 def claude_active(f, since):
     cwd = first = None; hit = False
     for e in lines(f):
@@ -43,7 +48,9 @@ def claude_active(f, since):
         if first is None and e.get("type") == "user": first = text_of((e.get("message") or {}).get("content"))
         if e.get("type") == "assistant" and after(e, since): hit = True
     if not hit: return False
-    if cwd: name = os.path.basename(cwd.rstrip("/"))
+    if cwd:
+        if not stamp_dir(cwd): return False
+        name = os.path.basename(cwd.rstrip("/"))
     else:
         m = re.search(r"-stamp-cruise-(.+)$", os.path.basename(os.path.dirname(f)))
         name = m.group(1) if m else ""
@@ -55,19 +62,24 @@ def codex_active(f, since):
         p = e.get("payload") if isinstance(e.get("payload"), dict) else {}
         if e.get("type") == "session_meta" and cwd is None and isinstance(p.get("cwd"), str): cwd = p["cwd"]
         if e.get("type") == "response_item" and p.get("role") not in ("user", "developer", "system") and after(e, since): hit = True
-    return hit and bool(cwd) and bool(EPIC.match(os.path.basename(cwd.rstrip("/"))))
+    return hit and bool(cwd) and stamp_dir(cwd) and bool(EPIC.match(os.path.basename(cwd.rstrip("/"))))
+
+def done(code, reason):
+    print("reason=" + reason, file=sys.stderr)
+    sys.exit(code)
 
 try:
     until = parse(json.load(open(sys.argv[1]))["until"])
     now = parse(os.environ["HAS_NEW_ACTIVITY_NOW"]) if os.environ.get("HAS_NEW_ACTIVITY_NOW") else dt.datetime.now(dt.timezone.utc)
-    if now - until >= dt.timedelta(hours=2): sys.exit(0)
-    since = until - dt.timedelta(minutes=5); t = since.timestamp(); H = pathlib.Path.home()
+    if until > now: done(0, "future-until")
+    if now - until >= dt.timedelta(hours=1, minutes=55): done(0, "heartbeat")
+    since = until - dt.timedelta(minutes=5); t = since.timestamp(); H = pathlib.Path.home(); bad = 0
     for pat, fn in ((".claude/projects/*stamp-cruise*/*.jsonl", claude_active), (".codex/sessions/*/*/*/*.jsonl", codex_active)):
         for f in glob.glob(str(H / pat)):
             try:
-                if os.path.getmtime(f) > t and fn(f, since): sys.exit(0)
-            except OSError: continue
-    sys.exit(1)
-except Exception:
-    sys.exit(0)
+                if os.path.getmtime(f) > t and fn(f, since): done(0, "product file=" + os.path.basename(f))
+            except OSError: bad += 1
+    done(1, "quiet" + (" skip unreadable=%d" % bad if bad else ""))
+except Exception as e:
+    done(0, "error " + type(e).__name__)
 PY

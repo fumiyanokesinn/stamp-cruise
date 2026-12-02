@@ -694,13 +694,13 @@ UNTIL = "2026-12-02T10:00:00Z"
 def ts(minutes):  # until からの相対分
     d = dt.datetime(2026, 12, 2, 10, 0, tzinfo=dt.timezone.utc) + dt.timedelta(minutes=minutes)
     return d.strftime("%Y-%m-%dT%H:%M:%SZ")
-n = [0]
+n = [0]; err = []
 def run(claude=None, codex=None, last=None, now="2026-12-02T10:30:00Z"):
     # claude: [(cwd 末尾名, 行のリスト | 生テキスト)]  codex: [(cwd 末尾名, 行のリスト)]
     n[0] += 1
     home = base / str(n[0])
     (home / "Workspace/stamp-cruise-loop/audits").mkdir(parents=True)
-    (home / "Workspace/stamp-cruise-loop/audits/last.json").write_text(UNTIL and (last if last is not None else json.dumps({"until": UNTIL})))
+    (home / "Workspace/stamp-cruise-loop/audits/last.json").write_text(last if last is not None else json.dumps({"until": UNTIL}))
     def put(path, rows):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(rows if isinstance(rows, str) else "".join(json.dumps(r) + "\n" for r in rows))
@@ -710,9 +710,11 @@ def run(claude=None, codex=None, last=None, now="2026-12-02T10:30:00Z"):
         put(home / (".claude/projects/-Users-u-orca-stamp-cruise-" + name.lower() + "/s%d.jsonl" % i), rows)
     for i, (name, rows) in enumerate(codex or []):
         put(home / (".codex/sessions/2026/12/02/r%d.jsonl" % i),
-            [{"type": "session_meta", "payload": {"cwd": "/w/stamp-cruise/" + name}}] + rows)
+            [{"type": "session_meta", "payload": {"cwd": name if name.startswith("/") else "/w/stamp-cruise/" + name}}] + rows)
     env = dict(os.environ, HOME=str(home), HAS_NEW_ACTIVITY_NOW=now)
-    return subprocess.run(["bash", str(script), "audits"], env=env, capture_output=True, text=True).returncode
+    p = subprocess.run(["bash", str(script), "audits"], env=env, capture_output=True, text=True)
+    err.append(p.stderr)
+    return p.returncode
 def asst(name, m=5): return (name, [{"type": "user", "cwd": "/w/stamp-cruise/" + name, "message": {"content": "hi"}, "timestamp": ts(m - 1)},
                                     {"type": "assistant", "cwd": "/w/stamp-cruise/" + name, "timestamp": ts(m)}])
 meta = [{"type": "permission-mode", "permissionMode": "default"}, {"type": "atis-latch", "cwd": "/w/stamp-cruise/e-002-be"}]
@@ -728,13 +730,34 @@ cases = [
     ("Codex user だけ", run(codex=[("e-010-be", resp(5, "user"))]), 1),
     ("Codex PMO", run(codex=[("stamp-cruise", resp())]), 1),
     ("2 時間 1 分後", run([("e-002-be", meta)], now=ts(121)), 0),
-    ("1 時間 59 分後は判定する", run([("e-002-be", meta)], now=ts(119)), 1),
+    ("ちょうど 1 時間 55 分", run([("e-002-be", meta)], now=ts(115)), 0),
+    ("1 時間 54 分は判定する", run([("e-002-be", meta)], now=ts(114)), 1),
+    ("未来の until", run([("e-002-be", meta)], now=ts(-30)), 0),
+    ("古い Codex 応答だけ", run(codex=[("e-010-be", resp(-10))]), 1),
+    ("Codex developer だけ", run(codex=[("e-010-be", resp(5, "developer"))]), 1),
+    ("Codex system だけ", run(codex=[("e-010-be", resp(5, "system"))]), 1),
+    ("Codex role キー無し", run(codex=[("e-010-be", [{"type": "response_item", "timestamp": ts(5), "payload": {"type": "custom_tool_call"}}])]), 0),
+    ("他リポの Codex", run(codex=[("/w/other/e-1", resp())]), 1),
+    ("行の途中の Role: pdm", run([("stamp-cruise", [{"type": "user", "cwd": "/w/stamp-cruise", "message": {"content": "x Role: pdm"}}, {"type": "assistant", "timestamp": ts(5)}])]), 1),
+    ("until-4 分", run([asst("e-002-be", -4)]), 0),
+    ("until-5 分ちょうど", run([asst("e-002-be", -5)]), 1),
+    ("cwd 行が無い Claude 製品", run([("e-002-be", [{"type": "assistant", "timestamp": ts(5)}])]), 0),
+    ("e-notes は製品でない", run([asst("e-notes")]), 1),
+    ("他リポの cwd の Claude", run([("e-002-be", [{"type": "assistant", "cwd": "/w/other/e-1", "timestamp": ts(5)}])]), 1),
     ("壊れた last.json", run([("e-002-be", meta)], last="{broken"), 0),
     ("until の無い last.json", run([("e-002-be", meta)], last="{}"), 0),
     ("壊れた行が混じる", run([("e-002-be", "not json\n{\"type\":\n" + json.dumps(asst("e-002-be")[1][1]) + "\n[1]\n")]), 0),
     ("until-3 分は窓の内側", run([asst("e-002-be", -3)]), 0),
     ("until-10 分は窓の外", run([asst("e-002-be", -10)]), 1),
 ]
+def reason(f):
+    f(); return err[-1].strip()
+rs = [
+    ("reason heartbeat", reason(lambda: run(now=ts(180))), "reason=heartbeat"),
+    ("reason product", reason(lambda: run([asst("e-002-be")])), "reason=product file=s0.jsonl"),
+    ("reason error", reason(lambda: run(last=json.dumps({"until": 5}))), "reason=error ValueError"),
+]
+cases += [(c, got, want) for c, got, want in rs]
 bad = [(c, got, want) for c, got, want in cases if got != want]
 assert not bad, bad
 print("  has-new-activity self-test: ok")

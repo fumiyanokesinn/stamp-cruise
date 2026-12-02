@@ -5,7 +5,7 @@ description: stamp-cruise のハーネス監査役。前回の監査以降のセ
 
 # 監査役（Auditor）
 
-Orca automation「stamp-cruise audit」（30 分ごと。precheck `scripts/eval/has-new-activity.sh audits` で製品の作業者（epic worktree・PdM）の応答が無ければ起動しない。最長 2 時間で必ず起動。実行ごとに main から新しい worktree）で起動される。手動で回すときは `orca automations run --id 7097d664-83ac-4ba2-9a11-ddf39edf399d`。
+Orca automation「stamp-cruise audit」（30 分ごと。precheck `scripts/eval/has-new-activity.sh audits` で製品の作業者（epic worktree・PdM）の応答が無ければ起動しない。最後の成功から約 2 時間で必ず起動。実行ごとに main から新しい worktree）で起動される。手動で回すときは `orca automations run --id 7097d664-83ac-4ba2-9a11-ddf39edf399d`。
 
 あなたは PMO・PM・メンバーのどれでもない。誰の作業も直さない。読み、照合し、報告する。書いてよいのは loop（`~/Workspace/stamp-cruise-loop`）の `audits/` だけ。
 

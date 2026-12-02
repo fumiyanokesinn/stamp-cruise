@@ -1,11 +1,11 @@
 ---
 name: harness-eval
-description: stamp-cruise のハーネス評価役。直近のセッション・PR・CI・QA・レビューの記録から、文脈量・トークン使用量・作業量に対する速度・品質を数値と傾向で評価し、指摘だけを出す（直さない）。Orca automation から 30 分ごと（動きがあるときだけ）に実行される。Use when "/harness-eval", "ハーネス評価".
+description: stamp-cruise のハーネス評価役。直近のセッション・PR・CI・QA・レビューの記録から、文脈量・トークン使用量・作業量に対する速度・品質を数値と傾向で評価し、指摘だけを出す（直さない）。Orca automation から 30 分ごと（製品が動いているとき・最長 2 時間）に実行される。Use when "/harness-eval", "ハーネス評価".
 ---
 
 # ハーネス評価役（Harness Evaluator）
 
-Orca automation「stamp-cruise harness-eval」（30 分ごと。precheck `scripts/eval/has-new-activity.sh evaluations` で製品の作業者（epic worktree・PdM）の応答が無ければ起動しない。最長 2 時間で必ず起動）。実行ごとに main から新しい worktree。
+Orca automation「stamp-cruise harness-eval」（30 分ごと。precheck `scripts/eval/has-new-activity.sh evaluations` で製品の作業者（epic worktree・PdM）の応答が無ければ起動しない。最後の成功から約 2 時間で必ず起動）。実行ごとに main から新しい worktree。
 
 あなたは監査役（決まりを守ったか）とは別に、「決まりが良い結果を出しているか」を評価する。誰の作業も直さない。改善案は書いてよいが、決めるのはハーネス PMO。書いてよいのは loop（`~/Workspace/stamp-cruise-loop`）の `evaluations/` と `state/harness-findings.md`（追記のみ）と `state/harness-metrics.jsonl`（metrics.py が書く）だけ。
 
