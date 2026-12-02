@@ -111,7 +111,7 @@ deno run --no-config --no-lock --allow-read assets/tools/check.ts --assets asset
 | `size-mismatch` | kind ごとの規定寸法と異なる |
 | `too-large-bytes` | 8,388,608 バイト超 |
 | `too-large-edge` | 長辺 3840px 超 |
-| `bad-name` | export からの相対パスが `<kind>/<名前>.png` でない、kind が 3 種以外、名前が `^[a-z][a-z0-9-]*$` に合わない |
+| `bad-name` | export からの相対パスが `<kind>/<名前>.png` でない、kind が `assets/tools/lib/kinds.ts` の `KINDS` 以外、名前が `^[a-z][a-z0-9-]*$` に合わない |
 | `extra-file` | PNG 以外のファイル、またはシンボリックリンク（拡張子の PNG 判定は大小文字を問わない） |
 | `missing-source` | 対応する source の PNG または同名 JSON が無い |
 
@@ -250,7 +250,7 @@ E-032 の素材一式（生物 18・惑星 3・背景 5）を検査する（D-40
 deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets <dir>] [--progress <E-032.progress.md>] [--ledger <ai-ledger.jsonl 形式のファイル>]
 ```
 
-終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。どちらも渡さないと「progress 未検査（--progress と --ledger なし）」の行を出して、生成の記録は見ない。`--prompts` は `sidecar-prompt` が突き合わせる雛形の場所の差し替え（既定は repo の `assets/prompts`）。
+終了コードは 0 = PASS、1 = 違反、2 = 使い方の誤り。違反は 1 行ずつ `NG <path> <rule> <説明>` を出す。`--progress` と `--ledger` は両方渡したときだけ生成の記録を検査する（片方だけは終了コード 2）。どちらも渡さないと「progress 未検査（--progress と --ledger なし）」の行を出して、生成の記録は見ない。
 
 | rule | 違反条件 |
 | --- | --- |
@@ -263,7 +263,7 @@ deno run --no-config --no-lock --allow-read assets/tools/e032_check.ts [--assets
 | `progress-ledger` | `--progress` と `--ledger` の reserved・settled・時刻が合わない |
 | `progress-cost` | 採用の行の `settled usd` が、同名の sidecar の `cost_usd` と一致しない |
 
-`sidecar-prompt` は sidecar に残った生成時の prompt と、検査時点の雛形との突き合わせ。雛形の文を変えたら、すでに採用した素材は版を上げて作り直すまで落ちる。
+`sidecar-prompt` は雛形ファイルを読まず、検査の中の固定の語句の一覧と突き合わせる。雛形の文を変えても落ちない。必須の語句そのものを変えるときは `e032_check.ts` の一覧と、すでに採用した素材の sidecar を合わせて直す。
 
 ## 生物の文言の検査
 
