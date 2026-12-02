@@ -66,3 +66,10 @@
 - PM の検査（c1b1c00）を開始: static・core・app・ios/tools → db ロックの中で db → e2e → e2e。e2e の前後で seed の家族を比べる
 - 決まりと違うこと（ios PM のミス）: recheck で --agent claude を付け忘れ、round 2 のレビュー役 5 人が Codex で起動した（D-051 は未解除）。PMO に質問中。答えが来るまで round 2 の結果を判定に使わない
 - PMO の判断（msg_8d172952bdbb）: round 2 は Codex のままでよい。ただし 15 分の期限つき。1 人でもクレジット切れか 15 分で動かなければ、その役を止めて Claude で出し直す。途中の切り替えができなければ ask。次からは Claude を指定。完了報告に、どの役が Codex だったかを書く
+- orca-review 20261202-145741: round 1 は 5 観点とも Claude、round 2（recheck）は 5 観点とも Codex。round 2 は must 0・imo 0、13 件の対応を全部承認。GATE: OK（c1b1c00。修正 9・見送り 4）
+- PM の検査（c1b1c00、artifacts/final-2.log）: static PASS / core PASS / app PASS（83 件）/ ios/tools 142 件 / db PASS / e2e PASS 2 回（16 枚ずつ。2 回目は 28 件とも合格）。e2e の前後で seed の家族のメンバー・ルーティン・担当は同じ（14 行）
+- Release: ファイルなしは exit 65「ios/accounts.local.json がありません。…」。ダミーのファイルでは成功し、accounts.json が入り署名も正しい。ダミーは削除済み
+- DEBUG 専用の名前: strings では owner.current を判定できない（短い文字列は命令に埋め込まれる。対照の owner.choice も 0 件だった。メンバーの報告の「owner.current 0 件」も同じ理由で証拠にならない）。バイト列で数え直した: Release は owner.current 0・STAMPCRUISE_ 0・currentUserID 0（対照 owner.choice 1）、Debug は 2・18・10
+- origin/main に新しい変更なし（6687378）
+- ios PM の漏れ: 裏の作業の完了通知で起きた 2 回は check-rev を回していなかった（D-502 の mail の後は回す）
+- 待ち: 落ちた 1 件の事実（E-010-ios-4 に質問）、owner-missing の visual-qa 再確認
