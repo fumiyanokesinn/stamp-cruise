@@ -78,3 +78,8 @@
 - make verify @77338c3（db ロック下）: VERIFY: PASS（static・db・core・app 33・e2e 5）、続く make e2e PASS。round 8: 5 観点 approve・0 件 → GATE: OK（22 件 / 修正 13 / 見送り 8 / 重複 1 / 承認 22）
 - visual-qa（差し戻し後）: must 0、アイコン 4 つとも線画（arrow.left.and.right）。imo: 日付の左のカレンダーアイコンが塗りに近い（E-014）。人の確認: 左右矢印がストレッチと読めるか
 - push: origin/epic/E-002-ios = 77338c3。worker_done 送信
+
+## 2026-12-02 E-010-be の取り込み（task_db7fecf58338）
+
+- origin/main（22980ae E-010-be）を merge → f152d09（コンフリクトなし）。変更は supabase の migration 2 本（members に client_id・(family_id, display_name) unique、setup_fixed_family・add_child・update_member）・config（enable_signup=false）・テスト。アプリが読む列・RLS は変わらず、seed の表示名は家族内で一意なので E-002-ios 側の修正なし。iOS 製品コードの変更なし → recheck 不要
+- db ロック下で make verify（指示どおり開始）→ 途中で D-091（ローカルは変更領域だけ）を受信。static・db・core・app 33 PASS、e2e 実行中だったので共有シミュレーターを中途で止めず完走させる
