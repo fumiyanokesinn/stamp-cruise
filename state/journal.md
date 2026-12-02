@@ -101,3 +101,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | 運用 | user「後は PMO がアプリの完成まで独自で判断」→ D-086。以後は周回を続け、user への連絡は完成・(b)(c)(d) だけ | 周回続行
 - 2026-12-02 | E-010-be | PM 完了（89c80cb、verify PASS・db 613 件、GATE OK、signup 無効を確認）。PMO が make verify 全体を background で再実行中。update_member の後着上書き（idempotency-1.1）は E-016 で検討。Codex の枠が戻った兆候あり（recheck が Codex で完走） | PMO verify → QA
 - 2026-12-02 | E-002-ios | QA FAIL 1 回目（アイコンが塗り・日付またぎで押せない）→ D-087 で PM に差し戻し。機能・テストは全部満たしていた | 修正版 → PMO verify → 再 QA
+- 2026-12-02 | E-010-be | PMO の make verify 全体 PASS（89c80cb、main を含む）→ QA 起動 | -
