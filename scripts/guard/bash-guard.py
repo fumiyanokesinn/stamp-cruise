@@ -3,7 +3,7 @@
 最終防衛線は GitHub の main ルールセット（PR 必須・CI と pmo/approval 必須・最新 main 必須）と、
 Codex の sandbox（ネットワーク無し）。このガードは Claude の worker が誤って打つのを手前で止める層。
 exit 2 + stderr でブロック。stdin は Claude Code の hook JSON、または --cmd "<command>"（self-test 用）。"""
-import datetime, json, os, pathlib, re, subprocess, sys
+import datetime, json, os, pathlib, re, shlex, subprocess, sys
 
 MAIN_CHECKOUT = str(pathlib.Path.home() / "Workspace/stamp-cruise")
 LOG = pathlib.Path.home() / ".local/state/stamp-cruise/guard.log"
@@ -28,6 +28,89 @@ def in_pmo_checkout(cwd):
     except Exception:
         return False
 
+# release・pmo のパスを含むコマンドのうち、ファイルを扱うだけの単独コマンドの許可リスト（既定は拒否）
+SHELL_CHARS = re.compile(r"[;&|<>$`()\\{}*?\[\]~!#]")
+CTRL_CHARS = re.compile(r"[\x00-\x08\x0a-\x1f\x7f]")  # 改行・CR・NUL ほか（タブと空白は除く）
+
+def _paths(a):
+    return len(a) >= 1 and all(t and not t.startswith("-") for t in a)
+
+def _opts(a, allowed):
+    """先頭の -で始まる引数を許可リストと完全一致で検査（各 1 回）。残りを返す。外れたら None。"""
+    seen, i = set(), 0
+    while i < len(a) and a[i].startswith("-"):
+        if a[i] not in allowed or a[i] in seen:
+            return None
+        seen.add(a[i]); i += 1
+    return a[i:]
+
+MSG_CTRL = "scripts/release・scripts/pmo を含むコマンドに、改行・制御文字は使えない。"
+MSG_CHAIN = "scripts/release・scripts/pmo は単独のコマンドとして実行する（; && | $( ` を付けない）。"
+MSG_FORM = ("scripts/release・scripts/pmo を含むコマンドは、許可された形（git add・commit・diff、chmod、cat・ls・wc・head・tail・grep、check-ownership.sh）"
+            "だけ通る。読むだけなら Read・Grep を使う前に ask する（D-502）。コミットの文が長ければ -F。")
+
+def file_op_denial(raw):
+    """ファイルを扱うだけの単独コマンドなら None、そうでなければ拒否の文。"""
+    if SHELL_CHARS.search(raw) or any(w.startswith("=") for w in re.split(r"[ \t]+", raw)):
+        return MSG_CHAIN
+    try:
+        t = shlex.split(raw)
+    except ValueError:
+        return MSG_CHAIN
+    if any(x.startswith("=") for x in t):
+        return MSG_CHAIN
+    try:
+        return None if _safe_file_op(t) else MSG_FORM
+    except Exception:  # 想定外の形は拒否（例外で exit 1 にして通さない）
+        return MSG_FORM
+
+def _safe_file_op(t):
+    if len(t) < 2:
+        return False
+    head, a = t[0], t[1:]
+    if head == "git":
+        sub, a = a[0], a[1:]
+        if sub == "add":
+            return _paths(a[1:] if a[:1] == ["--"] else a)
+        if sub == "commit":
+            if len(a) < 2 or a[0] not in ("-m", "-F") or not a[1] or a[1].startswith("-"):
+                return False
+            rest = a[2:]
+            return not rest or (rest[0] == "--" and _paths(rest[1:]))
+        if sub == "diff":
+            i, seen = 0, set()
+            while i < len(a) and a[i].startswith("-") and a[i] != "--":
+                if a[i] not in ("--no-ext-diff", "--no-textconv", "--cached", "--stat") or a[i] in seen:
+                    return False
+                seen.add(a[i]); i += 1
+            if not {"--no-ext-diff", "--no-textconv"} <= seen:
+                return False
+            rest = a[i:]
+            if "--" in rest:  # commit の後ろに -- とパス。-- は 1 回だけ、前後とも - で始まる引数は拒否
+                k = rest.index("--")
+                before, after = rest[:k], rest[k + 1:]
+                return (not before or _paths(before)) and _paths(after)
+            return _paths(rest)
+        return False
+    if head == "chmod":
+        return a[0] in ("+x", "-x", "755", "644", "600") and _paths(a[1:])
+    if head == "cat":
+        return _paths(a)
+    if head in ("ls", "wc"):
+        rest = _opts(a, ("-l",))
+        return rest is not None and _paths(rest)
+    if head in ("head", "tail"):
+        if a[:1] == ["-n"]:
+            return len(a) > 2 and re.fullmatch(r"[0-9]+", a[1]) is not None and _paths(a[2:])
+        return _paths(a)
+    if head == "grep":
+        rest = _opts(a, ("-n", "-E", "-F", "-c", "-l"))
+        return rest is not None and len(rest) >= 2 and _paths(rest)
+    if head in ("scripts/harness/check-ownership.sh", "./scripts/harness/check-ownership.sh"):
+        rest = a[1:] if a[:1] == ["--harness"] else a
+        return len(rest) >= 3 and _paths(rest)
+    return False
+
 def main():
     global CMD, LOG
     cwd = os.getcwd()
@@ -42,17 +125,23 @@ def main():
             cwd = d.get("cwd") or cwd
         except Exception:
             sys.exit(0)
+    raw = cmd.strip()  # 末尾だけの改行などは落とす。空白をつぶす前の文字列で判定する
     c = " ".join(cmd.split())
     CMD = c
 
     # 権限つきスクリプト: コマンド全体がその1呼び出しだけ（連結・置換なし）で、PMO の作業場所から
     priv = re.fullmatch(r"(\./)?scripts/(release|pmo)/[a-z-]+\.sh( [\w./:,=@+-]+)*", c)
-    if re.search(r"scripts/(release|pmo)/", c):
+    if re.search(r"scripts/(release|pmo)/", raw):
+        if CTRL_CHARS.search(raw):
+            deny(MSG_CTRL)
         if not priv:
-            deny("scripts/release・scripts/pmo は単独のコマンドとして実行する（; && | $( ` を付けない）。")
-        if not in_pmo_checkout(cwd):
-            deny("scripts/release・scripts/pmo は PMO の作業場所（~/Workspace/stamp-cruise, main）からだけ実行できる。")
-        sys.exit(0)
+            why = file_op_denial(raw)  # ファイルを扱うだけの単独コマンドは先へ進める（以降の 1)〜4) も検査する）
+            if why:
+                deny(why)
+        else:
+            if not in_pmo_checkout(cwd):
+                deny("scripts/release・scripts/pmo は PMO の作業場所（~/Workspace/stamp-cruise, main）からだけ実行できる。")
+            sys.exit(0)
 
     # 1) 履歴破壊・検査の回避
     if re.search(r"\bgit\s+push\b.*(\s--force\b|\s-f\b|\s--force-with-lease\b|\s\+\S+)", c):
