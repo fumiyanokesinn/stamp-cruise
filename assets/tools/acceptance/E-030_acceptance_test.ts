@@ -19,6 +19,7 @@ const dec = new TextDecoder();
 const SPEC = {
   hammy: { w: 1024, h: 1536, bg: "transparent" },
   creature: { w: 1024, h: 1024, bg: "transparent" },
+  planet: { w: 1024, h: 1024, bg: "transparent" },
   background: { w: 1184, h: 2560, bg: "opaque" },
 } as const;
 type Kind = keyof typeof SPEC;
@@ -699,6 +700,7 @@ Deno.test("C9 F-0108: カタログに <kind>-<名前>.imageset を作り、actoo
 const MUST: Record<Kind, string[]> = {
   hammy: ["白い体", "離れた黒い目", "少し開いた台形の口。口の中央に、同じ大きさの四角い前歯が 2 本、細いすき間を挟んで左右に並ぶ", "白・青・黄の宇宙服", "胸に星", "球形のガラスのドームのヘルメット", "先が黄色く光るアンテナ", "黄色が主体の無地のバックパック", "無表情", "ツヤのある柔らかい 3D レンダー風"],
   creature: ["実在の生物", "自然な骨格・目・口・比率", "キャラクター化しない", "既存作品に似せない", "グロテスク", "リアルすぎる質感", "避ける"],
+  planet: ["ガラス玉のように光る球体", "球体の内側だけ", "リング・衛星・ハミー・生物を入れない", "既存作品に似せない"],
   background: ["深いネイビー〜群青", "真っ黒にはしない", "シアン", "ゴールド", "紫", "柔らかい発光"],
 };
 for (const kind of Object.keys(SPEC) as Kind[]) {
