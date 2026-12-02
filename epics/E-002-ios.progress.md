@@ -50,3 +50,6 @@
 - round 5: logic・sc-spec approve（0 件）、consistency approve（imo 1: consistency-5.1 architecture.md の不変条件・RPC 一覧が family_today と食い違う）→ deferred（E-002-be の migration とハーネス文書で ios PM の範囲外。PMO へ引き継ぎ）→ round 6 で consistency に承認を求めている
 - make verify @d6f40c3: VERIFY: PASS（static/db/core/app 27/e2e 5 screenshots PASS、functions・assets SKIP）。直後の make e2e は background の親シェルが先に終了し（出力ファイル空）、e2e 本体（with-lock.py → xcodebuild）が残って実行中 → 完了待ち（ハーネスの挙動として報告）
 - round 6: consistency が 5.1 の見送りを承認、新たに imo 2（6.1 角丸の直書き・6.2 testFamilyID 表記）→ deferred（E-012）。recheck が CLI 上限 5 巡 → PMO に ask（msg_42d3d84a34fc、推奨 A: --force で round 7 を 1 回）
+- PMO 判断（msg_02093d930556）: B。round 7 は回さない。6.1・6.2 の見送りを PMO が承認。worker_done に「GATE: NG は 6.1・6.2 の承認待ちだけで PMO が見送りを承認」と明記して push
+- make e2e @d6f40c3（verify 直後）: FAIL。testListAndStamp・testDateHeadingMatchesServerToday が auth/v1/token の NSURLError -1001 タイムアウト。同時刻（11:56〜11:58）に e-010-be・e-010-be-1〜3 が supabase db reset（db ロックは e2e が持たない sim ロックと別 → H-030/H-035 の穴）。アプリの不具合ではない
+- 再実行: with-lock.py db で db ロックを持ったまま make verify-db → make e2e（他の reset を止めた状態で確認）
