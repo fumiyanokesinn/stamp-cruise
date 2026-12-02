@@ -145,7 +145,7 @@ def send(args):
         return usage("報告ファイル名が YYYY-MM-DD_HHMM.md でない")
     try:
         text = report.read_text(encoding="utf-8")
-    except OSError:
+    except (OSError, ValueError):
         return usage("報告ファイルが読めない")
     t = now()
     keys = recurring_keys(text)

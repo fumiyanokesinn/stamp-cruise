@@ -484,6 +484,7 @@ def terminals(handle=H, connected=True, writable=True):
 terminals()
 reports = wp / "audits"
 reports.mkdir()
+(reports / "2026-12-01_0000.md").write_bytes(b"## \xff\xfe\n")
 report = reports / "2026-12-02_1100.md"
 report.write_text("\n".join([
     "# 監査",
@@ -534,7 +535,7 @@ assert r.returncode == 0 and (state(home) / "pmo-terminal").read_text().strip() 
 # 引数・ファイル名の検証
 for args in ([], ["send"], ["bogus"], ["send", str(wp / "report.md")], ["send", str(wp / "2026-12-02_1100.md.bak")],
              ["send", str(wp / "2026-12-2_1100.md")], ["send", str(reports / "2026-12-02_1101.md")],
-             ["send", str(report), str(report)], ["register", "x"]):
+             ["send", str(report), str(report)], ["register", "x"], ["send", str(reports / "2026-12-01_0000.md")]):
     r, calls = run(home, args)
     assert r.returncode == 2 and r.stdout == "" and calls == [], (args, r.returncode, r.stdout)
 # dry-run: 何も呼ばず記録も作らない
@@ -555,23 +556,24 @@ assert r.stdout.count("skipped: ") == 3, r.stdout
 r, calls = run(home, ["send", str(report)], now="2026-12-02T14:00:00+09:00")
 assert calls == [LIST, send_argv(K)] and counts(home) == dict.fromkeys(K, 2), (calls, record(home))
 before = record(home)["keys"]
-r, calls = run(home, ["send", str(report)], now="2026-12-02T16:00:00+09:00")
+r, calls = run(home, ["send", str(report)], now="2026-12-02T14:30:00+09:00")
 assert r.returncode == 0 and calls == [notify_argv(K)], calls
 assert r.stdout.startswith("notified: "), r.stdout
 assert record(home)["keys"] == before, record(home)
 # user への通知は同じキー集合で 2 時間に 1 回
-r, calls = run(home, ["send", str(report)], now="2026-12-02T17:59:00+09:00")
+r, calls = run(home, ["send", str(report)], now="2026-12-02T16:29:00+09:00")
 assert calls == [] and r.stdout.startswith("skipped: "), (r.stdout, calls)
-r, calls = run(home, ["send", str(report)], now="2026-12-02T18:00:00+09:00")
+r, calls = run(home, ["send", str(report)], now="2026-12-02T16:30:00+09:00")
 assert calls == [notify_argv(K)], calls
 # 報告に無くなったキーは記録から消える。再発 0 件は none
 smaller = reports / "2026-12-02_1130.md"
 smaller.write_text("## 違反\n- [C-27] E-002-be / 再発: あり\n- [C-30] / 再発: なし\n", encoding="utf-8")
-r, calls = run(home, ["send", str(smaller)], now="2026-12-02T18:10:00+09:00")
+r, calls = run(home, ["send", str(smaller)], now="2026-12-02T16:40:00+09:00")
+assert calls == [notify_argv(K[:1], "2026-12-02_1130.md")], calls
 assert list(record(home)["keys"]) == ["C-27(E-002-be)"], record(home)
 empty = reports / "2026-12-02_1200.md"
 empty.write_text("## 違反\n- [C-27] E-002-be / 再発: なし\n## 判定不能\n- [C-30] / 再発: あり\n", encoding="utf-8")
-r, calls = run(home, ["send", str(empty)], now="2026-12-02T18:20:00+09:00")
+r, calls = run(home, ["send", str(empty)], now="2026-12-02T16:50:00+09:00")
 assert r.returncode == 0 and r.stdout == "none\n" and calls == [] and record(home)["keys"] == {}, (r.stdout, record(home))
 # count 2 のキーと新しいキーが混ざる: orca send 1 回と osascript 1 回
 home = temp / "home-mix"
@@ -582,6 +584,13 @@ state(home).joinpath("wake-pmo.json").write_text(json.dumps({"keys": {
 r, calls = run(home, ["send", str(report)])
 assert calls == [LIST, send_argv(K[1:]), notify_argv(K[:1])], calls
 assert counts(home) == {"C-27(E-002-be)": 2, "C-27(E-031,E-031-1)": 1, "C-30": 1}, record(home)
+# result が配列の list でも送る
+home = temp / "home-array"
+run(home, ["register"], env_extra={"ORCA_TERMINAL_HANDLE": H})
+(wp / "list.json").write_text(json.dumps({"result": [{"handle": H, "connected": True, "writable": True}]}), encoding="utf-8")
+r, calls = run(home, ["send", str(report)])
+assert calls == [LIST, send_argv(K)] and counts(home) == dict.fromkeys(K, 1), calls
+terminals()
 # handle 未登録・端末が list に無い・書けない・送信失敗: user へ回し、記録は更新しない
 def fails(name, setup, expect_send):
     home = temp / ("home-" + name)
