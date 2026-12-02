@@ -8,7 +8,7 @@ enum E002Text {
     static let empty = "今日のやることはまだありません"
     static let offline = "つながらないみたい。つながったらもう一度ためしてね"
     static let retry = "もう一度"
-    static let signInPending = "ログインは準備中です"
+    static let notConfigured = "この iPhone の設定がまだみたい。Mac から入れ直してね"
     static let unstamped = "未押印"
     static let stamped = "押印済み"
     static let exhausted = "未押印の丸がありません。make verify-db で seed に戻す"
