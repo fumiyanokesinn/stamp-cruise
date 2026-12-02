@@ -150,7 +150,8 @@ class InputTest(Base):
         self.assert_rejected(argv)
 
     def test_bad_choices(self):
-        for override in ({"quality": "auto"}, {"model": "gpt-image-1"}, {"kind": "x"}, {"background": "auto"}):
+        for override in ({"quality": "auto"}, {"model": "gpt-image-1"}, {"kind": "x"},
+                         {"kind": "Planet"}, {"kind": "planets"}, {"background": "auto"}):
             with self.subTest(override):
                 self.assert_rejected(self.argv(**override))
 
@@ -438,6 +439,18 @@ class FailureTest(Base):
 
 
 class SuccessTest(Base):
+    def test_kinds_do_not_change_request_body(self):
+        expected = {"model": "gpt-image-2.5-sunburst", "prompt": "ハムスターを描く", "size": "1024x1024",
+                    "background": "transparent", "quality": "high", "n": 1, "output_format": "png"}
+        for kind in ("hammy", "creature", "background", "planet"):
+            with self.subTest(kind=kind):
+                r = self.run_cli(self.argv(kind=kind, size="1024x1024", background="transparent"))
+                self.assertEqual(r.code, 0, r.err)
+                self.assertEqual(len(r.sent), 1)
+                self.assertNotIn("kind", r.sent[0][2])
+                self.assertEqual(r.sent[0][2], expected)
+                self.out_path.unlink()
+
     def test_generations(self):
         r = self.run_cli()
         self.assertEqual(r.code, 0, r.err)
