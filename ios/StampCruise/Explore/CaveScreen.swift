@@ -12,6 +12,14 @@ struct CaveScreen: View {
     /// 下にスワイプ。送信中は呼ばない
     let close: () -> Void
     var announce: @MainActor (String) -> Void = VoiceOver.announce
+    /// 光への近さ。0〜1
+    var approach = 0.0
+    /// 種類が届いた後の、洞くつの側の演出
+    var reveal: RevealFrame?
+    /// 光の色。種類が届くまでは、どの生き物でも同じ
+    var lightColor = ExploreStyle.caveLight
+    /// 光の筋を回す時刻
+    var time = 0.0
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isAtTop = true
@@ -32,18 +40,19 @@ struct CaveScreen: View {
                 isAtTop = atTop
             }
         }
+        // 近づく間は文とボタンを消す。動きを減らす設定では近づかないので、残してくるくるを出す
+        .opacity(approach > 0 ? max(0, 1 - approach * 6) : 1)
+        .animation(nil, value: approach)
         .contentShape(.rect)
         .simultaneousGesture(swipeDown)
-        .background {
-            ZStack {
-                ArtBackground(name: "background-explore-cave")
-                glow
-                BottomShade()
-            }
-        }
+        .background { backdrop }
         .accessibilityAction(.escape, closeIfAllowed)
         .onChange(of: status) { _, new in
-            if new == .retry { announce(ExploreText.retry) }
+            switch new {
+            case .opening: announce(ExploreText.opening)
+            case .retry: announce(ExploreText.retry)
+            case .waiting: break
+            }
         }
     }
 
@@ -71,8 +80,22 @@ struct CaveScreen: View {
         .foregroundStyle(.white)
     }
 
-    /// 洞くつの奥の光のゆらぎ。動きを減らす設定では、大きさを変えず、ゆっくり明るさだけ変える
-    private var glow: some View {
+    private var backdrop: some View {
+        ZStack {
+            ArtBackground(
+                name: "background-explore-cave", zoom: 1 + 1.3 * approach, zoomAnchor: ExploreStyle.caveLightPoint
+            )
+            idleGlow
+            ExploreStyle.navy.opacity(reveal?.dim ?? 0).ignoresSafeArea()
+            lights
+            BottomShade().opacity(1 - approach)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// 洞くつの奥の光のゆらぎ。動きを減らす設定では止める
+    private var idleGlow: some View {
         GeometryReader { proxy in
             RadialGradient(
                 colors: [ExploreStyle.gold.opacity(0.55), .clear], center: .center,
@@ -81,16 +104,46 @@ struct CaveScreen: View {
             .frame(width: proxy.size.width, height: proxy.size.width)
             .phaseAnimator([false, true]) { view, bright in
                 view
-                    .opacity(bright ? 1 : 0.4)
+                    .opacity(bright && !reduceMotion ? 1 : 0.5)
                     .scaleEffect(bright && !reduceMotion ? 1.12 : 1)
             } animation: { _ in
-                .easeInOut(duration: reduceMotion ? 3 : 1.4)
+                reduceMotion ? nil : .easeInOut(duration: 1.4)
             }
-            .position(x: proxy.size.width * 0.53, y: proxy.size.height * 0.335)
+            .position(ExploreStyle.caveLightPoint.point(in: proxy.size))
         }
         .ignoresSafeArea()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    }
+
+    /// 近づくほど大きくなる光・輪・光の筋
+    private var lights: some View {
+        GeometryReader { proxy in
+            let side = proxy.size.width * 0.47
+            let center = ExploreStyle.caveLightPoint.point(in: proxy.size)
+            ZStack {
+                LightRays(time: time)
+                    .frame(width: proxy.size.width * 1.4, height: proxy.size.width * 1.4)
+                    .opacity(reveal?.rays ?? 0)
+                    .position(center)
+                RadialGradient(
+                    colors: [lightColor.opacity(0.95), .clear], center: .center, startRadius: 0, endRadius: side * 0.5
+                )
+                .frame(width: side, height: side)
+                .scaleEffect((0.6 + 2.6 * approach) * (1 + 0.25 * (reveal?.beat ?? 0)))
+                .brightness(0.2 * (reveal?.beat ?? 0))
+                .opacity(min(1, approach * 4))
+                .blendMode(.screen)
+                .position(center)
+                ForEach(Array((reveal?.rings ?? []).enumerated()), id: \.offset) { _, progress in
+                    Circle()
+                        .strokeBorder(lightColor, lineWidth: 2)
+                        .frame(width: 60, height: 60)
+                        .scaleEffect(0.6 + 2.8 * progress)
+                        .opacity(progress > 0 ? 0.9 * (1 - progress) : 0)
+                        .position(center)
+                }
+            }
+        }
+        .ignoresSafeArea()
     }
 
     private var swipeDown: some Gesture {
@@ -118,7 +171,11 @@ struct CaveScreen: View {
     CaveScreen(status: .waiting, peek: {}, close: {})
 }
 
-#Preview("送信中") {
+#Preview("送信中（近づいている）") {
+    CaveScreen(status: .opening, peek: {}, close: {}, approach: 0.5)
+}
+
+#Preview("送信中（動きを減らす設定）") {
     CaveScreen(status: .opening, peek: {}, close: {})
 }
 

@@ -1,6 +1,7 @@
 #if DEBUG
 import Foundation
 import StampCore
+import SwiftUI
 
 /// Preview だけで使う見本
 @MainActor
@@ -46,10 +47,30 @@ enum ExplorePreview {
     static let five = Kind.allCases.map { item($0) } + [item(.fish, nth: 2, by: papa)]
     static let many = five + (3...8).map { item(.fish, nth: $0) } + (2...4).map { item(.jellyfish, nth: $0) }
 
-    /// 1 つのぞける。最初の 1 回はつながらない
-    static func store() -> ExploreStore {
+    /// のぞく流れを、ホームの上部から試す
+    struct Flow: View {
+        @State private var store: ExploreStore
+
+        init(kind: Kind, failsFirst: Bool = false) {
+            _store = State(initialValue: ExplorePreview.store(kind, failsFirst: failsFirst))
+        }
+
+        var body: some View {
+            ExploreHeader(
+                planetName: "アクアリス星", exploration: deeper, canPeek: store.canPeek,
+                peek: { store.enterCave() }
+            )
+            .padding(20)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .background { ExploreBackdrop(fraction: deeper.fraction) }
+            .discoveryCover(store: store, openAquarium: {})
+        }
+    }
+
+    /// 1 つのぞける
+    static func store(_ kind: Kind, failsFirst: Bool) -> ExploreStore {
         let id = UUID()
-        var attempts = 0
+        var attempts = failsFirst ? 0 : 1
         let store = ExploreStore(actions: ExploreActions(
             openDiscovery: { discoveryId, _ in
                 try await Task.sleep(for: .seconds(1))
@@ -58,7 +79,7 @@ enum ExplorePreview {
                 return ExploreSnapshot(
                     exploration: deeper,
                     discovery: DiscoveryQueue(nextId: nil, waitingCount: 0),
-                    aquarium: [item(.eel, id: discoveryId)]
+                    aquarium: [item(kind, id: discoveryId)]
                 )
             },
             refresh: { nil }

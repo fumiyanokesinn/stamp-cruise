@@ -223,6 +223,7 @@ public enum ExploreText {
     public static let caveMessage = "洞くつの奥が、光っています。"
     public static let peek = "のぞいてみる"
     public static let opening = "のぞいています"
+    public static let skip = "演出を飛ばす"
     public static let retry = "つながりませんでした。もう一度、のぞいてみてください。"
     public static let seeAquarium = "アクアリウムで見る"
     public static let goHome = "ホームへ"

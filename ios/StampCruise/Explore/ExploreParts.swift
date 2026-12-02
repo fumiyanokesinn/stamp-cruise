@@ -9,6 +9,20 @@ enum ExploreStyle {
     static let lavender = Color(red: 0.74, green: 0.68, blue: 1)
     static let navy = Color(red: 0.027, green: 0.06, blue: 0.16)
 
+    /// 洞くつの奥の光。どの生き物でも同じ色
+    static let caveLight = Color(red: 1, green: 0.93, blue: 0.67)
+    /// 洞くつの絵の中の、光の場所
+    static let caveLightPoint = UnitPoint(x: 0.53, y: 0.335)
+
+    /// 種類が届いた後の、洞くつの奥の光
+    static func light(of rarity: Rarity) -> Color {
+        switch rarity {
+        case .common: Color(red: 0.86, green: 0.96, blue: 1)
+        case .rare: lavender
+        case .superRare: gold
+        }
+    }
+
     /// 全画面の大きい見出し
     static var largeTitle: Font {
         guard Theme.registerFonts() else { return .system(.largeTitle, design: .rounded, weight: .heavy) }
@@ -21,6 +35,38 @@ enum ExploreStyle {
         case .rare: lavender
         case .superRare: gold
         }
+    }
+}
+
+extension UnitPoint {
+    func point(in size: CGSize) -> CGPoint {
+        CGPoint(x: x * size.width, y: y * size.height)
+    }
+}
+
+/// ゆっくり回る金色の光の筋
+struct LightRays: View {
+    let time: Double
+
+    var body: some View {
+        Canvas { context, size in
+            let center = CGPoint(x: size.width / 2, y: size.height / 2)
+            for index in 0..<20 {
+                var wedge = Path()
+                wedge.move(to: center)
+                wedge.addArc(
+                    center: center, radius: size.width / 2,
+                    startAngle: .degrees(Double(index) * 18), endAngle: .degrees(Double(index) * 18 + 9),
+                    clockwise: false
+                )
+                wedge.closeSubpath()
+                context.fill(wedge, with: .radialGradient(
+                    Gradient(colors: [ExploreStyle.gold.opacity(0.3), .clear]),
+                    center: center, startRadius: size.width * 0.04, endRadius: size.width * 0.45
+                ))
+            }
+        }
+        .rotationEffect(.degrees(time.truncatingRemainder(dividingBy: 360) * 12))
     }
 }
 
@@ -116,13 +162,20 @@ struct GoldButton: View {
 /// レア度。色だけで伝えず、星の数と文字を必ず出す
 struct RarityLabel: View {
     let rarity: Rarity
+    /// 星が順にともる間の大きさ。0〜1
+    let stars: [Double]
+    var text = 1.0
 
     var body: some View {
         HStack(spacing: 6) {
-            ForEach(0..<rarity.stars, id: \.self) { _ in
-                Image(systemName: "star.fill").font(Theme.iconFont(.headline))
+            ForEach(Array(stars.enumerated()), id: \.offset) { _, scale in
+                Image(systemName: "star.fill")
+                    .font(Theme.iconFont(.headline))
+                    .scaleEffect(scale)
             }
-            Text(rarity.label).font(Theme.font(.headline))
+            Text(rarity.label)
+                .font(Theme.font(.headline))
+                .opacity(text)
         }
         .foregroundStyle(ExploreStyle.color(of: rarity))
         .accessibilityElement()
