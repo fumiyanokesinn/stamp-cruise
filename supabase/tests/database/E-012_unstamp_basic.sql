@@ -2,7 +2,7 @@
 -- 細かい条件（受入条件 5〜10・15〜17）は後の別タスクが書く
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(26);
 
 -- 補助（pg_temp。このファイルの中だけ）。id は uid(n)・mid(n)・fid(n)・rid(n) で作る
 create function pg_temp.uid(p_n integer) returns uuid language sql as $$ select ('e0128100-0000-4000-8000-' || lpad(p_n::text, 12, '0'))::uuid $$;
@@ -180,6 +180,17 @@ select is(current_setting('t.again')::jsonb -> 'bonuses',
   'restamp: both bonuses are given again');
 select is(pg_temp.snap(1), 'stamps=1 ledger=9 balance=4 bonuses=2 active=2 cancellations=1',
   'restamp: the same two daily_bonuses rows are active again (no new rows)');
+
+-- 押し直してボーナスが付き直った後に、古い stamp id の取消をもう一度送る（idempotency-1.2）
+select set_config('t.before', pg_temp.snap(1), true);
+select set_config('t.r2', pg_temp.un(1, current_setting('t.stamp_id')::uuid)::text, true);
+select is(current_setting('t.r2')::jsonb ->> 'outcome', 'replayed', 'late replay: the old stamp id is replayed after the restamp');
+select is(current_setting('t.r2')::jsonb - 'outcome' - 'energy_balance', current_setting('t.u')::jsonb - 'outcome' - 'energy_balance',
+  'late replay: everything except outcome and energy_balance is the same as the first cancel');
+select is((current_setting('t.r2')::jsonb ->> 'energy_balance')::int, 4, 'late replay: energy_balance is the current balance (4)');
+select is(pg_temp.snap(1), current_setting('t.before'), 'late replay: nothing is written');
+select is((select count(*) from public.stamps where id = (current_setting('t.again')::jsonb -> 'stamp' ->> 'id')::uuid), 1::bigint,
+  'late replay: the restamped stamp is still in stamps');
 
 select is(pg_temp.ledger_mismatch(), 0::bigint, 'invariant: the ledger sum equals energy_balance for each family');
 
