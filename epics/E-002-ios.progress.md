@@ -70,3 +70,5 @@
 - make verify @a7e192b（db ロック下）: VERIFY: FAIL。static FAIL swiftlint（HomeSessionTests.swift:113・131 multiple_closures_with_trailing_closure、SupabaseHomeGateway.swift:50 function_body_length 53 行）。db PASS（432）・core PASS・app PASS 32・e2e PASS 5。続く make e2e PASS。→ E-002-ios-6 follow-up（ctx_39fc4aea08a8）。ハーネス更新 cfacb1a は mark-rev 済み、follow-up の取り込み時に origin/main を merge
 - E-002-ios-6 follow-up（8175d77）: static・core・app PASS。check-ownership ok → merge 0ab7eda、origin/main（cfacb1a）を merge → 1da37ca。db ロック下で make verify → make e2e を実行中
 - orca-review round 7（PMO 指示の差し戻し後の recheck、上限超えのため --force）: 5 観点、--diff d6f40c3..0ab7eda（差し戻しの修正分）
+- round 7: 5 観点 approve、must 0、imo 6。logic-7.1（refresh と押印の並走で押せた丸が消える）・logic-7.2（HomeSession の guard を外したことのテスト）・consistency-7.1・7.2 は E-002-ios-6 follow-up 2（ctx_b24f7e24d800）で直す。sc-ios-7.1 は logic-7.1 と重複。sc-spec-7.1（画面の配線のテスト）は E-014 へ見送り
+- make verify @1da37ca: static・db・core・app 32 PASS まで確認（e2e 実行中）。follow-up 2 の取り込み後にやり直す
