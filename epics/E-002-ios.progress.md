@@ -72,3 +72,6 @@
 - orca-review round 7（PMO 指示の差し戻し後の recheck、上限超えのため --force）: 5 観点、--diff d6f40c3..0ab7eda（差し戻しの修正分）
 - round 7: 5 観点 approve、must 0、imo 6。logic-7.1（refresh と押印の並走で押せた丸が消える）・logic-7.2（HomeSession の guard を外したことのテスト）・consistency-7.1・7.2 は E-002-ios-6 follow-up 2（ctx_b24f7e24d800）で直す。sc-ios-7.1 は logic-7.1 と重複。sc-spec-7.1（画面の配線のテスト）は E-014 へ見送り
 - make verify @1da37ca: static・db・core・app 32 PASS まで確認（e2e 実行中）。follow-up 2 の取り込み後にやり直す
+- make verify @1da37ca（db ロック下）: VERIFY: PASS（static・db・core・app 32・e2e 5）、続く make e2e PASS
+- E-002-ios-6 follow-up 2（2993a66）: round 7 の 4 件を修正（並走で押印が消える → 世代番号、HomeSession 経由のテスト、Seed.beforeDayStart、select の id）。static・core・app 33 PASS。check-ownership ok → merge 77338c3（origin/main は取り込み済み）
+- orca-review round 8（--force、5 観点）と、db ロック下の make verify → make e2e を実行中
