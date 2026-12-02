@@ -73,3 +73,8 @@
 - origin/main に新しい変更なし（6687378）
 - ios PM の漏れ: 裏の作業の完了通知で起きた 2 回は check-rev を回していなかった（D-502 の mail の後は回す）
 - 待ち: 落ちた 1 件の事実（E-010-ios-4 に質問）、owner-missing の visual-qa 再確認
+- push: origin/epic/E-010-ios = c1b1c0051732c820c133cd1526589beef67e51e2（origin/main 6687378 から遅れ 0）
+- visual-qa 再確認（artifacts/named2、c1b1c00 の e2e 2 回目の写真 5 枚）: 5 枚とも合格、must 0
+- メンバー 4 の OwnerUITests 初回の失敗: testChosenLaunchWithUnreachableServerShowsHomeOffline「ホームの行が出ない」（不通にする前、サインイン直後の一覧待ち 15 秒）。実行は 15:13〜15:17、sim ロックだけ。E-011-be-qa が 15:13:50 以降に supabase db reset を含む変異テストを動かしており、時間は重なる。失敗の xcresult は上書きで消え、原因は断定できない
+- ハーネスの穴: e2e.sh は sim ロックだけを取り、db ロックを取らない。別の worktree の db reset と同時に動きうる（PM は db ロックの中で e2e を動かした）
+- 残り: worker_done
