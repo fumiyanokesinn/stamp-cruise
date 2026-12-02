@@ -39,3 +39,5 @@
 - ハーネス更新 d31cf88（H-030/H-035: verify の db・sim ロック）: AGENTS.md・org.md・pm SKILL.md は変更なし。mark-rev。origin/main を merge → 3fbe317（コンフリクトなし）、verify-static PASS。転送先メンバーなし
 - 気づき: db ロックと sim ロックは別。make verify の db（reset）と e2e の間に他 worktree が別の migrations で db reset すると、e2e が他のスキーマで動く余地が残る（worker_done で報告）
 - ハーネス更新 55124b1（H-001: verify-assets が 2D 検査、architecture.md を D-015/D-019/D-020 に追従）: E-002-ios のホーム実装に影響なし。mark-rev。origin/main を merge（コンフリクトなし）、verify-static PASS。転送先メンバーなし
+- ハーネス更新 0e96443（H-025/H-048、pm SKILL.md は asset 節だけ）: mark-rev。origin/main を merge → 9b9bec3（コンフリクトなし、ios 製品コード・supabase の差分なし）、verify-static PASS。転送先メンバーなし
+- PMO 連絡（D-074）: 完成図 03 ホームを仕上げの visual-qa の基準に加える。範囲は変えない（完成形は E-014）。基準ファイルを scratchpad/design-ref/project/Home.dc.html に保存済み
