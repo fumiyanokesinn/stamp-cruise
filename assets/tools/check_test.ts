@@ -205,17 +205,41 @@ Deno.test("(a) not-png", () =>
     await violation(dir, "creature/bad.png", ["not-png"]);
   }));
 
-Deno.test("(b) corner-opaque uses pixel alpha", () =>
+for (const [alpha, rules] of [[0, []], [8, []], [9, ["corner-opaque"]]] as const) {
+  Deno.test(`(b) corner alpha ${alpha} ${rules.length ? "fails" : "passes"}`, () =>
+    temporary(async (dir) => {
+      const { width, height } = KINDS.creature;
+      const rgba = pixels(width, height, true);
+      rgba[3] = alpha;
+      await fixture(
+        dir,
+        "creature/corner.png",
+        await encodePng(width, height, rgba),
+      );
+      if (rules.length) {
+        await violation(dir, "creature/corner.png", [...rules]);
+      } else {
+        equal(await checkAssets(dir), { violations: [], count: 1 });
+      }
+    }));
+}
+
+Deno.test("(b) corner-opaque checks each of the four corners", () =>
   temporary(async (dir) => {
     const { width, height } = KINDS.creature;
-    const rgba = pixels(width, height, true);
-    rgba[3] = 1;
-    await fixture(
-      dir,
-      "creature/corner.png",
-      await encodePng(width, height, rgba),
-    );
-    await violation(dir, "creature/corner.png", ["corner-opaque"]);
+    const corners = [0, width - 1, (height - 1) * width, width * height - 1];
+    for (const [n, corner] of corners.entries()) {
+      const rgba = pixels(width, height, true);
+      rgba[corner * 4 + 3] = 9;
+      await fixture(
+        dir,
+        `creature/c${n}.png`,
+        await encodePng(width, height, rgba),
+      );
+      await violation(dir, `creature/c${n}.png`, ["corner-opaque"]);
+      await Deno.remove(join(dir, "source", "creature", `c${n}.png`));
+      await Deno.remove(join(dir, "export", "creature", `c${n}.png`));
+    }
   }));
 
 Deno.test("(c) coverage", () =>
