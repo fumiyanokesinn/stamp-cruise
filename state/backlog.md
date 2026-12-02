@@ -24,8 +24,10 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 - E-012-be | owner: backend | status: todo | deps: E-011-be | needs: - | 押印・取消・全達成ボーナス（サーバー）
 - E-012-ios | owner: ios | status: todo | deps: E-011-ios, E-012-be の契約 | needs: - | 押印の演出と取消（画面）
 - E-013 | owner: ios+backend | status: todo | deps: E-012 | needs: - | スタンプ帳（月カレンダー、担当者フィルター、日/月達成度）と週次振り返り（簡易）
-- E-020 | owner: backend+ios | status: todo | deps: E-012 | needs: - (Q-004 → D-039) | 航行と宇宙マップ（3 惑星、目的地変更、進捗保持、到着演出）
-- E-021 | owner: backend+ios | status: todo | deps: E-020 | needs: - (Q-003/004 → D-038/039) | 探索（5 ステップの演出）・抽選・救済・図鑑（18 種）
+- E-020-be | owner: backend | status: todo | deps: E-012-be | needs: - | 航行と到着（サーバー、3 惑星）
+- E-020-ios | owner: ios | status: todo | deps: E-014, E-020-be の契約 | needs: - | 宇宙マップ・航行・到着（画面）
+- E-021-be | owner: backend | status: todo | deps: E-020-be | needs: - | 探索・抽選・救済・図鑑（サーバー、18 種）
+- E-021-ios | owner: ios | status: todo | deps: E-020-ios, E-021-be の契約 | needs: - | 探索の演出と図鑑（画面）
 - E-014 | owner: ios | status: todo | deps: E-012-ios, E-031 | needs: - | ホームの完成形（ラウンジ背景・ハミーの日常 3 種と反応 3 種・航行ホログラム・家族フィルター・ゴールドの主ボタン・下部タブ）
 - E-015 | owner: ios | status: todo | deps: E-010-ios, E-011, E-014 | needs: - | はじめての起動（タイトル → この iPhone はどちら？ → 最初のルーティン → ハミー紹介と練習スタンプ 1 E → 出航）と初使用の短い案内
 - E-016 | owner: ios | status: todo | deps: E-010-ios | needs: - | メニューと設定（家族の表示名・アイコン、ルーティン、BGM・効果音・振動の ON/OFF、アプリ情報、持ち主の切り替え）
