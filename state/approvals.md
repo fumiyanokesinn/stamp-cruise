@@ -36,3 +36,4 @@ A-024 | kinds=merge | epic=E-031 | sha=573b998e96f4e2729ed46128253ed55a0a0af813 
 A-025 | kinds=merge | epic=H-076 | sha=61ae606392170b210c3606f36878251bff75c987 | user=D-094 | by=PMO | 2026-12-02T13:47:01+09:00
 A-026 | kinds=merge | epic=E-002-ios | sha=499c2a306c5359711153f1542bb66931de59fde0 | user=- | by=PMO | 2026-12-02T14:06:35+09:00
 A-027 | kinds=merge | epic=E-011-be | sha=96c9768993cbcb641c8c30085ac5c345d529dad8 | user=- | by=PMO | 2026-12-02T15:39:21+09:00
+A-028 | kinds=merge | epic=H-057 | sha=79f1c55b5675a7f66acfa1bf63c422256f6f1e61 | user=D-511 | by=PMO | 2026-12-02T16:19:07+09:00
