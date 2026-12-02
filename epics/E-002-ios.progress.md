@@ -54,3 +54,5 @@
 - make e2e @d6f40c3（verify 直後）: FAIL。testListAndStamp・testDateHeadingMatchesServerToday が auth/v1/token の NSURLError -1001 タイムアウト。同時刻（11:56〜11:58）に e-010-be・e-010-be-1〜3 が supabase db reset（db ロックは e2e が持たない sim ロックと別 → H-030/H-035 の穴）。アプリの不具合ではない
 - 再実行: with-lock.py db で db ロックを持ったまま make verify-db → make e2e（他の reset を止めた状態で確認）
 - visual-qa（d6f40c3 の verify スクリーンショット 4 枚、基準: spec 設計原則・01、design-mood、完成図 03 ホーム）: must 0。imo: 早めに寝るのチップ幅のずれ・行の高さ（完成図は 1 行に丸 3 つ）、オフライン時に日付見出しが消える。人の確認: パネルの色が完成図より明るい、Liquid Glass の重なり、フォント（完成図は丸ゴ）、通常押印の色（spec はシアンのホログラム、完成図はゴールドの星）→ E-014 で扱う
+- db ロックを持って make verify-db（PASS、Tests=429）→ make e2e（PASS 5 screenshots）→ 続けて reset なしで make e2e（PASS 5 screenshots、AC10 の再実行）
+- push: origin/epic/E-002-ios = d6f40c3。gate: 指摘 16 / 修正 9 / 見送り 7 / レビュー役承認 14、GATE: NG（6.1・6.2 の承認待ちだけ、PMO が見送りを承認）。worker_done 送信
