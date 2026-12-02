@@ -17,6 +17,8 @@ final class HomeSession {
 
     private(set) var signInState: SignInState = .signingIn
     let store: HomeStore
+    /// 「やること管理」の通信。nil のときは歯車を出さない
+    let routineGateway: (any RoutineGateway)?
 
     private let signIn: @MainActor () async throws -> Void
     private let announce: @MainActor (String) -> Void
@@ -30,12 +32,14 @@ final class HomeSession {
     /// now と sleep はテストで差し替える（待ち方を注入する）
     init(
         store: HomeStore,
+        routineGateway: (any RoutineGateway)? = nil,
         announce: @escaping @MainActor (String) -> Void = VoiceOver.announce,
         now: @escaping @Sendable () -> Date = Date.init,
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         signIn: @escaping @MainActor () async throws -> Void
     ) {
         self.store = store
+        self.routineGateway = routineGateway
         self.announce = announce
         self.now = now
         self.sleep = sleep
@@ -47,6 +51,7 @@ final class HomeSession {
         let client = SupabaseBackend.makeClient(url: configuration.url, key: configuration.key)
         self.init(
             store: HomeStore(gateway: SupabaseHomeGateway(client: client), now: clock.now),
+            routineGateway: SupabaseRoutineGateway(client: client),
             now: clock.now,
             sleep: clock.sleep
         ) {

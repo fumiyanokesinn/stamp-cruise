@@ -76,6 +76,7 @@ final class OwnerFlow {
         let store = store
         homeSession = HomeSession(
             store: HomeStore(gateway: SupabaseHomeGateway(client: client), now: clock.now),
+            routineGateway: SupabaseRoutineGateway(client: client),
             announce: announce,
             now: clock.now,
             sleep: clock.sleep
