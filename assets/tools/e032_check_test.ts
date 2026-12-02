@@ -1,0 +1,578 @@
+import { deepStrictEqual as equal, ok } from "node:assert";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { checkE032, NAMES } from "./e032_check.ts";
+import { encodePng } from "./lib/png.ts";
+
+const cli = fileURLToPath(new URL("./e032_check.ts", import.meta.url));
+const repoPrompts = fileURLToPath(new URL("../prompts", import.meta.url));
+const decoder = new TextDecoder();
+const kinds = Object.keys(NAMES) as (keyof typeof NAMES)[];
+const FRONT = [
+  "aquaris-jellyfish",
+  "bubbleleaf-clione",
+  "bubbleleaf-comb-jelly",
+  "bubbleleaf-siphonophore",
+];
+const PLANET_TXT = `id: planet-v1
+---
+惑星：{{subject}}
+丸い惑星を 1 つだけ描く。
+画像の中に文字・ロゴを入れない。
+`;
+
+type Fixture = {
+  dir: string;
+  prompts: string;
+  progress: string;
+  ledger: string;
+};
+type Sidecar = Record<string, unknown>;
+
+function lines(text: string): string[] {
+  const l = text.split("\n");
+  return l.slice(l.indexOf("---") + 1).filter((x) =>
+    x.trim() && !x.includes("{{subject}}")
+  );
+}
+
+let tinyPng: Uint8Array | undefined;
+
+async function makePrompts(): Promise<string> {
+  const dir = await Deno.makeTempDir();
+  for (const k of ["creature", "background"]) {
+    await Deno.copyFile(join(repoPrompts, `${k}.txt`), join(dir, `${k}.txt`));
+  }
+  await Deno.writeTextFile(join(dir, "planet.txt"), PLANET_TXT);
+  return dir;
+}
+
+function direction(name: string): string {
+  if (FRONT.includes(name)) return "正面を向き、上が頭";
+  if (name === "aquaris-garden-eel") return "砂から体を出す";
+  return "頭を右に向ける";
+}
+
+function sidecar(
+  kind: string,
+  name: string,
+  tpl: string,
+  templateId: string,
+): Sidecar {
+  const t = tpl.split("\n");
+  const body = t.slice(t.indexOf("---") + 1).join("\n").replaceAll(
+    "{{subject}}",
+    name,
+  );
+  return {
+    kind,
+    name,
+    prompt: `${body}\n題材：${name}\n${
+      kind === "creature" ? direction(name) : ""
+    }`,
+    template_id: templateId,
+    model: "gpt-image-2.5-sunburst",
+    size: kind === "background" ? "1184x2560" : "1024x1024",
+    quality: "high",
+    background: kind === "background" ? "opaque" : "transparent",
+    references: ["docs/slides/slide-01.jpg"],
+    created_at: "2026-12-02T00:00:00Z",
+    cost_usd: 0.05,
+    cost_source: "reported",
+  };
+}
+
+async function build(
+  tweak?: (f: Fixture) => Promise<void>,
+): Promise<Fixture> {
+  tinyPng ??= await encodePng(1, 1, new Uint8Array([255, 255, 255, 255]));
+  const dir = await Deno.makeTempDir();
+  const prompts = await makePrompts();
+  const rows: string[] = [];
+  const ledger: string[] = [];
+  let n = 0;
+  for (const kind of kinds) {
+    await Deno.mkdir(join(dir, `source/${kind}`), { recursive: true });
+    await Deno.mkdir(join(dir, `export/${kind}`), { recursive: true });
+    const tpl = await Deno.readTextFile(join(prompts, `${kind}.txt`));
+    const id = kind === "planet"
+      ? "planet-v1"
+      : kind === "creature"
+      ? "creature-v2"
+      : "background-v2";
+    for (const name of NAMES[kind]) {
+      await Deno.writeFile(join(dir, `source/${kind}/${name}.png`), tinyPng);
+      await Deno.writeFile(join(dir, `export/${kind}/${name}.png`), tinyPng);
+      await Deno.writeTextFile(
+        join(dir, `source/${kind}/${name}.json`),
+        JSON.stringify(sidecar(kind, name, tpl, id)),
+      );
+      n++;
+      const t = `2026-12-02T00:00:${String(n).padStart(2, "0")}Z`;
+      rows.push(
+        `| ${n} | c${n} | ${t} | ${kind}/${name} | 採用 | 0.3 | 0.05 |`,
+      );
+      for (
+        const [state, usd] of [["reserved", 0.3], ["settled", 0.05]] as const
+      ) {
+        ledger.push(JSON.stringify({
+          at: t,
+          call: `c${n}`,
+          service: "openai-image",
+          usd,
+          state,
+          rc: state === "settled" ? 0 : null,
+        }));
+      }
+    }
+  }
+  const f = {
+    dir,
+    prompts,
+    progress: join(dir, "E-032.progress.md"),
+    ledger: join(dir, "ai-ledger.jsonl"),
+  };
+  await Deno.writeTextFile(f.progress, progressText(rows));
+  await Deno.writeTextFile(f.ledger, ledger.join("\n") + "\n");
+  if (tweak) await tweak(f);
+  return f;
+}
+
+function progressText(rows: string[]): string {
+  return `# E-032 進捗
+
+## 生成の記録
+| # | call | 時刻 | 対象 | 採否 | reserved usd | settled usd |
+|---|---|---|---|---|---|---|
+${rows.join("\n")}
+
+## 次の節
+| x | y |
+`;
+}
+
+async function run(tweak?: (f: Fixture) => Promise<void>, withProgress = true) {
+  const f = await build(tweak);
+  try {
+    const result = await checkE032({
+      assets: f.dir,
+      prompts: f.prompts,
+      ...(withProgress ? { progress: f.progress, ledger: f.ledger } : {}),
+    });
+    return { ...result, f };
+  } finally {
+    await Deno.remove(f.dir, { recursive: true });
+    await Deno.remove(f.prompts, { recursive: true });
+  }
+}
+
+const rulesOf = (v: { rule: string }[]) => [...new Set(v.map((x) => x.rule))];
+
+async function editSidecar(
+  f: Fixture,
+  target: string,
+  fn: (s: Sidecar) => void,
+) {
+  const path = join(f.dir, `source/${target}.json`);
+  const s = JSON.parse(await Deno.readTextFile(path));
+  fn(s);
+  await Deno.writeTextFile(path, JSON.stringify(s));
+}
+
+async function expectRule(
+  tweak: (f: Fixture) => Promise<void>,
+  rule: string,
+  pathPart?: string,
+) {
+  const r = await run(tweak);
+  ok(
+    r.violations.some((v) =>
+      v.rule === rule && (!pathPart || v.path.includes(pathPart))
+    ),
+    `${rule} が出ない: ${JSON.stringify(r.violations)}`,
+  );
+  return r;
+}
+
+Deno.test("fixture（26 名・台帳・表）は PASS", async () => {
+  const r = await run();
+  equal(r.violations, []);
+  ok(r.info.some((l) => l.includes("file-set files=78/78")));
+  ok(r.info.some((l) => l.includes("adopted=26/26")));
+});
+
+Deno.test("--progress なしでは条件 3 を見ない", async () => {
+  const r = await run(async (f) => {
+    await Deno.writeTextFile(f.progress, "壊れている");
+  }, false);
+  equal(r.violations, []);
+});
+
+Deno.test("file-set: 欠落・余計・非ファイル", async () => {
+  await expectRule(
+    (f) => Deno.remove(join(f.dir, "export/creature/aquaris-fish.png")),
+    "file-set",
+    "export/creature/aquaris-fish.png",
+  );
+  await expectRule(
+    (f) => Deno.remove(join(f.dir, "source/planet/aquaris.json")),
+    "file-set",
+    "source/planet/aquaris.json",
+  );
+  await expectRule(
+    (f) => Deno.writeTextFile(join(f.dir, "source/background/extra.png"), "x"),
+    "file-set",
+    "extra.png",
+  );
+  await expectRule(
+    (f) =>
+      Deno.writeTextFile(
+        join(f.dir, "export/creature/aquaris-fish.json"),
+        "{}",
+      ),
+    "file-set",
+    "aquaris-fish.json",
+  );
+  await expectRule(
+    (f) => Deno.mkdir(join(f.dir, "source/unknown")),
+    "file-set",
+    "source/unknown",
+  );
+});
+
+Deno.test("file-set: trial-・hammy・.DS_Store は無視", async () => {
+  const r = await run(async (f) => {
+    await Deno.writeTextFile(join(f.dir, "source/creature/trial-a.png"), "x");
+    await Deno.writeTextFile(join(f.dir, "source/creature/trial-a.json"), "x");
+    await Deno.writeTextFile(join(f.dir, "export/background/trial-b.png"), "x");
+    await Deno.writeTextFile(join(f.dir, "source/planet/.DS_Store"), "x");
+    await Deno.mkdir(join(f.dir, "source/hammy"));
+    await Deno.writeTextFile(join(f.dir, "source/hammy/anything.txt"), "x");
+    await Deno.mkdir(join(f.dir, "export/hammy"));
+    await Deno.writeTextFile(join(f.dir, "export/hammy/nod.png"), "x");
+  });
+  equal(r.violations, []);
+});
+
+Deno.test("sidecar-keys: キー欠落・余計・JSON 破損", async () => {
+  await expectRule(
+    (f) => editSidecar(f, "creature/aquaris-fish", (s) => delete s.cost_usd),
+    "sidecar-keys",
+    "aquaris-fish",
+  );
+  await expectRule(
+    (f) => editSidecar(f, "planet/aquaris", (s) => s.extra = 1),
+    "sidecar-keys",
+    "planet/aquaris",
+  );
+  await expectRule(
+    (f) =>
+      Deno.writeTextFile(join(f.dir, "source/background/lounge.json"), "{"),
+    "sidecar-keys",
+    "lounge",
+  );
+});
+
+Deno.test("sidecar-value: 各値の違反", async () => {
+  const cases: [string, (s: Sidecar) => void][] = [
+    ["creature/aquaris-fish", (s) => s.size = "1024x1536"],
+    ["creature/aquaris-ray", (s) => s.background = "opaque"],
+    ["background/space", (s) => s.size = "1024x1024"],
+    ["background/space", (s) => s.background = "transparent"],
+    ["planet/sangorum", (s) => s.kind = "creature"],
+    ["planet/sangorum", (s) => s.name = "other"],
+    ["creature/sangorum-crab", (s) => s.cost_usd = -1],
+    ["creature/sangorum-crab", (s) => s.cost_usd = "0.1"],
+    ["creature/sangorum-crab", (s) => s.cost_source = "guess"],
+    ["creature/sangorum-crab", (s) => s.created_at = "昨日"],
+    ["creature/sangorum-crab", (s) => s.created_at = "2026-12-02"],
+    ["creature/sangorum-crab", (s) => s.references = "a.png"],
+    ["creature/sangorum-crab", (s) => s.references = ["/etc/passwd"]],
+    ["creature/sangorum-crab", (s) => s.references = ["../x.png"]],
+  ];
+  for (const [target, fn] of cases) {
+    await expectRule(
+      (f) => editSidecar(f, target, fn),
+      "sidecar-value",
+      target,
+    );
+  }
+});
+
+Deno.test("sidecar-template: 混在・v1・planet-v1 以外・kind 違い", async () => {
+  const mixed = await expectRule(
+    (f) =>
+      editSidecar(
+        f,
+        "creature/aquaris-fish",
+        (s) => s.template_id = "creature-v3",
+      ),
+    "sidecar-template",
+    "source/creature",
+  );
+  ok(mixed.violations.some((v) => v.message.includes("混在")));
+  await expectRule(
+    async (f) => {
+      for (const n of NAMES.creature) {
+        await editSidecar(
+          f,
+          `creature/${n}`,
+          (s) => s.template_id = "creature-v1",
+        );
+      }
+    },
+    "sidecar-template",
+    "aquaris-fish",
+  );
+  await expectRule(
+    (f) => editSidecar(f, "planet/aquaris", (s) => s.template_id = "planet-v2"),
+    "sidecar-template",
+    "planet/aquaris",
+  );
+  await expectRule(
+    (f) =>
+      editSidecar(f, "background/lounge", (s) => s.template_id = "creature-v2"),
+    "sidecar-template",
+    "background/lounge",
+  );
+});
+
+Deno.test("sidecar-template: v3 は全員そろえば PASS（n ≥ 2）", async () => {
+  const r = await run(async (f) => {
+    for (const n of NAMES.background) {
+      await editSidecar(
+        f,
+        `background/${n}`,
+        (s) => s.template_id = "background-v3",
+      );
+    }
+  });
+  equal(r.violations, []);
+});
+
+Deno.test("sidecar-prompt: 雛形行・必須語・向きの欠落", async () => {
+  const tpl = lines(await Deno.readTextFile(join(repoPrompts, "creature.txt")));
+  const r1 = await expectRule(
+    (f) =>
+      editSidecar(f, "creature/aquaris-fish", (s) => {
+        s.prompt = (s.prompt as string).replace(tpl[0], "");
+      }),
+    "sidecar-prompt",
+    "aquaris-fish",
+  );
+  ok(r1.violations.some((v) => v.message.includes(tpl[0])));
+  await expectRule(
+    (f) =>
+      editSidecar(f, "creature/aquaris-ray", (s) => {
+        s.prompt = (s.prompt as string).replace("発光は被写体の内側だけ", "");
+      }),
+    "sidecar-prompt",
+    "aquaris-ray",
+  );
+  await expectRule(
+    (f) =>
+      editSidecar(f, "background/space", (s) => {
+        s.prompt = (s.prompt as string).replace(
+          "画像の中に文字・ロゴを入れない",
+          "",
+        );
+      }),
+    "sidecar-prompt",
+    "background/space",
+  );
+  await expectRule(
+    (f) =>
+      editSidecar(f, "planet/aquaris", (s) => {
+        s.prompt = (s.prompt as string).replace(
+          "丸い惑星を 1 つだけ描く。",
+          "",
+        );
+      }),
+    "sidecar-prompt",
+    "planet/aquaris",
+  );
+  // 向き
+  const dirCases: [string, string][] = [
+    ["aquaris-fish", "頭を右"],
+    ["aquaris-jellyfish", "正面"],
+    ["bubbleleaf-clione", "上が頭"],
+    ["bubbleleaf-comb-jelly", "正面"],
+    ["bubbleleaf-siphonophore", "上が頭"],
+    ["aquaris-garden-eel", "砂から体を出"],
+  ];
+  for (const [name, word] of dirCases) {
+    const r = await expectRule(
+      (f) =>
+        editSidecar(f, `creature/${name}`, (s) => {
+          s.prompt = (s.prompt as string).replace(word, "");
+        }),
+      "sidecar-prompt",
+      name,
+    );
+    ok(r.violations.some((v) => v.message.includes(word)));
+  }
+});
+
+Deno.test("sidecar-prompt: 雛形ファイルが無ければ NG", async () => {
+  const f = await build();
+  try {
+    await Deno.remove(join(f.prompts, "planet.txt"));
+    const r = await checkE032({ assets: f.dir, prompts: f.prompts });
+    ok(
+      r.violations.some((v) =>
+        v.rule === "sidecar-prompt" && v.message.includes("planet.txt")
+      ),
+    );
+  } finally {
+    await Deno.remove(f.dir, { recursive: true });
+    await Deno.remove(f.prompts, { recursive: true });
+  }
+});
+
+Deno.test("progress-rows: 行数超過・採用の過不足・列違い・節なし", async () => {
+  await expectRule(async (f) => {
+    const extra = Array.from(
+      { length: 75 },
+      (_, i) =>
+        `| ${
+          100 + i
+        } | x${i} | 2026-12-02T00:00:00Z | creature/aquaris-fish | 不採用 | 0.3 | 0.05 |`,
+    );
+    const text = await Deno.readTextFile(f.progress);
+    await Deno.writeTextFile(
+      f.progress,
+      text.replace("\n## 次の節", `${extra.join("\n")}\n\n## 次の節`),
+    );
+  }, "progress-rows");
+  const dup = await expectRule(async (f) => {
+    const text = await Deno.readTextFile(f.progress);
+    await Deno.writeTextFile(
+      f.progress,
+      text.replace(
+        "\n\n## 次の節",
+        "\n| 27 | c27 | 2026-12-02T00:00:00Z | planet/aquaris | 採用 | 0.3 | 0.05 |\n\n## 次の節",
+      ),
+    );
+  }, "progress-rows");
+  ok(dup.violations.some((v) => v.message.includes("planet/aquaris の採用")));
+  await expectRule(async (f) => {
+    const text = await Deno.readTextFile(f.progress);
+    await Deno.writeTextFile(
+      f.progress,
+      text.replace("| call |", "| コール |"),
+    );
+  }, "progress-rows");
+  await expectRule(
+    (f) => Deno.writeTextFile(f.progress, "# 空\n"),
+    "progress-rows",
+  );
+  await expectRule(async (f) => {
+    const text = await Deno.readTextFile(f.progress);
+    await Deno.writeTextFile(
+      f.progress,
+      text.replace("creature/aquaris-fish", "creature/unknown"),
+    );
+  }, "progress-rows");
+});
+
+Deno.test("progress-ledger: 台帳に無い call・金額・時刻・service・rc の不一致", async () => {
+  const ledgerLines = async (f: Fixture) =>
+    (await Deno.readTextFile(f.ledger)).trim().split("\n");
+  await expectRule(
+    async (f) => {
+      const l = (await ledgerLines(f)).filter((x) => !x.includes('"c1"'));
+      await Deno.writeTextFile(f.ledger, l.join("\n"));
+    },
+    "progress-ledger",
+    "call c1",
+  );
+  await expectRule(
+    async (f) => {
+      const l = (await ledgerLines(f)).map((x) =>
+        x.includes('"c2"') && x.includes('"settled"')
+          ? x.replace('"usd":0.05', '"usd":0.07')
+          : x
+      );
+      await Deno.writeTextFile(f.ledger, l.join("\n"));
+    },
+    "progress-ledger",
+    "call c2",
+  );
+  await expectRule(
+    async (f) => {
+      const l = (await ledgerLines(f)).map((x) =>
+        x.includes('"c3"') ? x.replace("openai-image", "other") : x
+      );
+      await Deno.writeTextFile(f.ledger, l.join("\n"));
+    },
+    "progress-ledger",
+    "call c3",
+  );
+  await expectRule(
+    async (f) => {
+      const l = (await ledgerLines(f)).map((x) =>
+        x.includes('"c4"') && x.includes('"settled"')
+          ? x.replace('"rc":0', '"rc":1')
+          : x
+      );
+      await Deno.writeTextFile(f.ledger, l.join("\n"));
+    },
+    "progress-ledger",
+    "call c4",
+  );
+  const t = await expectRule(
+    async (f) => {
+      const l = (await ledgerLines(f)).map((x) =>
+        x.includes('"c5"')
+          ? x.replace(/"at":"[^"]*"/, '"at":"2026-01-01T00:00:00Z"')
+          : x
+      );
+      await Deno.writeTextFile(f.ledger, l.join("\n"));
+    },
+    "progress-ledger",
+    "call c5",
+  );
+  ok(t.violations.some((v) => v.message.includes("時刻")));
+});
+
+Deno.test("progress-cost: 採用行の settled と sidecar cost_usd の不一致", async () => {
+  const r = await expectRule(
+    (f) => editSidecar(f, "planet/bubbleleaf", (s) => s.cost_usd = 0.06),
+    "progress-cost",
+    "planet/bubbleleaf",
+  );
+  equal(rulesOf(r.violations), ["progress-cost"]);
+});
+
+Deno.test("CLI: PASS は 0、違反は 1、使い方の誤りは 2", async () => {
+  const f = await build();
+  try {
+    const exec = async (...args: string[]) => {
+      const out = await new Deno.Command(Deno.execPath(), {
+        args: ["run", "--no-config", "--no-lock", "--allow-all", cli, ...args],
+        stdout: "piped",
+        stderr: "piped",
+      }).output();
+      return {
+        code: out.code,
+        stdout: decoder.decode(out.stdout),
+        stderr: decoder.decode(out.stderr),
+      };
+    };
+    // 本物の prompts は planet.txt が無い可能性があるので、違反として 1 になる/ならないは問わず形だけ見る
+    const ng = await exec("--assets", f.dir);
+    ok(ng.code === 0 || ng.code === 1, ng.stderr);
+    ok(ng.stdout.includes("file-set files=78/78"));
+    equal((await exec("--bogus", "x")).code, 2);
+    equal((await exec("--progress", f.progress)).code, 2);
+    equal((await exec("--assets", join(f.dir, "nowhere"))).code, 2);
+    const empty = await Deno.makeTempDir();
+    const bad = await exec("--assets", empty);
+    equal(bad.code, 1);
+    ok(bad.stdout.includes("NG source/creature/aquaris-fish.png file-set"));
+    await Deno.remove(empty, { recursive: true });
+  } finally {
+    await Deno.remove(f.dir, { recursive: true });
+    await Deno.remove(f.prompts, { recursive: true });
+  }
+});
