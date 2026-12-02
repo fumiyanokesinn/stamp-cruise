@@ -26,13 +26,22 @@ insert into public.members (id, family_id, user_id, display_name, icon, role) va
 
 insert into public.routines (id, family_id, title, icon, sort_order) values
   ('e0024300-0000-4000-8000-0000000000a1', 'e0024000-0000-4000-8000-00000000000a', 'rls A', 'drop', 1),
-  ('e0024300-0000-4000-8000-0000000000b1', 'e0024000-0000-4000-8000-00000000000b', 'rls B', 'book', 1);
+  ('e0024300-0000-4000-8000-0000000000b1', 'e0024000-0000-4000-8000-00000000000b', 'rls B', 'book', 1),
+  -- E-012-be-1: 押される子どもが全達成にならないよう、押す間だけ未押印のやること（…a2・…b2）を足す（下で消す。D-207 (g)）
+  ('e0024300-0000-4000-8000-0000000000a2', 'e0024000-0000-4000-8000-00000000000a', 'rls A unstamped', 'drop', 2),
+  ('e0024300-0000-4000-8000-0000000000b2', 'e0024000-0000-4000-8000-00000000000b', 'rls B unstamped', 'book', 2);
 
 insert into public.routine_assignees (family_id, routine_id, member_id)
 select r.family_id, r.id, m.id
 from public.routines r
 join public.members m on m.family_id = r.family_id
-where r.family_id in ('e0024000-0000-4000-8000-00000000000a', 'e0024000-0000-4000-8000-00000000000b');
+where r.family_id in ('e0024000-0000-4000-8000-00000000000a', 'e0024000-0000-4000-8000-00000000000b')
+  and r.sort_order = 1;
+
+-- 押す間だけ、子どもの分の未押印のやること（…a2・…b2）を持たせる
+insert into public.routine_assignees (family_id, routine_id, member_id) values
+  ('e0024000-0000-4000-8000-00000000000a', 'e0024300-0000-4000-8000-0000000000a2', 'e0024200-0000-4000-8000-0000000000a3'),
+  ('e0024000-0000-4000-8000-00000000000b', 'e0024300-0000-4000-8000-0000000000b2', 'e0024200-0000-4000-8000-0000000000b3');
 
 create function pg_temp.sign_in(p_user_id uuid) returns text language sql as $$
   select set_config('request.jwt.claims',
@@ -53,6 +62,12 @@ select public.stamp(
 select pg_temp.sign_in('e0024100-0000-4000-8000-0000000000a1');
 select set_config('t.today_a', public.family_today('e0024000-0000-4000-8000-00000000000a')::text, true);
 reset role;
+
+-- 押した直後に消す（件数は元のまま。ボーナスは付いていない）
+delete from public.routine_assignees where routine_id in
+  ('e0024300-0000-4000-8000-0000000000a2', 'e0024300-0000-4000-8000-0000000000b2');
+delete from public.routines where id in
+  ('e0024300-0000-4000-8000-0000000000a2', 'e0024300-0000-4000-8000-0000000000b2');
 
 -- 0 行の確認が空振りにならないよう、両家族の全テーブルに行があることを postgres で見る
 create function pg_temp.rows_of(p_family_id uuid) returns text language sql as $$
