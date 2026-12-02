@@ -46,3 +46,5 @@
 
 ## wave 2
 - E-010-ios-4（画面とサインイン）を起動。base 5a59a25。見本は完成図の project/Main.dc.html。ロゴ（E-015）と設定への案内文（E-016、D-123 に無い）は作らない
+- E-010-ios-4: worker_done f99a278 → check-ownership ok → merge 496daa0（origin/main は 6687378 のまま）。メンバーの報告: core・app 77 件・static PASS、OwnerUITests 9 件 PASS、Release の実行ファイルに STAMPCRUISE_ と owner.current は 0 件、ファイルなしの Release は失敗
+- PM の検査を開始（496daa0）: static・core・app → db ロックの中で db → e2e → e2e
