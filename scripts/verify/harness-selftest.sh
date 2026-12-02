@@ -920,6 +920,120 @@ bad = [(c, got, want) for c, got, want in cases if got != want]
 assert not bad, bad
 print("  has-new-activity self-test: ok")
 ' "$ROOT" "$T" || { echo "  NG has-new-activity self-test"; fail=1; }
+# H-063: make-accounts.sh（偽の HOME・偽の get-credentials・合成の値だけ。本物の Keychain・HOME に触れない）
+H63=$(cd "$T" && pwd -P)/h63; H63B="$H63/bin"; H63M="$H63/Workspace/stamp-cruise"; H63S="$H63/.local/state/stamp-cruise"; H63O="$H63M/ios/accounts.local.json"
+H63X="$ROOT/scripts/pmo/make-accounts.sh"
+mkdir -p "$H63B" "$H63M/ios" "$H63M/config"
+cat > "$H63B/get-credentials" <<'FAKE'
+#!/usr/bin/env bash
+# 偽物: 呼ばれた回数を記録し、環境変数の合成値を eval できる形で返す
+echo "$1" >> "$H63_CALLS"
+[ "${H63_MISSING:-}" != "$1" ] || exit 1
+case "$1" in
+  stamp-cruise-adult1) u=$H63_A1U; p=$H63_A1P ;;
+  stamp-cruise-adult2) u=$H63_A2U; p=$H63_A2P ;;
+  stamp-cruise-supabase-publishable) u=publishable; p=$H63_KEY ;;
+  *) exit 1 ;;
+esac
+printf 'ADMIN_USER=%q\nADMIN_PASSWORD=%q\n' "$u" "$p"
+FAKE
+chmod +x "$H63B/get-credentials"
+cat > "$H63/chk.py" <<'PYCHK'
+import json, os, stat, sys
+mode, out, err, path = sys.argv[1:5]
+secrets = [os.environ[k] for k in ("H63_A1U", "H63_A1P", "H63_A2U", "H63_A2P", "H63_KEY")]
+text = open(out, encoding="utf-8", errors="replace").read() + open(err, encoding="utf-8", errors="replace").read()
+for v in secrets:
+    if not v.strip():
+        continue
+    for form in {v, v.strip(), json.dumps(v)[1:-1], json.dumps(v, ensure_ascii=False)[1:-1]}:
+        if form and form in text:
+            print("  値が出力に出た"); sys.exit(1)
+if mode == "leak":
+    sys.exit(0)
+raw = open(path, encoding="utf-8").read()
+if "パパ" not in raw or "ママ" not in raw:
+    print("  日本語が \\u 形式になっている"); sys.exit(1)
+d = json.loads(raw)
+want = {"supabase": {"url": "https://" + os.environ["H63_REF"] + ".supabase.co", "publishableKey": os.environ["H63_KEY"]},
+        "adults": [{"slot": "adult1", "displayName": "パパ", "email": os.environ["H63_A1U"], "password": os.environ["H63_A1P"]},
+                   {"slot": "adult2", "displayName": "ママ", "email": os.environ["H63_A2U"], "password": os.environ["H63_A2P"]}]}
+if d != want or list(d) != ["supabase", "adults"] or list(d["adults"][0]) != ["slot", "displayName", "email", "password"]:
+    print("  JSON が D-306 (a) の形と違う"); sys.exit(1)
+if stat.S_IMODE(os.stat(path).st_mode) != 0o600:
+    print("  権限が 600 でない"); sys.exit(1)
+PYCHK
+h63_reset() {  # 初期状態: ブランチ main・.gitignore 済み・追跡なし・ファイル無し・呼び出し記録なし
+  rm -rf "$H63S"; mkdir -p "$H63S"
+  [ ! -d "$H63M/ios.off" ] || mv "$H63M/ios.off" "$H63M/ios"
+  git -C "$H63M" switch -q main 2>/dev/null
+  rm -f "$H63O"; : > "$H63/calls"
+  printf 'ios/accounts.local.json\n' > "$H63M/.gitignore"
+  printf 'SUPABASE_PROJECT_REF="fakeref0123456789ab"\n' > "$H63M/config/release.env"
+  export H63_REF=fakeref0123456789ab H63_MISSING= H63_A1U='papa@example.invalid' H63_A2U='mama@example.invalid'
+  export H63_A1P=$'p"a\\ss $HOME `x` \'q\' 日本語 w x ' H63_A2P='m"a\\ma $(x) ${y} 語' H63_KEY='fake-publishable-key-0001'
+}
+h63_run() {  # 引数はそのまま渡す。cwd は ${H63_CWD}（既定: 偽の checkout）。出力は ${H63}/out と err。偽の HOME・PATH で実行
+  (cd "${H63_CWD:-$H63M}" && env HOME="$H63" PATH="$H63B:$PATH" H63_CALLS="$H63/calls" "$H63X" "$@" >"$H63/out" 2>"$H63/err"); h63_rc=$?
+}
+h63_nothing() {  # 失敗時: ファイルも一時ファイルも無い。値は出力に出ない
+  { [ ! -e "$H63O" ] && [ ! -L "$H63O" ] && [ -z "$(ls -A "$H63S")" ] && [ "$(ls -A "$H63M/ios")" = .keep ]; } || return 1
+  python3 -I "$H63/chk.py" leak "$H63/out" "$H63/err" "$H63O"
+}
+h63_expect_fail() {  # $1=名前 $2=期待する終了コード（空なら非 0 なら何でも）
+  { [ "$h63_rc" != 0 ] && { [ -z "${2:-}" ] || [ "$h63_rc" = "$2" ]; } && h63_nothing; } || { echo "  NG H-063 ${1} (rc=${h63_rc})"; fail=1; }
+}
+git -C "$H63M" init -q -b main && printf 'ios/accounts.local.json\n' > "$H63M/.gitignore" && : > "$H63M/ios/.keep" \
+  && git -C "$H63M" add -A && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m init || { echo "  NG H-063: 偽の checkout を作れない"; exit 1; }
+# 一時ファイルは STATE_DIR の下だけ（ios/ の中は .gitignore に当たらない）
+grep -E '^tmp=\$\(mktemp -d "\$STATE_DIR/' "$H63X" >/dev/null || { echo "  NG H-063 一時ディレクトリが STATE_DIR の下でない"; fail=1; }
+# 正常
+h63_reset; h63_run
+{ [ "$h63_rc" = 0 ] && python3 -I "$H63/chk.py" full "$H63/out" "$H63/err" "$H63O" && [ -z "$(ls -A "$H63S")" ] && [ "$(sort "$H63/calls" | tr '\n' ' ')" = "stamp-cruise-adult1 stamp-cruise-adult2 stamp-cruise-supabase-publishable " ] \
+  && [ "$(cat "$H63/out")" = "作った: ios/accounts.local.json" ] && [ ! -s "$H63/err" ]; } || { echo "  NG H-063 正常（形・権限・出力・一時ファイル）(rc=${h63_rc})"; fail=1; }
+# 公開用キーが anon の JWT なら通る（service_role の拒否が広すぎないこと）
+h63_jwt() { python3 -I -c 'import base64,json,sys;b=lambda d:base64.urlsafe_b64encode(json.dumps(d).encode()).rstrip(b"=").decode();print(b({"alg":"HS256"})+"."+b({"role":sys.argv[1]})+".sig")' "$1"; }
+h63_reset; H63_KEY=$(h63_jwt anon); export H63_KEY; h63_run
+{ [ "$h63_rc" = 0 ] && python3 -I "$H63/chk.py" full "$H63/out" "$H63/err" "$H63O"; } || { echo "  NG H-063 anon の JWT は通る (rc=${h63_rc})"; fail=1; }
+# 3 件のどれが未登録でも失敗。既存のファイルは変わらない
+for svc in stamp-cruise-adult1 stamp-cruise-adult2 stamp-cruise-supabase-publishable; do
+  h63_reset; H63_MISSING=$svc; export H63_MISSING; h63_run; h63_expect_fail "未登録 ${svc}" 5
+  h63_reset; H63_MISSING=$svc; export H63_MISSING; printf 'SENTINEL\n' > "$H63O"; h63_run
+  { [ "$h63_rc" != 0 ] && [ "$(cat "$H63O")" = SENTINEL ] && [ -z "$(ls -A "$H63S")" ]; } || { echo "  NG H-063 未登録 ${svc} で既存のファイルが変わった/一時ファイルが残った"; fail=1; }
+done
+# 検査で落ちる値（書く前に失敗。既存のファイルは変わらず、値は出ない）
+h63_bad() {  # $1=名前 $2..=VAR=値 の代入
+  local name=$1; shift; h63_reset; local kv; for kv in "$@"; do export "$kv"; done
+  printf 'SENTINEL\n' > "$H63O"; h63_run
+  { [ "$h63_rc" != 0 ] && [ "$(cat "$H63O")" = SENTINEL ] && [ -z "$(ls -A "$H63S")" ] && python3 -I "$H63/chk.py" leak "$H63/out" "$H63/err" "$H63O"; } || { echo "  NG H-063 ${name} (rc=${h63_rc})"; fail=1; }
+}
+h63_bad "同じメール" H63_A2U=papa@example.invalid
+h63_bad "大文字小文字だけ違うメール" H63_A2U=PAPA@Example.Invalid
+h63_bad "前後の空白だけ違うメール" "H63_A2U= papa@example.invalid "
+h63_bad "空の adult1 メール" H63_A1U=
+h63_bad "空の adult2 メール" H63_A2U=
+h63_bad "空白だけのメール" "H63_A1U=  "
+h63_bad "空の公開用キー" H63_KEY=
+h63_bad "空白だけの公開用キー" "H63_KEY=   "
+h63_bad "空白だけのパスワード" "H63_A2P=  "
+h63_bad "sb_secret_ のキー" H63_KEY=sb_secret_FAKE0123456789
+h63_bad "service_role の JWT" "H63_KEY=$(h63_jwt service_role)"
+h63_reset; printf 'SUPABASE_PROJECT_REF=""\n' > "$H63M/config/release.env"; h63_run; h63_expect_fail "空の SUPABASE_PROJECT_REF"
+# 書き先の検査: 偽の get-credentials が 1 度も呼ばれない
+h63_noread() { [ ! -s "$H63/calls" ] || { echo "  NG H-063 ${1}: 認証情報を読みに行った"; fail=1; }; }
+h63_reset; : > "$H63M/.gitignore"; h63_run; h63_expect_fail "ignore されていない" 3; h63_noread "ignore されていない"
+h63_reset; printf 'x\n' > "$H63O"; git -C "$H63M" add -f ios/accounts.local.json && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m tracked
+h63_run; { [ "$h63_rc" = 3 ] && [ "$(cat "$H63O")" = x ] && [ ! -s "$H63/calls" ]; } || { echo "  NG H-063 追跡済み (rc=${h63_rc})"; fail=1; }
+git -C "$H63M" rm -q --cached ios/accounts.local.json && git -C "$H63M" -c user.name=selftest -c user.email=selftest@example.invalid commit -q -m untrack
+h63_reset; printf 'TARGET\n' > "$H63/target"; ln -s "$H63/target" "$H63O"; h63_run
+{ [ "$h63_rc" = 3 ] && [ -L "$H63O" ] && [ "$(cat "$H63/target")" = TARGET ] && [ ! -s "$H63/calls" ]; } || { echo "  NG H-063 シンボリックリンク (rc=${h63_rc})"; fail=1; }
+h63_reset; mv "$H63M/ios" "$H63M/ios.off"; h63_run; { [ "$h63_rc" = 3 ] && [ ! -s "$H63/calls" ]; } || { echo "  NG H-063 ios/ が無い (rc=${h63_rc}) $(head -c 300 "$H63/err")"; fail=1; }
+h63_reset
+# 実行場所: main 以外のブランチ・別の場所・引数あり
+git -C "$H63M" switch -q -c other; h63_run; h63_expect_fail "main 以外のブランチ" 3; h63_noread "main 以外のブランチ"
+h63_reset; H63_CWD=$ROOT h63_run; h63_expect_fail "別の場所からの実行" 3; h63_noread "別の場所からの実行"
+h63_reset; h63_run extra; h63_expect_fail "引数あり" 2; h63_noread "引数あり"
+unset H63_REF H63_MISSING H63_A1U H63_A2U H63_A1P H63_A2P H63_KEY H63_CWD
 # 独自 lint: bash で変数の直後に全角文字が続くと変数名の一部と解釈され unbound variable になる
 hits=$(find "$ROOT/scripts" -name '*.sh' -exec perl -CSD -ne 'print "$ARGV:$.: $_" if /\$([A-Za-z_][A-Za-z0-9_]*|[*@#?])[^\x00-\x7F]/' {} +)
 if [ -n "$hits" ]; then echo "$hits" | head -5; echo "  NG lint: 変数の直後に全角文字。\${var} の形で囲む"; fail=1; fi
