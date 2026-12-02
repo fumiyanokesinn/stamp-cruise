@@ -183,7 +183,7 @@ select is(
 -- 契約どおりのキー（E-012-be は追加だけ。ここで減らす・名前を変えると落ちる）
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(public.get_today('e0113400-0000-4000-8000-00000000000a', '2026-12-02 12:00+09')) k),
-  array['date', 'rows'], 'AC11: top-level keys are date and rows');
+  array['all_done', 'date', 'rows'], 'AC11: top-level keys are all_done, date and rows');
 select is(
   (select array_agg(k order by k)
    from jsonb_object_keys((public.get_today('e0113400-0000-4000-8000-00000000000a', '2026-12-02 12:00+09')->'rows')->0) k),
@@ -255,7 +255,8 @@ select is(
 -- 行が無い家族は空の配列 -------------------------------------------------------
 select pg_temp.sign_in('e0113500-0000-4000-8000-0000000000c1');
 select is(public.get_today('e0113400-0000-4000-8000-00000000000c', '2026-12-02 12:00+09'),
-  '{"date": "2026-12-02", "rows": []}'::jsonb, 'AC11: a family with nothing today returns an empty rows array');
+  '{"date": "2026-12-02", "rows": [], "all_done": {"family": false, "members": [{"member_id": "e0113600-0000-4000-8000-0000000000e1", "all_done": false}]}}'::jsonb,
+  'AC11: a family with nothing today returns an empty rows array');
 -- 担当者のいない予定も行として返る（担当者は空の配列）
 reset role;
 insert into public.routines (id, family_id, title, icon, rule, sort_order) values
