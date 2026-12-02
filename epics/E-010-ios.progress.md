@@ -125,3 +125,6 @@
 - E-010-ios-4 に follow-up（文字の直し。Claude）
 - PMO の答え（msg_ff409dc35ba8、D-504）: M PLUS Rounded 1c の Bold・ExtraBold をアプリに入れる。D-308 は取り消し、D-309 に置き換えた
 - 取得: git clone（--depth 1 --filter=blob:none --sparse）で github.com/google/fonts 38f49ac の ofl/mplusrounded1c だけ。ガードに止められていない。OFL.txt がフォルダに無いので PMO に質問中
+- PMO の答え（msg_1bbd801b607a、D-505）: 案 A。OFL 1.1 の本文は ofl/mplus1p/OFL.txt（38f49ac、sha256 da15da6b1496d4de18f97e2ad1b722ef8a1c121149c2c93b2cf7eac6ac27b35c）から。著作権の行は Bold・ExtraBold の両方で「Copyright 2016 The Rounded M+ Project Authors.」と確かめた。Reserved Font Name の記載は両方とも無い。メンバー 4 に伝えた
+- また「Decide it yourself」の通知（msg_328c33837f2e）が PMO の答えと同時に届いた。PMO の答えに従った
+- main を取り込んだ a3a22c3 の検査: static・core・app（83 件）・db PASS。e2e は実行中
