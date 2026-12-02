@@ -106,3 +106,4 @@ PMO が1サイクルごとに1行追記する。`<日時> | <エピック> | <�
 - 2026-12-02 | H-075/H-027 | PR #20（H-075）を D-088 で承認・出荷。H-027 は担当が止まっていたので open に戻した（次のハーネス PMO が拾う） | -
 - 2026-12-02 | H-075 | PR #20 マージ（cfacb1a）。sync・ハーネス更新を送信 | -
 - 2026-12-02 | E-031 | orca-review の recheck が Codex のクレジット切れで止まり GATE NG（round 1 は全観点 approve・must 0）→ PMO 判断 A: push して worker_done。H-032 を high に上げて追記 | E-031 の worker_done 待ち
+- 2026-12-02 | E-031 | PM 完了（f8631a5、7 枚採用・生成 22 回、検査 PASS、GATE NG は PMO 承認の A）。D-089 で条件 7 の範囲と雛形の語句を判断。G-006（7 枚の見た目）を human-gates に。PMO が make verify 全体を background で実行中 | PMO verify → QA
