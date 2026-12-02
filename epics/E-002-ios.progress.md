@@ -75,3 +75,6 @@
 - make verify @1da37ca（db ロック下）: VERIFY: PASS（static・db・core・app 32・e2e 5）、続く make e2e PASS
 - E-002-ios-6 follow-up 2（2993a66）: round 7 の 4 件を修正（並走で押印が消える → 世代番号、HomeSession 経由のテスト、Seed.beforeDayStart、select の id）。static・core・app 33 PASS。check-ownership ok → merge 77338c3（origin/main は取り込み済み）
 - orca-review round 8（--force、5 観点）と、db ロック下の make verify → make e2e を実行中
+- make verify @77338c3（db ロック下）: VERIFY: PASS（static・db・core・app 33・e2e 5）、続く make e2e PASS。round 8: 5 観点 approve・0 件 → GATE: OK（22 件 / 修正 13 / 見送り 8 / 重複 1 / 承認 22）
+- visual-qa（差し戻し後）: must 0、アイコン 4 つとも線画（arrow.left.and.right）。imo: 日付の左のカレンダーアイコンが塗りに近い（E-014）。人の確認: 左右矢印がストレッチと読めるか
+- push: origin/epic/E-002-ios = 77338c3。worker_done 送信
