@@ -51,8 +51,8 @@ PMO だけが編集する。上から順に優先。`status`: todo / in_progress
 
 ## Phase 1b: 最初の完成版（D-427〜D-433・D-538。上の Phase 1 の todo より優先。残りは設計書 3 冊がそろったら分ける）
 
-- E-060-asset | owner: asset | status: in_progress | deps: - | needs: - | 探検の背景 2 枚の採用、アプリ用の絵の取り込み（音は D-434 で取りやめ）
-- E-061-be | owner: backend | status: in_progress | deps: - | needs: - | はじめる・登録・2 人の共有（サーバー。setup.md S1・S2）
+- E-060-asset | owner: asset | status: review | deps: - | needs: - | 探検の背景 2 枚の採用、アプリ用の絵の取り込み（音は D-434 で取りやめ）
+- E-061-be | owner: backend | status: review | deps: - | needs: - | はじめる・登録・2 人の共有（サーバー。setup.md S1・S2）
 - E-061-ios | owner: ios | status: in_progress | deps: - | needs: - | はじめる・登録の土台（StampCore・接続。setup.md C1〜C3）
 - E-062-be | owner: backend | status: in_progress | deps: E-061-be（S1） | needs: - | 報告と航行（サーバー）
 - E-063-be | owner: backend | status: in_progress | deps: E-061-be（S1） | needs: - | 探検・発見・アクアリウム（サーバー。explore.md S1・S2）
