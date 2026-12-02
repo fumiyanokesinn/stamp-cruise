@@ -135,8 +135,8 @@ Deno.test("shrinks larger same-ratio sources and keeps transparent corners", () 
     }
     const result = await command(dir);
     equal(result.code, 0, result.text);
-    equal(result.text.trim(), "PASS 3");
-    equal(await checkAssets(dir), { violations: [], count: 3 });
+    equal(result.text.trim(), "PASS 4");
+    equal(await checkAssets(dir), { violations: [], count: 4 });
     for (const [kind, input] of inputs) {
       const output = await decodePng(
         await Deno.readFile(join(dir, "export", kind, "big.png")),
