@@ -7,6 +7,9 @@ struct FoundScreen: View {
     var frame: RevealFrame?
     /// 光の筋と、生き物のゆれの時刻。動きを減らす設定では 0 のまま
     var time = 0.0
+    /// 生き物と星の中心（画面全体の座標）。光の粒の場所に使う
+    var onCreatureMoved: (CGPoint) -> Void = { _ in }
+    var onStarMoved: (Int, CGPoint) -> Void = { _, _ in }
     let seeAquarium: () -> Void
     let goHome: () -> Void
 
@@ -57,7 +60,9 @@ struct FoundScreen: View {
             Spacer(minLength: 0)
             creature(width: width)
             Spacer(minLength: 0)
-            RarityLabel(rarity: item.rarity, stars: current.stars, text: current.text)
+            RarityLabel(
+                rarity: item.rarity, stars: current.stars, text: current.text, onStarMoved: onStarMoved
+            )
             name.opacity(current.text)
             Text(ExploreText.meeting(nth: item.nth))
                 .font(Theme.font(.body))
@@ -80,6 +85,9 @@ struct FoundScreen: View {
             .opacity(current.creature)
             .scaleEffect(current.creatureScale)
             .offset(x: width * current.creatureShift, y: 6 * sin(time * 2))
+            .onGeometryChange(for: CGPoint.self) { proxy in
+                proxy.frame(in: .global).center
+            } action: { onCreatureMoved($0) }
             .accessibilityElement()
             .accessibilityLabel(item.displayName)
             .accessibilityAddTraits(.isImage)

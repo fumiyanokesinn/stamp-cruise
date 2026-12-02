@@ -50,6 +50,24 @@ struct RevealTimeline {
         }
     }
 
+    /// 集まる光の数。めずらしいほど多い
+    var gatherCount: Int {
+        switch rarity {
+        case .common: 10
+        case .rare: 26
+        case .superRare: 54
+        }
+    }
+
+    /// 姿が現れるときに散る光（演出案の 644 幅の速さを 402 幅に直した値）。ふつうは散らさない
+    var burst: (count: Int, speed: CGFloat)? {
+        switch rarity {
+        case .common: nil
+        case .rare: (22, 125)
+        case .superRare: (46, 187)
+        }
+    }
+
     /// 輪が広がり始める時刻。超レアでは鼓動も同じ
     var ringTimes: [Double] {
         switch rarity {
