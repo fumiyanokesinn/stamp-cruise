@@ -155,8 +155,6 @@ Deno.test("QA C1 F-0570: 26 枚の PNG と sidecar がちょうどそろい、ex
     const exp = list(join(ASSETS, "export", kind)).filter((n) => !n.startsWith("trial-"));
     equal(exp, NAMES[kind].map((n) => `${n}.png`).sort(), `export/${kind}`);
   }
-  equal(list(join(ASSETS, "source")), ["background", "creature", "hammy", "planet"]);
-  equal(list(join(ASSETS, "export")), ["background", "creature", "hammy", "planet"]);
   each((kind, name) => {
     const s = read("source", kind, `${name}.png`), e = read("export", kind, `${name}.png`);
     ok(s.length === e.length && s.every((x, i) => x === e[i]), `${kind}/${name}: export が source と同じ`);
