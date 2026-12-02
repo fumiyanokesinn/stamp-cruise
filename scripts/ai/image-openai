@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """OpenAI 画像 API を 1 回呼ぶ。インターフェースは decisions.md の D-400。scripts/ai/run 経由で呼ぶ。
-usage: scripts/ai/image-openai --kind <hammy|creature|background> --prompt-file <path> --size <W>x<H>
+usage: scripts/ai/image-openai --kind <hammy|creature|background|planet> --prompt-file <path> --size <W>x<H>
        --background <transparent|opaque> --quality <low|medium|high|xhigh|max> --model <id> [--ref <path>]... --out <path>
 終了コード: 0 成功 / 2 引数・パス・入力の不正 / 10 鍵が読めない / 11 認証の拒否 / 12 要求の拒否
             13 429・5xx・通信の失敗・タイムアウト / 14 応答の不正
@@ -65,7 +65,7 @@ def parse_args(argv):
     def once(name, **kw):
         ap.add_argument(name, action=Once, required=True, **kw)
 
-    once("--kind", choices=("hammy", "creature", "background"))
+    once("--kind", choices=("hammy", "creature", "background", "planet"))
     once("--prompt-file")
     once("--size")
     once("--background", choices=("transparent", "opaque"))
